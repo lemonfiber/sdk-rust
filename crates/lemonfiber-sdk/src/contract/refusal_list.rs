@@ -223,6 +223,7 @@ pub const ALL: &[crate::RefusalCode] = &[
     super::refusals::UNREASONABLE,
     super::refusals::ALREADY_FILLS,
     super::refusals::VPN_DECLINED,
+    super::refusals::MEDIA_SHARED,
     super::refusals::NOT_A_SEARCH,
     super::refusals::NOT_A_PLACE,
     super::refusals::NOT_ASKABLE,
