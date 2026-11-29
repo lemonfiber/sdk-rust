@@ -63,3 +63,11 @@ pub const VPN_DECLINED: crate::RefusalCode = crate::RefusalCode {
     description:
         "Raised where a choice names what fills the egress guard while torrents run without a VPN.",
 };
+
+/// `WIRE-9`: Raised where a curator is chosen while another curator files one of its media types and a media type it does not.
+pub const MEDIA_SHARED: crate::RefusalCode = crate::RefusalCode {
+code: "WIRE-9",
+name: "MEDIA_SHARED",
+status: 409,
+description: "Raised where a curator is chosen while another curator files one of its media types and a media type it does not.",
+};
