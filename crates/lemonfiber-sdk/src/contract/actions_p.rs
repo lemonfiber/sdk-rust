@@ -1,8 +1,8 @@
 /// `POST /api/actions/play`.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 pub struct PlayAction {
-    /// The id a player keeps for the device it plays on, which a grant opens a session
-    /// for.
+    /// The id a player keeps for the device it plays on, which a grant, a browser's play
+    /// and a channel opened for a browser open a session for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub device: Option<String>,
     /// The thing an action is about, by its id: the title or episode a player's progress
