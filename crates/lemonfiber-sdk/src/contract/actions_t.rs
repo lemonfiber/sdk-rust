@@ -1,6 +1,10 @@
 /// `POST /api/actions/tune`.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 pub struct TuneAction {
+    /// The id a player keeps for the device it plays on, which a grant, a browser's play
+    /// and a channel opened for a browser open a session for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub device: Option<String>,
     /// The thing an action is about, by its id: the title or episode a player's progress
     /// is on, by the identifier the shelf lists it under, the title a member asks for, by
     /// the identifier their search listed it under, or the wake a phone confirms.
