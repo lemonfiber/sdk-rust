@@ -360,7 +360,8 @@ impl crate::open::Tags for Why {
 /// One of the stack's links, answered.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Wired {
-    /// The service the link runs from — what asked.
+    /// The service the link runs from — what asked — or `lemonfiber` where the core asks a
+    /// capability over its contract that nothing the stack carries asks.
     pub by: String,
     /// Where the service that asked came from: this build's stack, or a named plugin.
     pub origin: super::ValueOrigin,
