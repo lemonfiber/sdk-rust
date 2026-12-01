@@ -595,7 +595,8 @@ pub struct SubstitutionReport {
     pub rehearsed: bool,
     /// The change itself, and what it would leave with nothing filling it.
     pub substitution: super::Substitution,
-    /// Each part the change was to stop or start and could not, with why.
+    /// Each part the change was to stop or start and could not, and each service it
+    /// brought up that did not become healthy or answer, with why.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unran: Option<Vec<super::SubstitutionUnran>>,
     /// The operator's overlay and every service it changes, where there is one: merged
