@@ -90,6 +90,20 @@ impl crate::open::Tags for Scope {
     const KNOWN: &[&str] = &["whole_stack", "service", "existing"];
 }
 
+/// One score a diff changes.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ScoreChange {
+    /// The custom format, by name.
+    pub format: String,
+    /// What the curator gives it now; absent where it gives it nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<i32>,
+    /// The quality profile, by name.
+    pub profile: String,
+    /// What the catalogue gives it.
+    pub to: i32,
+}
+
 /// What a search that could tell this trace's stall apart would spend, and what it covers.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Searchable {
@@ -882,12 +896,4 @@ pub struct SessionBody {
     pub name: Option<String>,
     /// What was typed: at a claim, the password they chose.
     pub password: String,
-}
-
-/// What a caller sends to the door: nothing to ask for a code, the handle to finish one.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SessionCodeBody {
-    /// The handle a code was answered with, where this finishes signing in by it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub waiting: Option<String>,
 }

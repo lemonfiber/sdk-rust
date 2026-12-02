@@ -46,6 +46,27 @@ pub struct QualityReport {
     /// Said in a field of its own so that a rehearsal is never told from the real run by
     /// its wording alone.
     pub rehearsed: bool,
+    /// For each curator a quality sync holds to the preset, where the sync stands with it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sync: Option<Vec<super::QualitySync>>,
+}
+
+/// A quality sync's account of one curator.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct QualitySync {
+    /// The curator, by name.
+    pub curator: String,
+    /// What reconciling it to the preset would do.
+    pub diff: super::SyncDiff,
+    /// Each way the curator differs from what the catalogue gives the preset, in the
+    /// operator's words.
+    pub differences: Vec<String>,
+    /// What it files.
+    pub media_type: String,
+    /// Whether the sync is proved.
+    pub proof: super::Proof,
+    /// Where the sync stands with it.
+    pub state: super::SyncState,
 }
 
 /// One curator's queue, and how much of it is stuck.

@@ -1,3 +1,11 @@
+/// What a caller sends to the door: nothing to ask for a code, the handle to finish one.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SessionCodeBody {
+    /// The handle a code was answered with, where this finishes signing in by it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub waiting: Option<String>,
+}
+
 /// Whether this stack is set up.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]

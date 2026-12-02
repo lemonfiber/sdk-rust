@@ -685,3 +685,51 @@ pub struct Switched {
     /// Stopped, because the new closure does not hold them.
     pub stopped: Vec<String>,
 }
+
+/// What reconciling one curator to the preset creates, changes and removes.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SyncDiff {
+    /// Each custom format to create, by name.
+    pub formats_created: Vec<String>,
+    /// Each custom format the preset does not name that pruning removes, by name; empty
+    /// while pruning is off.
+    pub formats_removed: Vec<String>,
+    /// Each quality profile to create, by name.
+    pub profiles_created: Vec<String>,
+    /// Each score to change.
+    pub scores_changed: Vec<super::ScoreChange>,
+}
+
+/// Where a quality sync stands with one curator.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum SyncState {
+    /// Nothing holds the curator to the preset, or it cannot be proved.
+    #[serde(rename = "unconfigured")]
+    Unconfigured,
+    /// The read-back confirmed the curator holds what the catalogue gives the preset.
+    #[serde(rename = "in-sync")]
+    InSync,
+    /// The curator diverges from the preset, and a diff is there to apply.
+    #[serde(rename = "drift")]
+    Drift,
+    /// A rehearsal computed a diff that has not been applied.
+    #[serde(rename = "previewed")]
+    Previewed,
+    /// lemonfiber wrote the preset and the sync has not run against the curator since.
+    #[serde(rename = "waiting")]
+    Waiting,
+    /// The sync ran after lemonfiber wrote, and the read-back did not confirm it.
+    #[serde(rename = "failed")]
+    Failed,
+    /// The read-back diverged after one that confirmed it, with no write by lemonfiber
+    /// between: something else writes the curator.
+    #[serde(rename = "conflict")]
+    Conflict,
+    /// The catalogue could not be read, and the curator was left as it was.
+    #[serde(rename = "source-unavailable")]
+    SourceUnavailable,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
