@@ -79,8 +79,10 @@ mod refusals_wire;
 mod refusals_wish;
 mod refusals_word;
 pub mod routes;
-mod shapes_a;
-pub use shapes_a::*;
+mod shapes_a_1;
+pub use shapes_a_1::*;
+mod shapes_a_2;
+pub use shapes_a_2::*;
 mod shapes_b;
 pub use shapes_b::*;
 mod shapes_c_1;
@@ -228,7 +230,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "5381ae21a02aba23d086de9920a3de98f585b14f";
+pub const REVISION: &str = "107f0c5a95b762ede90044f5c077d89bb9d42c84";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[
@@ -240,6 +242,7 @@ pub const KINDS: &[&str] = &[
     "askable",
     "askable-kinds",
     "asked",
+    "automations",
     "backup",
     "bandwidth",
     "beside",
@@ -382,6 +385,9 @@ pub enum Payload {
     /// The `asked` kind.
     #[serde(rename = "asked")]
     Asked(Box<AskedReport>),
+    /// The `automations` kind.
+    #[serde(rename = "automations")]
+    Automations(Box<AutomationsReport>),
     /// The `backup` kind.
     #[serde(rename = "backup")]
     Backup(Box<BackupReport>),
