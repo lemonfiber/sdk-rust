@@ -60,6 +60,11 @@ pub struct UpAction {
     /// listing a restore's was, what a replacement would stop — as it named itself.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub offer: Option<String>,
+    /// Every value a recipe would carry elsewhere that is approved, as `value@destination`,
+    /// every privileged shape, as `shape@service`, and every credential granted to a
+    /// plugin, as `setting@plugin`, exactly as the reading lists them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approved: Option<Vec<String>>,
     /// Whether to rehearse: write nothing, and answer with what the action would do.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dry_run: Option<bool>,
@@ -68,7 +73,7 @@ pub struct UpAction {
 impl crate::Action for UpAction {
     const NAME: &str = "up";
     const REHEARSAL: bool = true;
-    const CONSENT: &[&str] = &["offer"];
+    const CONSENT: &[&str] = &["offer", "approved"];
 }
 
 /// `POST /api/actions/update`.
@@ -87,6 +92,11 @@ pub struct UpdateAction {
     /// Whether a cost the action would incur was agreed to in advance.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub confirm: Option<bool>,
+    /// Every value a recipe would carry elsewhere that is approved, as `value@destination`,
+    /// every privileged shape, as `shape@service`, and every credential granted to a
+    /// plugin, as `setting@plugin`, exactly as the reading lists them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approved: Option<Vec<String>>,
     /// Whether to rehearse: write nothing, and answer with what the action would do.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dry_run: Option<bool>,
@@ -95,5 +105,5 @@ pub struct UpdateAction {
 impl crate::Action for UpdateAction {
     const NAME: &str = "update";
     const REHEARSAL: bool = true;
-    const CONSENT: &[&str] = &["offer", "confirm"];
+    const CONSENT: &[&str] = &["offer", "confirm", "approved"];
 }

@@ -386,6 +386,10 @@ pub enum MonitorKind {
 /// would take the place of.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MoveOffered {
+    /// Every approval its install's reading lists, each given apart from the offer, where
+    /// an update read its install.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approvals: Option<Vec<String>>,
     /// The part's adapter that writes the configuration the service reads, where one does:
     /// it runs only once the move is taken, so until then the service starts without what
     /// that configuration holds, the credentials it reaches other services with included.
@@ -396,6 +400,10 @@ pub struct MoveOffered {
     /// The stack's own service it would take the place of, under the same container name,
     /// configuration directory, data and names.
     pub service: String,
+    /// Every service its install has take a privileged shape, with what the shape gives,
+    /// where an update read its install.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub taking: Option<Vec<super::PluginTaking>>,
 }
 
 /// Where one service would listen to run beside what is already here.

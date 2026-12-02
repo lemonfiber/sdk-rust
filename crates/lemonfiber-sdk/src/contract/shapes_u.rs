@@ -378,11 +378,17 @@ pub struct Unvetted {
 /// offer its install reads as.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct UpInstallOffered {
+    /// Every approval its install's reading lists, each given apart from the offer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approvals: Option<Vec<String>>,
     /// The name its install's offer goes by, where it could be read.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub offer: Option<String>,
     /// The plugin the bundle installs, in place of the stack's own service of its id.
     pub plugin: String,
+    /// Every service its install has take a privileged shape, with what the shape gives.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub taking: Option<Vec<super::PluginTaking>>,
     /// Why its install could not be read, where it could not.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub why: Option<String>,
