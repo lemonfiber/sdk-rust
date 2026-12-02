@@ -157,6 +157,11 @@ pub struct SwitchAction {
     /// listing a restore's was, what a replacement would stop — as it named itself.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub offer: Option<String>,
+    /// Every value a recipe would carry elsewhere that is approved, as `value@destination`,
+    /// every privileged shape, as `shape@service`, and every credential granted to a
+    /// plugin, as `setting@plugin`, exactly as the reading lists them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approved: Option<Vec<String>>,
     /// Whether to rehearse: write nothing, and answer with what the action would do.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dry_run: Option<bool>,
@@ -165,5 +170,5 @@ pub struct SwitchAction {
 impl crate::Action for SwitchAction {
     const NAME: &str = "switch";
     const REHEARSAL: bool = true;
-    const CONSENT: &[&str] = &["offer"];
+    const CONSENT: &[&str] = &["offer", "approved"];
 }
