@@ -48,6 +48,21 @@ impl crate::Read for AskableKindsRead {
     const KINDS: &[&str] = &["askable-kinds"];
 }
 
+/// `GET /api/automations`, answered with `automations`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
+pub struct AutomationsRead {}
+
+impl crate::Answer for super::AutomationsReport {
+    const TAGGED: bool = false;
+}
+
+impl crate::Read for AutomationsRead {
+    type Answer = super::AutomationsReport;
+    const PATH: &str = "/api/automations";
+    const SEGMENTS: &[&str] = &[];
+    const KINDS: &[&str] = &["automations"];
+}
+
 /// `GET /api/alerts`, answered with `alerts`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
 pub struct AlertsRead {}

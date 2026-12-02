@@ -78,6 +78,12 @@ pub const ALL: &[crate::Route] = &[
     },
     crate::Route {
         method: crate::Method::Get,
+        path: "/api/automations",
+        body: false,
+        kinds: &["automations"],
+    },
+    crate::Route {
+        method: crate::Method::Get,
         path: "/api/backups",
         body: false,
         kinds: &["archives"],
