@@ -131,6 +131,8 @@ mod shapes_s_2;
 pub use shapes_s_2::*;
 mod shapes_s_3;
 pub use shapes_s_3::*;
+mod shapes_s_4;
+pub use shapes_s_4::*;
 mod shapes_t;
 pub use shapes_t::*;
 mod shapes_u;
@@ -230,7 +232,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "107f0c5a95b762ede90044f5c077d89bb9d42c84";
+pub const REVISION: &str = "8f9680c242c84b79cfab05b51edbf3f4e4bc7e6b";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[
@@ -337,6 +339,7 @@ pub const KINDS: &[&str] = &[
     "stored",
     "stuck",
     "substitution",
+    "subtitles",
     "title",
     "trace",
     "tuned",
@@ -670,6 +673,9 @@ pub enum Payload {
     /// The `substitution` kind.
     #[serde(rename = "substitution")]
     Substitution(Box<SubstitutionReport>),
+    /// The `subtitles` kind.
+    #[serde(rename = "subtitles")]
+    Subtitles(Box<SubtitlesReport>),
     /// The `title` kind.
     #[serde(rename = "title")]
     Title(Box<TitleReport>),

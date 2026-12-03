@@ -132,6 +132,15 @@ pub struct Unfinished {
     pub protocol: super::DashboardProtocol,
 }
 
+/// A wanted language a fetch found no subtitle in.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct UnfoundSubtitle {
+    /// The language, as an ISO 639-1 code.
+    pub language: String,
+    /// Why none was placed, in the finder's words.
+    pub why: String,
+}
+
 /// A removal, before or after it happened.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Uninstall {

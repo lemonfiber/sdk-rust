@@ -24,6 +24,9 @@ pub struct QualityReport {
     pub customised: bool,
     /// What became of the choice.
     pub disposition: super::Disposition,
+    /// A release's score explained, where one was asked about.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub explained: Option<super::ScoreExplained>,
     /// The audio-format choice for music, where one is set — media that has no
     /// resolution, so it is reported apart from the resolution presets rather than
     /// forced into their shape.
@@ -54,6 +57,9 @@ pub struct QualityReport {
 /// A quality sync's account of one curator.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct QualitySync {
+    /// What a sync asked of lemonfiber did with it; absent where none was asked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub applied: Option<super::SyncApplied>,
     /// The curator, by name.
     pub curator: String,
     /// What reconciling it to the preset would do.

@@ -298,6 +298,12 @@ pub enum Disposition {
     /// hand-edit, and writes nothing.
     #[serde(rename = "would-reapply")]
     WouldReapply,
+    /// Each curator's diff was recorded and applied.
+    #[serde(rename = "synced")]
+    Synced,
+    /// A sync that was a rehearsal: each curator's diff is answered, and nothing written.
+    #[serde(rename = "would-sync")]
+    WouldSync,
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),

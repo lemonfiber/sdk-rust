@@ -23,6 +23,21 @@ pub enum Manager {
     Unrecognised(String),
 }
 
+/// The two kinds of video a household files by resolution.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum MediaKind {
+    /// Television: series, seasons and episodes.
+    #[serde(rename = "tv")]
+    Tv,
+    /// Film.
+    #[serde(rename = "movies")]
+    Movies,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// The kinds of thing a household holds.
 ///
 /// Named rather than passed through as the server's own word, because a surface
@@ -318,6 +333,15 @@ pub struct MintedKey {
     pub scope: String,
     /// The secret, sent in `X-Lemonfiber-Token`. It is not shown again.
     pub secret: super::Secret,
+}
+
+/// One tracked item that lacks a wanted language.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MissingSubtitles {
+    /// The item.
+    pub item: super::SubtitledItem,
+    /// Each wanted language it lacks, as ISO 639-1 codes.
+    pub languages: Vec<String>,
 }
 
 /// One thing an operator may do about a setup already here.

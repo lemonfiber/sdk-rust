@@ -43,6 +43,41 @@ pub struct Failed {
     pub why: String,
 }
 
+/// What a fetch came to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "state")]
+#[non_exhaustive]
+pub enum FetchOutcome {
+    /// The finder fetched.
+    #[serde(rename = "fetched")]
+    Fetched {
+        /// Each subtitle placed.
+        placed: Vec<super::SubtitlePlacement>,
+        /// Each wanted language none was found in.
+        unfound: Vec<super::UnfoundSubtitle>,
+    },
+    /// A rehearsal: the fetch a real run would ask for.
+    #[serde(rename = "rehearsed")]
+    Rehearsed,
+    /// The finder did not fetch.
+    #[serde(rename = "unanswered")]
+    Unanswered {
+        /// Why, in the finder's words.
+        why: String,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<FetchOutcome, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for FetchOutcome {
+    const TAG: Option<&str> = Some("state");
+    const KNOWN: &[&str] = &["fetched", "rehearsed", "unanswered"];
+}
+
 /// Whether media filenames are shown as they are.
 ///
 /// Replaced unless asked otherwise. A library's contents are not a credential, but they
@@ -250,6 +285,15 @@ pub struct FormReport {
     pub id: String,
     /// What it is called.
     pub name: String,
+}
+
+/// One custom format a release matches, and what the profile gives it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct FormatContribution {
+    /// The custom format, by name.
+    pub format: String,
+    /// What the profile gives it; zero where it gives it nothing.
+    pub score: i32,
 }
 
 /// Every form this stack declares.

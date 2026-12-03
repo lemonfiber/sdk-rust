@@ -1,3 +1,66 @@
+/// A user mode a manifest writes by name.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum ServiceUserMode {
+    /// No user: the image decides.
+    #[serde(rename = "image")]
+    Image,
+    /// `PUID` and `PGID` set to the operator's.
+    #[serde(rename = "puid-env")]
+    PuidEnv,
+    /// The operator's uid and gid as the container's user.
+    #[serde(rename = "uid")]
+    Uid,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// How a manifest writes [`UserMode`]: a mode by name, or the variables an image reads
+/// the operator's ids from.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+#[non_exhaustive]
+pub enum ServiceUserModeWritten {
+    /// A mode by name.
+    ServiceUserMode(Box<super::ServiceUserMode>),
+    /// The variables its image reads the operator's uid and gid from.
+    ServiceIdVariables(Box<super::ServiceIdVariables>),
+    /// A value this client was not generated with, as it arrived.
+    Unrecognised(serde_json::Value),
+}
+
+/// One environment variable's value.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+#[non_exhaustive]
+pub enum ServiceValue {
+    /// A constant.
+    ServiceConstant(Box<super::ServiceConstant>),
+    /// An operator setting.
+    ServiceSetting(Box<super::ServiceSetting>),
+    /// A capability's filler's address.
+    ServiceUrlOf(Box<super::ServiceUrlOf>),
+    /// A declared secret.
+    ServiceSecretOf(Box<super::ServiceSecretOf>),
+    /// A value this client was not generated with, as it arrived.
+    Unrecognised(serde_json::Value),
+}
+
+/// What a caller offers at the door.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SessionBody {
+    /// The claim token an invitation's join link carries, where this is a claim.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub claim: Option<String>,
+    /// Who they say they are, where they say so. Absent from an operator signing in
+    /// with the machine's own password, which is nobody's name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// What was typed: at a claim, the password they chose.
+    pub password: String,
+}
+
 /// What a caller sends to the door: nothing to ask for a code, the handle to finish one.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SessionCodeBody {
@@ -820,48 +883,4 @@ pub struct StackReport {
     pub project: String,
     /// Whether this machine runs the stack this build ships or the operator's own.
     pub source: super::StackSource,
-}
-
-/// Which stack this machine runs.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum StackSource {
-    /// The stack this build ships.
-    #[serde(rename = "bundled")]
-    Bundled,
-    /// The operator's own stack directory, by its path.
-    #[serde(rename = "own")]
-    Own(String),
-    /// A value this client was not generated with, as it arrived.
-    #[serde(
-        untagged,
-        deserialize_with = "crate::open::unrecognised::<StackSource, _>"
-    )]
-    Unrecognised(serde_json::Value),
-}
-
-impl crate::open::Tags for StackSource {
-    const TAG: Option<&str> = None;
-    const KNOWN: &[&str] = &["bundled", "own"];
-}
-
-/// What the web API composes its routes and its answers from.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StackStanding {
-    /// Whether household members may mint keys for themselves.
-    pub members_mint: bool,
-    /// The origin a browser plays a title from, which the page's policy allows, where
-    /// the core knows one: built from the stack's front door, never from a request.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub plays_from: Option<super::PlayOrigin>,
-    /// The stack's own identifier, the one pairing material carries; absent where this
-    /// machine has nowhere to keep one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub stack: Option<String>,
-    /// Each setting a command is refused without that is off on this machine.
-    pub switched_off: Vec<String>,
-    /// Whether a way to be told is configured.
-    pub told: bool,
-    /// Whether a phone's push endpoint is waiting to be woken.
-    pub waiting: bool,
 }

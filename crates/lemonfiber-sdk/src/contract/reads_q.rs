@@ -15,7 +15,14 @@ impl crate::Read for QueueRead {
 
 /// `GET /api/quality`, answered with `quality`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
-pub struct QualityRead {}
+pub struct QualityRead {
+    /// The `release` parameter.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub release: Option<String>,
+    /// The `media_type` parameter.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub media_type: Option<String>,
+}
 
 impl crate::Answer for super::QualityReport {
     const TAGGED: bool = false;

@@ -343,3 +343,12 @@ pub struct Item {
     /// What it is, in the operator's words.
     pub what: String,
 }
+
+/// What a fetch for one item came to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ItemFetched {
+    /// The item.
+    pub item: super::SubtitledItem,
+    /// What the fetch came to.
+    pub outcome: super::FetchOutcome,
+}

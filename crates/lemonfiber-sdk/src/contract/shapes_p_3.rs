@@ -681,6 +681,21 @@ pub struct ProblemStep {
     pub step: String,
 }
 
+/// Which of a quality profile's two limits a change is to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum ProfileLimit {
+    /// The least total a release must score to be taken.
+    #[serde(rename = "minimum")]
+    Minimum,
+    /// The total past which nothing is upgraded.
+    #[serde(rename = "cutoff")]
+    Cutoff,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// A programme on a channel.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Programme {

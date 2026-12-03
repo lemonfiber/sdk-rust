@@ -104,6 +104,60 @@ pub struct ScoreChange {
     pub to: i32,
 }
 
+/// A release's score explained from the curator's own answers.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ScoreExplained {
+    /// The curator that scored it; absent where none files that media type.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub curator: Option<String>,
+    /// The profile's cutoff score; absent where no profile scores it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cutoff: Option<i32>,
+    /// Each custom format it matches.
+    pub formats: Vec<super::FormatContribution>,
+    /// What it was asked of.
+    pub media_type: String,
+    /// The profile's minimum score; absent where no profile scores it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub minimum: Option<i32>,
+    /// The quality profile that scores it, by name; absent where none does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile: Option<String>,
+    /// The release, by its title.
+    pub release: String,
+    /// How the total stands against them.
+    pub standing: super::ScoreStanding,
+    /// What they come to.
+    pub total: i32,
+    /// Why it could not be explained, in the operator's words; absent where it was.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
+}
+
+/// How a release's total stands against the profile it answers.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum ScoreStanding {
+    /// Below the profile's minimum: the curator does not take it.
+    #[serde(rename = "below-minimum")]
+    BelowMinimum,
+    /// At or past the minimum and short of the cutoff: taken, and upgraded past.
+    #[serde(rename = "taken")]
+    Taken,
+    /// At or past the cutoff: taken, and nothing upgrades it.
+    #[serde(rename = "at-cutoff")]
+    AtCutoff,
+    /// The curator parses it as nothing it holds, so no profile scores it.
+    #[serde(rename = "unprofiled")]
+    Unprofiled,
+    /// The curator could not be asked.
+    #[serde(rename = "unknown")]
+    Unknown,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// What a search that could tell this trace's stall apart would spend, and what it covers.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Searchable {
@@ -833,67 +887,4 @@ pub struct ServiceUser {
     pub gid: u32,
     /// The user id.
     pub uid: u32,
-}
-
-/// A user mode a manifest writes by name.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum ServiceUserMode {
-    /// No user: the image decides.
-    #[serde(rename = "image")]
-    Image,
-    /// `PUID` and `PGID` set to the operator's.
-    #[serde(rename = "puid-env")]
-    PuidEnv,
-    /// The operator's uid and gid as the container's user.
-    #[serde(rename = "uid")]
-    Uid,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// How a manifest writes [`UserMode`]: a mode by name, or the variables an image reads
-/// the operator's ids from.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[serde(untagged)]
-#[non_exhaustive]
-pub enum ServiceUserModeWritten {
-    /// A mode by name.
-    ServiceUserMode(Box<super::ServiceUserMode>),
-    /// The variables its image reads the operator's uid and gid from.
-    ServiceIdVariables(Box<super::ServiceIdVariables>),
-    /// A value this client was not generated with, as it arrived.
-    Unrecognised(serde_json::Value),
-}
-
-/// One environment variable's value.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[serde(untagged)]
-#[non_exhaustive]
-pub enum ServiceValue {
-    /// A constant.
-    ServiceConstant(Box<super::ServiceConstant>),
-    /// An operator setting.
-    ServiceSetting(Box<super::ServiceSetting>),
-    /// A capability's filler's address.
-    ServiceUrlOf(Box<super::ServiceUrlOf>),
-    /// A declared secret.
-    ServiceSecretOf(Box<super::ServiceSecretOf>),
-    /// A value this client was not generated with, as it arrived.
-    Unrecognised(serde_json::Value),
-}
-
-/// What a caller offers at the door.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SessionBody {
-    /// The claim token an invitation's join link carries, where this is a claim.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub claim: Option<String>,
-    /// Who they say they are, where they say so. Absent from an operator signing in
-    /// with the machine's own password, which is nobody's name.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    /// What was typed: at a claim, the password they chose.
-    pub password: String,
 }
