@@ -232,7 +232,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "11a57e01964db04288ab77cbd2856f53abab4f60";
+pub const REVISION: &str = "8f9680c242c84b79cfab05b51edbf3f4e4bc7e6b";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[
