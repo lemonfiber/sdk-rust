@@ -5,7 +5,7 @@ pub struct Schedule {
     /// The times where the setting holds nothing: a five-field cron expression or one of
     /// `@hourly`, `@daily`, `@weekly` and `@monthly`.
     pub default: String,
-    /// The setting, as `<plugin>:<name>`.
+    /// The setting, as `<namespace>:<name>`: a plugin's id, or a stack service's own id.
     pub setting: String,
 }
 
