@@ -173,6 +173,7 @@ pub const ALL: &[crate::RefusalCode] = &[
     super::refusals::NOT_A_LINE_COUNT,
     super::refusals::NOT_A_CHOICE,
     super::refusals::MEMBER_AND_DEFAULTS,
+    super::refusals::NO_RELEASE_TO_EXPLAIN,
     super::refusals::CANNOT,
     super::refusals::NOT_YET,
     super::refusals::REMOVAL_MOVED,

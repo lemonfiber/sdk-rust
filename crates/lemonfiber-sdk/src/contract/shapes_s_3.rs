@@ -1,3 +1,47 @@
+/// Which stack this machine runs.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum StackSource {
+    /// The stack this build ships.
+    #[serde(rename = "bundled")]
+    Bundled,
+    /// The operator's own stack directory, by its path.
+    #[serde(rename = "own")]
+    Own(String),
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<StackSource, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for StackSource {
+    const TAG: Option<&str> = None;
+    const KNOWN: &[&str] = &["bundled", "own"];
+}
+
+/// What the web API composes its routes and its answers from.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct StackStanding {
+    /// Whether household members may mint keys for themselves.
+    pub members_mint: bool,
+    /// The origin a browser plays a title from, which the page's policy allows, where
+    /// the core knows one: built from the stack's front door, never from a request.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plays_from: Option<super::PlayOrigin>,
+    /// The stack's own identifier, the one pairing material carries; absent where this
+    /// machine has nowhere to keep one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stack: Option<String>,
+    /// Each setting a command is refused without that is off on this machine.
+    pub switched_off: Vec<String>,
+    /// Whether a way to be told is configured.
+    pub told: bool,
+    /// Whether a phone's push endpoint is waiting to be woken.
+    pub waiting: bool,
+}
+
 /// What updating the stack would change, or what a run of it came to.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct StackUpdateReport {
@@ -614,6 +658,149 @@ pub struct SubstitutionUnran {
     pub service: String,
 }
 
+/// One subtitle a finder placed.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitlePlacement {
+    /// The file beside the media it was placed in.
+    pub file: String,
+    /// Its language, as an ISO 639-1 code.
+    pub language: String,
+    /// The provider it came from.
+    pub provider: String,
+}
+
+/// One provider a subtitle finder offers, and whether it is in use.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitleProviderRead {
+    /// Whether it needs an account.
+    pub account: bool,
+    /// Whether the finder uses it.
+    pub in_use: bool,
+    /// Its name, as the finder names it.
+    pub name: String,
+    /// Whether it needs a paid tier.
+    pub paid: bool,
+    /// Where it stands.
+    pub state: super::SubtitleProviderState,
+}
+
+/// Where a provider a subtitle finder offers stands.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum SubtitleProviderState {
+    /// It answers.
+    #[serde(rename = "working")]
+    Working,
+    /// It turned the finder away for asking too often.
+    #[serde(rename = "rate-limited")]
+    RateLimited(Box<super::SubtitleProviderStateRateLimited>),
+    /// It cannot be reached.
+    #[serde(rename = "unavailable")]
+    Unavailable(Box<super::SubtitleProviderStateUnavailable>),
+    /// It does not take the credential the finder holds for it.
+    #[serde(rename = "refused")]
+    Refused(Box<super::SubtitleProviderStateRefused>),
+    /// The finder does not use it.
+    #[serde(rename = "off")]
+    Off,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<SubtitleProviderState, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for SubtitleProviderState {
+    const TAG: Option<&str> = None;
+    const KNOWN: &[&str] = &["working", "rate-limited", "unavailable", "refused", "off"];
+}
+
+/// The `SubtitleProviderStateRateLimited` shape.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitleProviderStateRateLimited {
+    /// When it may be asked again, in whole Unix seconds.
+    pub until: i64,
+}
+
+/// The `SubtitleProviderStateRefused` shape.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitleProviderStateRefused {
+    /// Why, in the finder's words.
+    pub why: String,
+}
+
+/// The `SubtitleProviderStateUnavailable` shape.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitleProviderStateUnavailable {
+    /// Why, in the finder's words.
+    pub why: String,
+}
+
+/// One title a curator files, named by the kind it files it as and the curator's own id
+/// for it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitledItem {
+    /// The curator's own id for it.
+    pub id: i64,
+    /// The kind of video it is filed as.
+    pub which: super::MediaKind,
+}
+
+/// The subtitle finder, and what a subtitles command did with it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitlesReport {
+    /// What each fetch asked for came to; empty where none was asked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fetched: Option<Vec<super::ItemFetched>>,
+    /// The finder, by the service id it runs under; absent where the stack has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub finder: Option<String>,
+    /// The household's language profile: each wanted language as an ISO 639-1 code, most
+    /// wanted first; empty where it is unset.
+    pub languages: Vec<String>,
+    /// Each item the finder tracks that lacks a wanted language.
+    pub missing: Vec<super::MissingSubtitles>,
+    /// Whether the wiring is proved.
+    pub proof: super::Proof,
+    /// Each provider the finder offers.
+    pub providers: Vec<super::SubtitleProviderRead>,
+    /// Whether this was a rehearsal: what would have happened, with none of it done.
+    pub rehearsed: bool,
+    /// Where the finder stands.
+    pub state: super::SubtitlesState,
+}
+
+/// Where a subtitle finder stands.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum SubtitlesState {
+    /// No provider is in use, a curator is not watched, or the stack has no finder.
+    #[serde(rename = "unconfigured")]
+    Unconfigured,
+    /// No language profile is set, so nothing is sought.
+    #[serde(rename = "no-profile")]
+    NoProfile,
+    /// No test fetch has placed a subtitle in a wanted language.
+    #[serde(rename = "unproven")]
+    Unproven,
+    /// The test fetch placed a subtitle in a wanted language.
+    #[serde(rename = "ready")]
+    Ready,
+    /// A fetch is running.
+    #[serde(rename = "fetching")]
+    Fetching,
+    /// Proved, and no tracked item lacks a wanted language.
+    #[serde(rename = "complete")]
+    Complete,
+    /// A provider in use is refused, rate-limited or unavailable.
+    #[serde(rename = "degraded")]
+    Degraded,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// What a watch saw, once the data root it was guarding was lost.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SupervisionReport {
@@ -684,52 +871,4 @@ pub struct Switched {
     pub stop_command: Option<Vec<String>>,
     /// Stopped, because the new closure does not hold them.
     pub stopped: Vec<String>,
-}
-
-/// What reconciling one curator to the preset creates, changes and removes.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SyncDiff {
-    /// Each custom format to create, by name.
-    pub formats_created: Vec<String>,
-    /// Each custom format the preset does not name that pruning removes, by name; empty
-    /// while pruning is off.
-    pub formats_removed: Vec<String>,
-    /// Each quality profile to create, by name.
-    pub profiles_created: Vec<String>,
-    /// Each score to change.
-    pub scores_changed: Vec<super::ScoreChange>,
-}
-
-/// Where a quality sync stands with one curator.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum SyncState {
-    /// Nothing holds the curator to the preset, or it cannot be proved.
-    #[serde(rename = "unconfigured")]
-    Unconfigured,
-    /// The read-back confirmed the curator holds what the catalogue gives the preset.
-    #[serde(rename = "in-sync")]
-    InSync,
-    /// The curator diverges from the preset, and a diff is there to apply.
-    #[serde(rename = "drift")]
-    Drift,
-    /// A rehearsal computed a diff that has not been applied.
-    #[serde(rename = "previewed")]
-    Previewed,
-    /// lemonfiber wrote the preset and the sync has not run against the curator since.
-    #[serde(rename = "waiting")]
-    Waiting,
-    /// The sync ran after lemonfiber wrote, and the read-back did not confirm it.
-    #[serde(rename = "failed")]
-    Failed,
-    /// The read-back diverged after one that confirmed it, with no write by lemonfiber
-    /// between: something else writes the curator.
-    #[serde(rename = "conflict")]
-    Conflict,
-    /// The catalogue could not be read, and the curator was left as it was.
-    #[serde(rename = "source-unavailable")]
-    SourceUnavailable,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
 }

@@ -300,6 +300,19 @@ impl crate::open::Tags for Limit {
     const KNOWN: &[&str] = &["unlimited", "share", "absolute"];
 }
 
+/// One quality profile limit a diff changes.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct LimitChange {
+    /// What the curator holds now.
+    pub from: i32,
+    /// Which limit.
+    pub limit: super::ProfileLimit,
+    /// The quality profile, by name.
+    pub profile: String,
+    /// What the catalogue gives.
+    pub to: i32,
+}
+
 /// One narrated line: a step, and what was specifically true of it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Line {

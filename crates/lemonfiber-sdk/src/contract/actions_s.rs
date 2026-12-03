@@ -118,6 +118,43 @@ impl crate::Action for StopSeedingAction {
     const CONSENT: &[&str] = &["offer"];
 }
 
+/// `POST /api/actions/subtitles-fetch`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct SubtitlesFetchAction {
+    /// The media type a quality choice applies to, or the one item a subtitle fetch is for
+    /// is filed as.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub media_type: Option<String>,
+    /// The curator's own id for the one item a subtitle fetch is for, as the subtitles read
+    /// lists each item missing a language, filed as the media type beside it; every item
+    /// missing a wanted language where absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub item_id: Option<i64>,
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for SubtitlesFetchAction {
+    const NAME: &str = "subtitles-fetch";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
+/// `POST /api/actions/subtitles-prove`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct SubtitlesProveAction {
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for SubtitlesProveAction {
+    const NAME: &str = "subtitles-prove";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
 /// `POST /api/actions/support`.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 pub struct SupportAction {

@@ -99,6 +99,21 @@ impl crate::Read for StuckRead {
     const KINDS: &[&str] = &["stuck"];
 }
 
+/// `GET /api/subtitles`, answered with `subtitles`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
+pub struct SubtitlesRead {}
+
+impl crate::Answer for super::SubtitlesReport {
+    const TAGGED: bool = false;
+}
+
+impl crate::Read for SubtitlesRead {
+    type Answer = super::SubtitlesReport;
+    const PATH: &str = "/api/subtitles";
+    const SEGMENTS: &[&str] = &[];
+    const KINDS: &[&str] = &["subtitles"];
+}
+
 /// `GET /api/stored`, answered with `stored`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
 pub struct StoredRead {}

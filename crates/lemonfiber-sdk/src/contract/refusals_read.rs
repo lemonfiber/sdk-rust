@@ -126,3 +126,11 @@ name: "MEMBER_AND_DEFAULTS",
 status: 400,
 description: "Raised where a household read named a member and asked for the household's defaults as well.",
 };
+
+/// `READ-17`: Raised where a release's score was asked about without both the release and the media type that scores it, or with a media type that is neither tv nor movies.
+pub const NO_RELEASE_TO_EXPLAIN: crate::RefusalCode = crate::RefusalCode {
+code: "READ-17",
+name: "NO_RELEASE_TO_EXPLAIN",
+status: 400,
+description: "Raised where a release's score was asked about without both the release and the media type that scores it, or with a media type that is neither tv nor movies.",
+};
