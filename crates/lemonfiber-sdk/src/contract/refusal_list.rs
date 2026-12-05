@@ -92,6 +92,8 @@ pub const ALL: &[crate::RefusalCode] = &[
     super::refusals::NO_LIVE_TV,
     super::refusals::NOT_THEIR_STREAM,
     super::refusals::NOT_THEIR_PASS,
+    super::refusals::NOT_A_LANGUAGE,
+    super::refusals::UNFLAGGED,
     super::refusals::UNREADABLE,
     super::refusals::REFUSED,
     super::refusals::UNRECORDED,

@@ -232,7 +232,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "e05bcba16c060feddd0cbf387b83fd865d6770bd";
+pub const REVISION: &str = "7b7f44f3b806526060a4dfaba4496815b8bf7e44";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[
@@ -339,6 +339,7 @@ pub const KINDS: &[&str] = &[
     "stored",
     "stuck",
     "substitution",
+    "subtitle-flag",
     "subtitles",
     "title",
     "trace",
@@ -673,6 +674,9 @@ pub enum Payload {
     /// The `substitution` kind.
     #[serde(rename = "substitution")]
     Substitution(Box<SubstitutionReport>),
+    /// The `subtitle-flag` kind.
+    #[serde(rename = "subtitle-flag")]
+    SubtitleFlag(Box<SubtitleFlagReport>),
     /// The `subtitles` kind.
     #[serde(rename = "subtitles")]
     Subtitles(Box<SubtitlesReport>),

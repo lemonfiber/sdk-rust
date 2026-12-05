@@ -118,6 +118,32 @@ impl crate::Action for StopSeedingAction {
     const CONSENT: &[&str] = &["offer"];
 }
 
+/// `POST /api/actions/subtitle-flag`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct SubtitleFlagAction {
+    /// The language of the subtitle a member flags as wrong, as an ISO 639-1 code.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
+    /// Who an action addressed to somebody in the household is for, as they sign in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// The thing an action is about, by its id: the title or episode a player's progress
+    /// is on or a subtitle is flagged on, by the identifier the shelf lists it under, the
+    /// title a member asks for, by the identifier their search listed it under, or the wake
+    /// a phone confirms.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for SubtitleFlagAction {
+    const NAME: &str = "subtitle-flag";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
 /// `POST /api/actions/subtitles-fetch`.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 pub struct SubtitlesFetchAction {
