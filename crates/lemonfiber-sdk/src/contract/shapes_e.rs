@@ -126,6 +126,15 @@ pub struct Episode {
     pub year: Option<u16>,
 }
 
+/// Where one episode falls in its series.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct EpisodeNumbers {
+    /// Its number in that season.
+    pub number: u32,
+    /// The season it is in.
+    pub season: u32,
+}
+
 /// About how much room one request will want.
 ///
 /// Carried as a number and a word rather than as a rendered string, so a surface can

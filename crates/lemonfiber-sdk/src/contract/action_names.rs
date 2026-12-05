@@ -52,6 +52,7 @@ pub const NAMES: &[&str] = &[
     "settings-set",
     "space",
     "stop-seeding",
+    "subtitle-flag",
     "subtitles-fetch",
     "subtitles-prove",
     "support",

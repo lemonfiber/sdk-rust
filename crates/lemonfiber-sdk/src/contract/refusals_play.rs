@@ -94,3 +94,19 @@ pub const NOT_THEIR_PASS: crate::RefusalCode = crate::RefusalCode {
     status: 403,
     description: "Said where the pass handed back does not open for this member and title.",
 };
+
+/// `PLAY-20`: Said where a member names a subtitle's language by something that is not an ISO 639-1 code.
+pub const NOT_A_LANGUAGE: crate::RefusalCode = crate::RefusalCode {
+code: "PLAY-20",
+name: "NOT_A_LANGUAGE",
+status: 400,
+description: "Said where a member names a subtitle's language by something that is not an ISO 639-1 code.",
+};
+
+/// `PLAY-21`: Said where a member's flag of a subtitle cannot be acted on.
+pub const UNFLAGGED: crate::RefusalCode = crate::RefusalCode {
+    code: "PLAY-21",
+    name: "UNFLAGGED",
+    status: 409,
+    description: "Said where a member's flag of a subtitle cannot be acted on.",
+};

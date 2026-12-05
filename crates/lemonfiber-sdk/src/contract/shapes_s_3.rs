@@ -658,6 +658,34 @@ pub struct SubstitutionUnran {
     pub service: String,
 }
 
+/// What a member's flag of a subtitle came to, in the household's words alone.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitleFlagReport {
+    /// What came of the flag.
+    pub flagged: super::SubtitleFlagging,
+    /// The title or episode, by the identifier the shelf lists it under.
+    pub id: String,
+    /// The subtitle's language, as an ISO 639-1 code.
+    pub language: String,
+    /// Whether this was a rehearsal: what would have happened, with none of it done.
+    pub rehearsed: bool,
+}
+
+/// What came of a member's flag of a subtitle.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum SubtitleFlagging {
+    /// The subtitle was removed and another is being looked for.
+    #[serde(rename = "looking")]
+    Looking,
+    /// No subtitle was placed for the title in that language.
+    #[serde(rename = "none-placed")]
+    NonePlaced,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// One subtitle a finder placed.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SubtitlePlacement {
@@ -738,9 +766,12 @@ pub struct SubtitleProviderStateUnavailable {
 }
 
 /// One title a curator files, named by the kind it files it as and the curator's own id
-/// for it.
+/// for it, and from minor 2 one episode of it by its season and number.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SubtitledItem {
+    /// The one episode of it meant, from minor 2; none for the whole title.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub episode: Option<super::EpisodeNumbers>,
     /// The curator's own id for it.
     pub id: i64,
     /// The kind of video it is filed as.
@@ -847,28 +878,4 @@ pub enum Support {
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),
-}
-
-/// What narrowing the active set moved.
-///
-/// Three lists rather than a before and an after, because the operator's question
-/// is not "what is running now" — they can ask that — but "what did that do". The
-/// middle list is the one that makes the verb worth having: it is the promise that
-/// a download in flight was not interrupted to change the shape of the stack
-/// around it.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Switched {
-    /// Left running: the new closure holds them too, so nothing here asked them to
-    /// stop. Not a promise that nothing touched them — Compose recreates a container
-    /// whose configuration changed — but a promise that narrowing did not.
-    pub kept: Vec<String>,
-    /// Started, because the new closure holds them and they were not up.
-    pub started: Vec<String>,
-    /// The exact Compose invocation that stopped what fell outside, so a switch is
-    /// no more a matter of trust than any other action. Absent where nothing had
-    /// to stop.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub stop_command: Option<Vec<String>>,
-    /// Stopped, because the new closure does not hold them.
-    pub stopped: Vec<String>,
 }

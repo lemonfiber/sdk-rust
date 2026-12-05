@@ -6,8 +6,9 @@ pub struct PlayAction {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub device: Option<String>,
     /// The thing an action is about, by its id: the title or episode a player's progress
-    /// is on, by the identifier the shelf lists it under, the title a member asks for, by
-    /// the identifier their search listed it under, or the wake a phone confirms.
+    /// is on or a subtitle is flagged on, by the identifier the shelf lists it under, the
+    /// title a member asks for, by the identifier their search listed it under, or the wake
+    /// a phone confirms.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,
     /// The pass a browser holds, handed back for a new one around the same session.
@@ -194,8 +195,9 @@ pub struct PushWokenAction {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// The thing an action is about, by its id: the title or episode a player's progress
-    /// is on, by the identifier the shelf lists it under, the title a member asks for, by
-    /// the identifier their search listed it under, or the wake a phone confirms.
+    /// is on or a subtitle is flagged on, by the identifier the shelf lists it under, the
+    /// title a member asks for, by the identifier their search listed it under, or the wake
+    /// a phone confirms.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,
     /// Whether to rehearse: write nothing, and answer with what the action would do.
