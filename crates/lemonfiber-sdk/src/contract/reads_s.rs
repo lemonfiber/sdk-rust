@@ -114,6 +114,21 @@ impl crate::Read for SubtitlesRead {
     const KINDS: &[&str] = &["subtitles"];
 }
 
+/// `GET /api/subtitles/languages`, answered with `subtitle-languages`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
+pub struct SubtitlesLanguagesRead {}
+
+impl crate::Answer for super::SubtitleLanguagesReport {
+    const TAGGED: bool = false;
+}
+
+impl crate::Read for SubtitlesLanguagesRead {
+    type Answer = super::SubtitleLanguagesReport;
+    const PATH: &str = "/api/subtitles/languages";
+    const SEGMENTS: &[&str] = &[];
+    const KINDS: &[&str] = &["subtitle-languages"];
+}
+
 /// `GET /api/stored`, answered with `stored`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
 pub struct StoredRead {}

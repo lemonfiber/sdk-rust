@@ -672,6 +672,12 @@ pub const ALL: &[crate::Route] = &[
     },
     crate::Route {
         method: crate::Method::Get,
+        path: "/api/subtitles/languages",
+        body: false,
+        kinds: &["subtitle-languages"],
+    },
+    crate::Route {
+        method: crate::Method::Get,
         path: "/api/trace",
         body: false,
         kinds: &["trace"],
