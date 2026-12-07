@@ -31,10 +31,9 @@ pub struct InFlightReport {
 
 /// An indexer credential the operator supplied, and whether it was proven.
 ///
-/// `validated` records whether the live test passed before this was kept — an
-/// operator may proceed with one that could not be proven, and a later diagnosis
-/// is owed the knowledge that it went in unverified rather than treating it as
-/// good.
+/// `validated` records that the live test accepted the key before this was kept, since
+/// setup keeps no other. One an earlier version kept unproven carries it off, and the
+/// credential inventory reports that one as kept without being proven.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Indexer {
     /// The API key it authenticates with.

@@ -794,8 +794,9 @@ pub struct ProvenanceReport {
 /// A Usenet provider login the operator supplied, and whether it was proven.
 ///
 /// Its password rides here the way the stack holds its other secrets; `validated`
-/// records whether the live login took before it was kept, so a later diagnosis
-/// knows an unproven one went in unverified.
+/// records that the live login took before it was kept, since setup keeps no other.
+/// One an earlier version kept unproven carries it off, and the credential inventory
+/// reports that one as kept without being proven.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Provider {
     /// The provider's hostname.
