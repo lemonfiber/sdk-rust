@@ -654,6 +654,35 @@ pub struct SignInCode {
     pub waiting: String,
 }
 
+/// Who a plugin's images are named as signed by, as a catalogue entry or a bundle pin
+/// carries it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum Signer {
+    /// A P-256 public key, as SPKI PEM, checked by its signature alone.
+    Shape1(Box<super::SignerShape1>),
+    /// A Sigstore keyless identity: the OIDC issuer and the certificate subject it
+    /// issued to.
+    Shape2(Box<super::SignerShape2>),
+}
+
+/// A P-256 public key, as SPKI PEM, checked by its signature alone.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SignerShape1 {
+    /// The key, PEM-armoured.
+    pub pem: String,
+}
+
+/// A Sigstore keyless identity: the OIDC issuer and the certificate subject it
+/// issued to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SignerShape2 {
+    /// The OIDC issuer.
+    pub issuer: String,
+    /// The subject the certificate names.
+    pub subject: String,
+}
+
 /// Everything the dashboard shows at one moment.
 ///
 /// Each source's panel is filled or marked unavailable on its own, so one dead
@@ -864,23 +893,4 @@ pub enum StackProtocol {
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),
-}
-
-/// How this stack runs without lemonfiber.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StackReport {
-    /// The `.env` file beside it.
-    pub env: String,
-    /// Every part the words alone do not bring up as lemonfiber does. Empty where there
-    /// is none.
-    pub exceptions: Vec<super::StackException>,
-    /// How any action is run without a question being put.
-    pub non_interactive: super::NonInteractive,
-    /// The `docker compose` words that bring the stack up with no lemonfiber running, as
-    /// lemonfiber's own start would run them.
-    pub plain_up: Vec<String>,
-    /// The directory the Compose project is written to.
-    pub project: String,
-    /// Whether this machine runs the stack this build ships or the operator's own.
-    pub source: super::StackSource,
 }
