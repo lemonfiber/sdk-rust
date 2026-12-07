@@ -232,7 +232,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "371b624fe294b623f176ac42db31c82f4e2d9c3d";
+pub const REVISION: &str = "ce04f5ee7a9603a628381e2a1a58d7894e4901c5";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[
@@ -240,6 +240,7 @@ pub const KINDS: &[&str] = &[
     "adoption",
     "alert",
     "alerts",
+    "approval",
     "archives",
     "askable",
     "askable-kinds",
@@ -378,6 +379,9 @@ pub enum Payload {
     /// The `alerts` kind.
     #[serde(rename = "alerts")]
     Alerts(Box<AlertReport>),
+    /// The `approval` kind.
+    #[serde(rename = "approval")]
+    Approval(Box<ApprovalReport>),
     /// The `archives` kind.
     #[serde(rename = "archives")]
     Archives(Box<Listing>),

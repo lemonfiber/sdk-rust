@@ -240,6 +240,15 @@ pub enum Action {
         /// The endpoint's name.
         name: String,
     },
+    /// Leave a device a member let in as it stands.
+    ///
+    /// Worked out so the record of an approval has a reversal to name, and never carried
+    /// out: the device holds its own session at the media server.
+    #[serde(rename = "let-in")]
+    LetIn {
+        /// The member, by the name they are known by.
+        member: String,
+    },
     /// Put a setting in the settings store back to what it held.
     #[serde(rename = "resettle")]
     Resettle {
@@ -373,6 +382,7 @@ impl crate::open::Tags for Action {
         "revoke-device",
         "reinstate-device",
         "push-endpoint",
+        "let-in",
         "resettle",
         "regrab",
         "unask",
@@ -672,6 +682,16 @@ pub enum Appetite {
     Everything,
 }
 
+/// What a member's approval of the code another device shows came to, in the household's
+/// words alone: never the code, a token or a session.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ApprovalReport {
+    /// Whether the device may play now on the member's own account.
+    pub approved: bool,
+    /// Whether this was a rehearsal: what would have happened, with none of it done.
+    pub rehearsed: bool,
+}
+
 /// One title a member's search found.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Askable {
@@ -855,38 +875,4 @@ pub struct Automation {
     pub name: String,
     /// Whether it works.
     pub proof: super::Proof,
-}
-
-/// What an automation does.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum AutomationKind {
-    /// Seeding what is already held to other trackers.
-    #[serde(rename = "cross-seed")]
-    CrossSeed,
-    /// Grabbing a release from an announce line as it is announced.
-    #[serde(rename = "announce")]
-    Announce,
-    /// Holding each curator's quality profiles to the preset chosen.
-    #[serde(rename = "quality-sync")]
-    QualitySync,
-    /// Clearing the library of what nobody watches.
-    #[serde(rename = "cleanup")]
-    Cleanup,
-    /// Counting what is played.
-    #[serde(rename = "playback-stats")]
-    PlaybackStats,
-    /// Carrying the stack's metrics to a target.
-    #[serde(rename = "metrics")]
-    Metrics,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// Each automation this stack runs, and none it does not.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct AutomationsReport {
-    /// Each automation, by its kind, its name and its proof.
-    pub automations: Vec<super::Automation>,
 }

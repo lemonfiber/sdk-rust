@@ -49,6 +49,9 @@ pub struct StackStanding {
     /// the core knows one: built from the stack's front door, never from a request.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plays_from: Option<super::PlayOrigin>,
+    /// Each operation a command asks that its contract gained after its first minor and
+    /// the service asked for it declares, as `capability@major/operation`.
+    pub reaches: Vec<String>,
     /// The stack's own identifier, the one pairing material carries; absent where this
     /// machine has nowhere to keep one.
     #[serde(default, skip_serializing_if = "Option::is_none")]

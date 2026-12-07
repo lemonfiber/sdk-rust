@@ -110,3 +110,27 @@ pub const UNFLAGGED: crate::RefusalCode = crate::RefusalCode {
     status: 409,
     description: "Said where a member's flag of a subtitle cannot be acted on.",
 };
+
+/// `PLAY-22`: Said where the code a member typed approved no device.
+pub const CODE_NOT_APPROVED: crate::RefusalCode = crate::RefusalCode {
+    code: "PLAY-22",
+    name: "CODE_NOT_APPROVED",
+    status: 409,
+    description: "Said where the code a member typed approved no device.",
+};
+
+/// `PLAY-23`: Said where the media server cannot approve a code another device shows.
+pub const CANNOT_APPROVE: crate::RefusalCode = crate::RefusalCode {
+    code: "PLAY-23",
+    name: "CANNOT_APPROVE",
+    status: 503,
+    description: "Said where the media server cannot approve a code another device shows.",
+};
+
+/// `PLAY-24`: Said where a member has typed as many codes as they may for now.
+pub const TOO_MANY_APPROVALS: crate::RefusalCode = crate::RefusalCode {
+    code: "PLAY-24",
+    name: "TOO_MANY_APPROVALS",
+    status: 429,
+    description: "Said where a member has typed as many codes as they may for now.",
+};
