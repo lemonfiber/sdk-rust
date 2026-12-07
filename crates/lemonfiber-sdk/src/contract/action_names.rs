@@ -8,6 +8,7 @@ pub const NAMES: &[&str] = &[
     "companion-pair",
     "config-set",
     "credentials-revoke",
+    "device-approve",
     "diagnose",
     "down",
     "downloads-pause",

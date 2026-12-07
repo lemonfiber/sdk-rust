@@ -636,7 +636,8 @@ pub struct PluginPlaced {
     /// The privileged shape lemonfiber writes for it, where it took one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shape: Option<super::PluginShape>,
-    /// Each capability contract it answers as an adapter, as `capability@major`.
+    /// Each capability contract it answers as an adapter, as its manifest names it:
+    /// `capability@major`, or `capability@major.minor` where it declares a minor.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub speaks: Option<Vec<String>>,
     /// The digest of the starting files kept for its run proofs, where it has any.

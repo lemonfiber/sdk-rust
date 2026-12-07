@@ -9,6 +9,7 @@ pub const ALL: &[crate::Route] = &[
         body: true,
         kinds: &[
             "adoption",
+            "approval",
             "asked",
             "backup",
             "bandwidth",
@@ -274,6 +275,7 @@ pub const ALL: &[crate::Route] = &[
         body: false,
         kinds: &[
             "adoption",
+            "approval",
             "asked",
             "backup",
             "bandwidth",
@@ -326,6 +328,7 @@ pub const ALL: &[crate::Route] = &[
         body: false,
         kinds: &[
             "adoption",
+            "approval",
             "asked",
             "backup",
             "bandwidth",
@@ -378,6 +381,7 @@ pub const ALL: &[crate::Route] = &[
         body: false,
         kinds: &[
             "adoption",
+            "approval",
             "asked",
             "backup",
             "bandwidth",

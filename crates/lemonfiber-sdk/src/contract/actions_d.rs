@@ -1,3 +1,21 @@
+/// `POST /api/actions/device-approve`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct DeviceApproveAction {
+    /// The code another device's own app shows, which a member approves for their own
+    /// account.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for DeviceApproveAction {
+    const NAME: &str = "device-approve";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
 /// `POST /api/actions/diagnose`.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct DiagnoseAction {
