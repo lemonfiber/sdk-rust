@@ -1,3 +1,22 @@
+/// How this stack runs without lemonfiber.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct StackReport {
+    /// The `.env` file beside it.
+    pub env: String,
+    /// Every part the words alone do not bring up as lemonfiber does. Empty where there
+    /// is none.
+    pub exceptions: Vec<super::StackException>,
+    /// How any action is run without a question being put.
+    pub non_interactive: super::NonInteractive,
+    /// The `docker compose` words that bring the stack up with no lemonfiber running, as
+    /// lemonfiber's own start would run them.
+    pub plain_up: Vec<String>,
+    /// The directory the Compose project is written to.
+    pub project: String,
+    /// Whether this machine runs the stack this build ships or the operator's own.
+    pub source: super::StackSource,
+}
+
 /// Which stack this machine runs.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -870,25 +889,4 @@ pub struct SupervisionReport {
     /// stopped. Absent on every watch that actually ran.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub would: Option<super::Vigil>,
-}
-
-/// How well a device is served.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum Support {
-    /// An official app that works. Most people, most of the time.
-    #[serde(rename = "good")]
-    Good,
-    /// It works, with something worth knowing before starting.
-    #[serde(rename = "workable")]
-    Workable,
-    /// Poorly served. Said plainly, with somewhere else to go.
-    #[serde(rename = "poor")]
-    Poor,
-    /// No installation, works anywhere, and is never unavailable.
-    #[serde(rename = "fallback")]
-    Fallback,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
 }

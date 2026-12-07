@@ -1,3 +1,24 @@
+/// How well a device is served.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum Support {
+    /// An official app that works. Most people, most of the time.
+    #[serde(rename = "good")]
+    Good,
+    /// It works, with something worth knowing before starting.
+    #[serde(rename = "workable")]
+    Workable,
+    /// Poorly served. Said plainly, with somewhere else to go.
+    #[serde(rename = "poor")]
+    Poor,
+    /// No installation, works anywhere, and is never unavailable.
+    #[serde(rename = "fallback")]
+    Fallback,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// What narrowing the active set moved.
 ///
 /// Three lists rather than a before and an after, because the operator's question
