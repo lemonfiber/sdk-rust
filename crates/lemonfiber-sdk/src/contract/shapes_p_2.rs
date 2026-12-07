@@ -341,6 +341,10 @@ pub struct PluginInstalled {
     /// Each credential of another service the operator granted it, as a third-party plugin.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub granted: Option<Vec<super::PluginGrant>>,
+    /// What each image it pins was vouched for when it was installed: signed by a named
+    /// key, or unproven and why. Empty where the record carries none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub images: Option<Vec<super::Vouch>>,
     /// When it was installed, as the record stamps every change: whole seconds since
     /// the epoch.
     ///

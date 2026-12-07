@@ -90,6 +90,10 @@ pub struct StackUpdateReport {
     /// the one it would move to, named so that an update carrying it back takes those
     /// steps or is refused.
     pub offer: String,
+    /// Where the container engine keeps what the run pulled, as read before the pull:
+    /// nothing for a run that pulled nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pulled_into: Option<super::Room>,
     /// Whether this was a rehearsal: what would have happened, with none of it done.
     ///
     /// Said in a field of its own so that a rehearsal is never told from the real run by

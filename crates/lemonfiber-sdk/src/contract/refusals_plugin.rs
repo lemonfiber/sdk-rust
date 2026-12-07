@@ -393,3 +393,19 @@ name: "UNCLAIMED_RECIPE",
 status: 400,
 description: "Raised when a recipe runs on claim in a plugin none of whose services speaks `owner.claim@1`; the manifest's every other fault is listed beside it.",
 };
+
+/// `PLUGIN-54`: Raised when an image a plugin pins carries a signature that verifies against none of the keys named for the plugin.
+pub const UNSIGNED_AS_NAMED: crate::RefusalCode = crate::RefusalCode {
+code: "PLUGIN-54",
+name: "UNSIGNED_AS_NAMED",
+status: 400,
+description: "Raised when an image a plugin pins carries a signature that verifies against none of the keys named for the plugin.",
+};
+
+/// `PLUGIN-55`: Raised when a key named for a plugin's images is not one lemonfiber reads.
+pub const NAMED_KEY_UNREADABLE: crate::RefusalCode = crate::RefusalCode {
+    code: "PLUGIN-55",
+    name: "NAMED_KEY_UNREADABLE",
+    status: 400,
+    description: "Raised when a key named for a plugin's images is not one lemonfiber reads.",
+};

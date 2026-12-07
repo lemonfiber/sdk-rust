@@ -89,9 +89,40 @@ pub enum Role {
     /// Where the services keep their own configuration and databases.
     #[serde(rename = "services")]
     Services,
+    /// Where the container engine keeps the images it pulls.
+    #[serde(rename = "images")]
+    Images,
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),
+}
+
+/// Where the container engine keeps what an update pulls, as read before it pulls.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "found")]
+#[non_exhaustive]
+pub enum Room {
+    /// Measured on the volume the engine named as its own, with room to pull into.
+    #[serde(rename = "measured")]
+    Measured {
+        /// The volume, as measured.
+        volume: Box<super::Volume>,
+    },
+    /// The engine could not say how much room it has, so nothing establishes there is
+    /// enough.
+    #[serde(rename = "unverified")]
+    Unverified {
+        /// Why it could not be measured.
+        reason: String,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged, deserialize_with = "crate::open::unrecognised::<Room, _>")]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for Room {
+    const TAG: Option<&str> = Some("found");
+    const KNOWN: &[&str] = &["measured", "unverified"];
 }
 
 /// A directory everything lemonfiber keeps sits under.
