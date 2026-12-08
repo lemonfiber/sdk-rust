@@ -94,3 +94,12 @@ pub const SERVICE_UNFENCED: crate::RefusalCode = crate::RefusalCode {
     status: 409,
     description: "Raised where a start names a fenced service no fence can be written for.",
 };
+
+/// `STACK-18`: Raised where a start names a service declaring egress no egress can be written for.
+pub const SERVICE_UNEGRESSED: crate::RefusalCode = crate::RefusalCode {
+    code: "STACK-18",
+    name: "SERVICE_UNEGRESSED",
+    status: 409,
+    description:
+        "Raised where a start names a service declaring egress no egress can be written for.",
+};

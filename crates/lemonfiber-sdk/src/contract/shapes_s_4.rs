@@ -1,3 +1,118 @@
+/// The `SubtitleProviderStateRateLimited` shape.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitleProviderStateRateLimited {
+    /// When it may be asked again, in whole Unix seconds.
+    pub until: i64,
+}
+
+/// The `SubtitleProviderStateRefused` shape.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitleProviderStateRefused {
+    /// Why, in the finder's words.
+    pub why: String,
+}
+
+/// The `SubtitleProviderStateUnavailable` shape.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitleProviderStateUnavailable {
+    /// Why, in the finder's words.
+    pub why: String,
+}
+
+/// One title a curator files, named by the kind it files it as and the curator's own id
+/// for it, and from minor 2 one episode of it by its season and number.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitledItem {
+    /// The one episode of it meant, from minor 2; none for the whole title.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub episode: Option<super::EpisodeNumbers>,
+    /// The curator's own id for it.
+    pub id: i64,
+    /// The kind of video it is filed as.
+    pub which: super::MediaKind,
+}
+
+/// The subtitle finder, and what a subtitles command did with it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitlesReport {
+    /// What each fetch asked for came to; empty where none was asked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fetched: Option<Vec<super::ItemFetched>>,
+    /// The finder, by the service id it runs under; absent where the stack has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub finder: Option<String>,
+    /// The household's language profile: each wanted language as an ISO 639-1 code, most
+    /// wanted first; empty where it is unset.
+    pub languages: Vec<String>,
+    /// Each item the finder tracks that lacks a wanted language.
+    pub missing: Vec<super::MissingSubtitles>,
+    /// Whether the wiring is proved.
+    pub proof: super::Proof,
+    /// Each provider the finder offers.
+    pub providers: Vec<super::SubtitleProviderRead>,
+    /// Whether this was a rehearsal: what would have happened, with none of it done.
+    pub rehearsed: bool,
+    /// Where the finder stands.
+    pub state: super::SubtitlesState,
+}
+
+/// Where a subtitle finder stands.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum SubtitlesState {
+    /// No provider is in use, a curator is not watched, or the stack has no finder.
+    #[serde(rename = "unconfigured")]
+    Unconfigured,
+    /// No language profile is set, so nothing is sought.
+    #[serde(rename = "no-profile")]
+    NoProfile,
+    /// No test fetch has placed a subtitle in a wanted language.
+    #[serde(rename = "unproven")]
+    Unproven,
+    /// The test fetch placed a subtitle in a wanted language.
+    #[serde(rename = "ready")]
+    Ready,
+    /// A fetch is running.
+    #[serde(rename = "fetching")]
+    Fetching,
+    /// Proved, and no tracked item lacks a wanted language.
+    #[serde(rename = "complete")]
+    Complete,
+    /// A provider in use is refused, rate-limited or unavailable.
+    #[serde(rename = "degraded")]
+    Degraded,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// What a watch saw, once the data root it was guarding was lost.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SupervisionReport {
+    /// The forms that were being watched, and are now stopped.
+    pub forms: Vec<String>,
+    /// Why the watch ended: the data root vanished, or a different volume took
+    /// its place — or, on a run that only said what a watch would do, that nothing
+    /// was watched at all.
+    pub reason: String,
+    /// Whether this was a rehearsal: what would have happened, with none of it done.
+    ///
+    /// Said in a field of its own so that a rehearsal is never told from the real run by
+    /// its wording alone.
+    pub rehearsed: bool,
+    /// Whether stopping the services succeeded.
+    pub stopped: bool,
+    /// The watch this run would have kept, where it only said what it would do.
+    ///
+    /// A guard is the one command with no ending of its own, so a rehearsal of it
+    /// cannot be the command with its last step left out — it would hold until the
+    /// drive was pulled. What it answers with is this instead, and the fields above
+    /// then describe a watch that never began: nothing ended, and nothing was
+    /// stopped. Absent on every watch that actually ran.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub would: Option<super::Vigil>,
+}
+
 /// How well a device is served.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]

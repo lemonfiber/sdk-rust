@@ -1,3 +1,71 @@
+/// What one service is actually doing.
+///
+/// Ordered from worst to best, so a form's condition is the minimum across its
+/// services and needs no comparison table. The declaration order is therefore
+/// load-bearing.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum ServiceState {
+    /// Exited without being asked to, and is not coming back on its own.
+    #[serde(rename = "failed")]
+    Failed,
+    /// Exiting and restarting repeatedly.
+    #[serde(rename = "crash-looping")]
+    CrashLooping,
+    /// Running, and its own probe says it is not working.
+    #[serde(rename = "unhealthy")]
+    Unhealthy,
+    /// No container exists.
+    #[serde(rename = "absent")]
+    Absent,
+    /// A container exists and is not running.
+    #[serde(rename = "stopped")]
+    Stopped,
+    /// Running, and still inside its probe's start period.
+    #[serde(rename = "starting")]
+    Starting,
+    /// Running, and declaring no probe by which to know more.
+    ///
+    /// Distinct from healthy on purpose. A service that cannot be asked is not
+    /// a service that answered, and rendering the two identically is how a
+    /// dashboard comes to be believed about something it never checked.
+    #[serde(rename = "running")]
+    Running,
+    /// Running and passing its own probe.
+    #[serde(rename = "healthy")]
+    Healthy,
+    /// The operating system owns this one, not lemonfiber.
+    #[serde(rename = "host-managed")]
+    HostManaged,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// The address of a capability's filler.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ServiceUrlOf {
+    /// The medium the filler asked for files.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub files: Option<String>,
+    /// The upstream's own API, where the ask reaches the upstream an adapter fronts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub native: Option<String>,
+    /// The capability asked for.
+    pub url_of: String,
+}
+
+/// The user and group the stack's services run as.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ServiceUser {
+    /// Where the two come from.
+    pub from: super::UserFrom,
+    /// The group id.
+    pub gid: u32,
+    /// The user id.
+    pub uid: u32,
+}
+
 /// A user mode a manifest writes by name.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -772,124 +840,6 @@ pub enum Source {
     /// rather than what the line is sold as.
     #[serde(rename = "observed")]
     Observed,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// What one line of the accounting is about.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[serde(tag = "of")]
-#[non_exhaustive]
-pub enum SpaceCategory {
-    /// One directory beneath the data root, named as the operator named it.
-    ///
-    /// Per directory rather than one figure for the library, because several
-    /// libraries commonly share a volume and "the library is large" tells nobody
-    /// which of them is growing.
-    #[serde(rename = "tree")]
-    Tree {
-        /// The `name` field.
-        name: String,
-    },
-    /// What the download clients still have to write.
-    #[serde(rename = "landing")]
-    Landing,
-    /// Completed downloads the client is still seeding.
-    #[serde(rename = "seeding")]
-    Seeding,
-    /// Downloads on disk that no service ever took.
-    #[serde(rename = "orphaned")]
-    Orphaned,
-    /// Archives whose extracted contents sit beside them.
-    #[serde(rename = "extracted")]
-    Extracted,
-    /// The services' own configuration and databases.
-    #[serde(rename = "services")]
-    Services,
-    /// What the operator said to leave alone.
-    #[serde(rename = "unmanaged")]
-    Unmanaged,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(
-        untagged,
-        deserialize_with = "crate::open::unrecognised::<SpaceCategory, _>"
-    )]
-    Unrecognised(serde_json::Value),
-}
-
-impl crate::open::Tags for SpaceCategory {
-    const TAG: Option<&str> = Some("of");
-    const KNOWN: &[&str] = &[
-        "tree",
-        "landing",
-        "seeding",
-        "orphaned",
-        "extracted",
-        "services",
-        "unmanaged",
-    ];
-}
-
-/// Something a cleanup could not take.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SpaceLeft {
-    /// Where it is.
-    pub at: String,
-    /// What the platform said, verbatim.
-    pub why: String,
-}
-
-/// A stack file the operator edited, preserved rather than overwritten, with the
-/// change an upgrade would make shown against it.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StackEdit {
-    /// The lines that differ between the operator's file and what lemonfiber would
-    /// write — theirs marked `-`, lemonfiber's `+`, the matching head and tail left
-    /// out. Empty where the two differ only in ways `lines` does not see.
-    pub diff: String,
-    /// The file's path within the stack directory.
-    pub path: String,
-}
-
-/// A part of the stack that the plain Compose words alone do not bring up as lemonfiber
-/// does, and why.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StackException {
-    /// Why, in the operator's words.
-    pub because: String,
-    /// The part, by its id.
-    pub part: String,
-}
-
-/// A move in place this run took, or tried to take and could not.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StackMoveTaken {
-    /// The plugin the bundle installs.
-    pub plugin: String,
-    /// The stack's own service it took, or would have taken, the place of.
-    pub service: String,
-    /// Whether the plugin now runs in the service's place.
-    pub taken: bool,
-    /// Why it was not taken, where it was not.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub why: Option<String>,
-}
-
-/// A download provider a profile can depend on.
-///
-/// Serialisable as well as readable, for the same reason [`Criticality`] is: it
-/// reaches an operator. A profile left out of a closure is only half reported
-/// without the provider it wanted.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum StackProtocol {
-    /// Needs a Usenet provider.
-    #[serde(rename = "usenet")]
-    Usenet,
-    /// Needs a VPN and a torrent client.
-    #[serde(rename = "torrent")]
-    Torrent,
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),
