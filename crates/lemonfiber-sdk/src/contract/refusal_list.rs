@@ -150,6 +150,7 @@ pub const ALL: &[crate::RefusalCode] = &[
     super::refusals::UNCLAIMED_RECIPE,
     super::refusals::UNSIGNED_AS_NAMED,
     super::refusals::NAMED_KEY_UNREADABLE,
+    super::refusals::KEY_FOR_UNDECLARED,
     super::refusals::NOT_A_PUSH_NAME,
     super::refusals::PUSH_NAME_TAKEN,
     super::refusals::PUSH_NOT_HTTPS,

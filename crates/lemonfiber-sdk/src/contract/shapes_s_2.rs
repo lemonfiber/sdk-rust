@@ -722,15 +722,14 @@ pub struct SignInCode {
     pub waiting: String,
 }
 
-/// Who a plugin's images are named as signed by, as a catalogue entry or a bundle pin
-/// carries it.
+/// Who a plugin's images are named as signed by: a key or a keyless identity.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum Signer {
     /// A P-256 public key, as SPKI PEM, checked by its signature alone.
     Shape1(Box<super::SignerShape1>),
-    /// A Sigstore keyless identity: the OIDC issuer and the certificate subject it
-    /// issued to.
+    /// A Sigstore keyless identity: the OIDC issuer, the certificate subject it issued
+    /// to, and the source repository the certificate names the build as running in.
     Shape2(Box<super::SignerShape2>),
 }
 
@@ -741,12 +740,14 @@ pub struct SignerShape1 {
     pub pem: String,
 }
 
-/// A Sigstore keyless identity: the OIDC issuer and the certificate subject it
-/// issued to.
+/// A Sigstore keyless identity: the OIDC issuer, the certificate subject it issued
+/// to, and the source repository the certificate names the build as running in.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SignerShape2 {
     /// The OIDC issuer.
     pub issuer: String,
+    /// The source repository the certificate names, as it writes it.
+    pub repository: String,
     /// The subject the certificate names.
     pub subject: String,
 }
