@@ -635,6 +635,43 @@ pub enum ServiceConstant {
     Unrecognised(serde_json::Value),
 }
 
+/// The hosts outside the machine a service reaches, and the only ones.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ServiceEgress {
+    /// The hosts it reaches whenever it runs.
+    pub hosts: Vec<super::ServiceEgressHost>,
+    /// Each set of hosts it reaches only while one setting or the Plex link's mode opens it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub opens: Option<Vec<super::ServiceEgressOpens>>,
+    /// The version of the service whose source the hosts were read from.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub read_at: Option<String>,
+}
+
+/// One host outside the machine, and where in the service's source it is reached.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ServiceEgressHost {
+    /// The host, a lowercase DNS name of at least two labels.
+    pub host: String,
+    /// Each `path:line` in the service's source where it is reached.
+    pub read_from: Vec<String>,
+}
+
+/// Hosts reached only while one condition holds.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ServiceEgressOpens {
+    /// The hosts it opens.
+    pub hosts: Vec<super::ServiceEgressHost>,
+    /// The feature, in the terms the operator reads.
+    pub name: String,
+    /// The Plex link mode it is open in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plex_link: Option<String>,
+    /// The settings of the plugin's own, open where every one is `on`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub settings: Option<Vec<String>>,
+}
+
 /// The container fields an install record keeps for a service, beyond those every
 /// record already holds.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -651,6 +688,10 @@ pub struct ServiceFields {
     /// The name its container knows itself by, where it declares one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub container_hostname: Option<String>,
+    /// The hosts outside the machine it reaches through the egress lemonfiber writes beside
+    /// it, where it declares them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub egress: Option<super::ServiceEgress>,
     /// Its environment.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub env: Option<std::collections::BTreeMap<String, super::ServiceValue>>,
@@ -819,72 +860,4 @@ pub struct ServiceSetting {
     /// file.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub was: Option<String>,
-}
-
-/// What one service is actually doing.
-///
-/// Ordered from worst to best, so a form's condition is the minimum across its
-/// services and needs no comparison table. The declaration order is therefore
-/// load-bearing.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum ServiceState {
-    /// Exited without being asked to, and is not coming back on its own.
-    #[serde(rename = "failed")]
-    Failed,
-    /// Exiting and restarting repeatedly.
-    #[serde(rename = "crash-looping")]
-    CrashLooping,
-    /// Running, and its own probe says it is not working.
-    #[serde(rename = "unhealthy")]
-    Unhealthy,
-    /// No container exists.
-    #[serde(rename = "absent")]
-    Absent,
-    /// A container exists and is not running.
-    #[serde(rename = "stopped")]
-    Stopped,
-    /// Running, and still inside its probe's start period.
-    #[serde(rename = "starting")]
-    Starting,
-    /// Running, and declaring no probe by which to know more.
-    ///
-    /// Distinct from healthy on purpose. A service that cannot be asked is not
-    /// a service that answered, and rendering the two identically is how a
-    /// dashboard comes to be believed about something it never checked.
-    #[serde(rename = "running")]
-    Running,
-    /// Running and passing its own probe.
-    #[serde(rename = "healthy")]
-    Healthy,
-    /// The operating system owns this one, not lemonfiber.
-    #[serde(rename = "host-managed")]
-    HostManaged,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// The address of a capability's filler.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct ServiceUrlOf {
-    /// The medium the filler asked for files.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub files: Option<String>,
-    /// The upstream's own API, where the ask reaches the upstream an adapter fronts.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub native: Option<String>,
-    /// The capability asked for.
-    pub url_of: String,
-}
-
-/// The user and group the stack's services run as.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct ServiceUser {
-    /// Where the two come from.
-    pub from: super::UserFrom,
-    /// The group id.
-    pub gid: u32,
-    /// The user id.
-    pub uid: u32,
 }

@@ -1,3 +1,121 @@
+/// What one line of the accounting is about.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "of")]
+#[non_exhaustive]
+pub enum SpaceCategory {
+    /// One directory beneath the data root, named as the operator named it.
+    ///
+    /// Per directory rather than one figure for the library, because several
+    /// libraries commonly share a volume and "the library is large" tells nobody
+    /// which of them is growing.
+    #[serde(rename = "tree")]
+    Tree {
+        /// The `name` field.
+        name: String,
+    },
+    /// What the download clients still have to write.
+    #[serde(rename = "landing")]
+    Landing,
+    /// Completed downloads the client is still seeding.
+    #[serde(rename = "seeding")]
+    Seeding,
+    /// Downloads on disk that no service ever took.
+    #[serde(rename = "orphaned")]
+    Orphaned,
+    /// Archives whose extracted contents sit beside them.
+    #[serde(rename = "extracted")]
+    Extracted,
+    /// The services' own configuration and databases.
+    #[serde(rename = "services")]
+    Services,
+    /// What the operator said to leave alone.
+    #[serde(rename = "unmanaged")]
+    Unmanaged,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<SpaceCategory, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for SpaceCategory {
+    const TAG: Option<&str> = Some("of");
+    const KNOWN: &[&str] = &[
+        "tree",
+        "landing",
+        "seeding",
+        "orphaned",
+        "extracted",
+        "services",
+        "unmanaged",
+    ];
+}
+
+/// Something a cleanup could not take.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SpaceLeft {
+    /// Where it is.
+    pub at: String,
+    /// What the platform said, verbatim.
+    pub why: String,
+}
+
+/// A stack file the operator edited, preserved rather than overwritten, with the
+/// change an upgrade would make shown against it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct StackEdit {
+    /// The lines that differ between the operator's file and what lemonfiber would
+    /// write — theirs marked `-`, lemonfiber's `+`, the matching head and tail left
+    /// out. Empty where the two differ only in ways `lines` does not see.
+    pub diff: String,
+    /// The file's path within the stack directory.
+    pub path: String,
+}
+
+/// A part of the stack that the plain Compose words alone do not bring up as lemonfiber
+/// does, and why.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct StackException {
+    /// Why, in the operator's words.
+    pub because: String,
+    /// The part, by its id.
+    pub part: String,
+}
+
+/// A move in place this run took, or tried to take and could not.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct StackMoveTaken {
+    /// The plugin the bundle installs.
+    pub plugin: String,
+    /// The stack's own service it took, or would have taken, the place of.
+    pub service: String,
+    /// Whether the plugin now runs in the service's place.
+    pub taken: bool,
+    /// Why it was not taken, where it was not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
+}
+
+/// A download provider a profile can depend on.
+///
+/// Serialisable as well as readable, for the same reason [`Criticality`] is: it
+/// reaches an operator. A profile left out of a closure is only half reported
+/// without the provider it wanted.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum StackProtocol {
+    /// Needs a Usenet provider.
+    #[serde(rename = "usenet")]
+    Usenet,
+    /// Needs a VPN and a torrent client.
+    #[serde(rename = "torrent")]
+    Torrent,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// How this stack runs without lemonfiber.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct StackReport {
@@ -777,119 +895,4 @@ pub enum SubtitleProviderState {
 impl crate::open::Tags for SubtitleProviderState {
     const TAG: Option<&str> = None;
     const KNOWN: &[&str] = &["working", "rate-limited", "unavailable", "refused", "off"];
-}
-
-/// The `SubtitleProviderStateRateLimited` shape.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SubtitleProviderStateRateLimited {
-    /// When it may be asked again, in whole Unix seconds.
-    pub until: i64,
-}
-
-/// The `SubtitleProviderStateRefused` shape.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SubtitleProviderStateRefused {
-    /// Why, in the finder's words.
-    pub why: String,
-}
-
-/// The `SubtitleProviderStateUnavailable` shape.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SubtitleProviderStateUnavailable {
-    /// Why, in the finder's words.
-    pub why: String,
-}
-
-/// One title a curator files, named by the kind it files it as and the curator's own id
-/// for it, and from minor 2 one episode of it by its season and number.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SubtitledItem {
-    /// The one episode of it meant, from minor 2; none for the whole title.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub episode: Option<super::EpisodeNumbers>,
-    /// The curator's own id for it.
-    pub id: i64,
-    /// The kind of video it is filed as.
-    pub which: super::MediaKind,
-}
-
-/// The subtitle finder, and what a subtitles command did with it.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SubtitlesReport {
-    /// What each fetch asked for came to; empty where none was asked.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub fetched: Option<Vec<super::ItemFetched>>,
-    /// The finder, by the service id it runs under; absent where the stack has none.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub finder: Option<String>,
-    /// The household's language profile: each wanted language as an ISO 639-1 code, most
-    /// wanted first; empty where it is unset.
-    pub languages: Vec<String>,
-    /// Each item the finder tracks that lacks a wanted language.
-    pub missing: Vec<super::MissingSubtitles>,
-    /// Whether the wiring is proved.
-    pub proof: super::Proof,
-    /// Each provider the finder offers.
-    pub providers: Vec<super::SubtitleProviderRead>,
-    /// Whether this was a rehearsal: what would have happened, with none of it done.
-    pub rehearsed: bool,
-    /// Where the finder stands.
-    pub state: super::SubtitlesState,
-}
-
-/// Where a subtitle finder stands.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum SubtitlesState {
-    /// No provider is in use, a curator is not watched, or the stack has no finder.
-    #[serde(rename = "unconfigured")]
-    Unconfigured,
-    /// No language profile is set, so nothing is sought.
-    #[serde(rename = "no-profile")]
-    NoProfile,
-    /// No test fetch has placed a subtitle in a wanted language.
-    #[serde(rename = "unproven")]
-    Unproven,
-    /// The test fetch placed a subtitle in a wanted language.
-    #[serde(rename = "ready")]
-    Ready,
-    /// A fetch is running.
-    #[serde(rename = "fetching")]
-    Fetching,
-    /// Proved, and no tracked item lacks a wanted language.
-    #[serde(rename = "complete")]
-    Complete,
-    /// A provider in use is refused, rate-limited or unavailable.
-    #[serde(rename = "degraded")]
-    Degraded,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// What a watch saw, once the data root it was guarding was lost.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SupervisionReport {
-    /// The forms that were being watched, and are now stopped.
-    pub forms: Vec<String>,
-    /// Why the watch ended: the data root vanished, or a different volume took
-    /// its place — or, on a run that only said what a watch would do, that nothing
-    /// was watched at all.
-    pub reason: String,
-    /// Whether this was a rehearsal: what would have happened, with none of it done.
-    ///
-    /// Said in a field of its own so that a rehearsal is never told from the real run by
-    /// its wording alone.
-    pub rehearsed: bool,
-    /// Whether stopping the services succeeded.
-    pub stopped: bool,
-    /// The watch this run would have kept, where it only said what it would do.
-    ///
-    /// A guard is the one command with no ending of its own, so a rehearsal of it
-    /// cannot be the command with its last step left out — it would hold until the
-    /// drive was pulled. What it answers with is this instead, and the fields above
-    /// then describe a watch that never began: nothing ended, and nothing was
-    /// stopped. Absent on every watch that actually ran.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub would: Option<super::Vigil>,
 }

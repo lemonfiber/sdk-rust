@@ -251,6 +251,10 @@ pub struct LifecycleReport {
     /// on purpose.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub switched: Option<super::Switched>,
+    /// Each service declaring egress a start holds back because no egress can be written
+    /// for it, in words naming it and why. Empty for every other action.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unegressed: Option<Vec<String>>,
     /// Each fenced service a start holds back because no fence can be written for it, in
     /// words naming it and why. Empty for every other action.
     #[serde(default, skip_serializing_if = "Option::is_none")]
