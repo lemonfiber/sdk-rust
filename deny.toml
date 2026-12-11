@@ -8,7 +8,6 @@ yanked = "deny"
 multiple-versions = "deny"
 skip = [
   { crate = "syn@2", reason = "serde's, thiserror's and tokio's derive macros are on the 2.x line" },
-  { crate = "windows-sys@0.52", reason = "ring is on the 0.52 line" },
 ]
 # Two families are refused as dependencies rather than merely avoided as a habit,
 # and both are stems: a family is published under one prefix, and banning the one

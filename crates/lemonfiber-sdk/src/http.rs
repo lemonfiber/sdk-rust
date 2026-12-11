@@ -14,7 +14,8 @@ use crate::{Address, CertificatePin, Error};
 const SET_UP: &str = "The connection to the stack could not be set up.";
 
 /// The transport this crate reaches a stack through: `reqwest` over `rustls` with the
-/// `ring` provider. A pinned address is reached over https alone and accepts only the
+/// `aws-lc-rs` provider, preferring a post-quantum key exchange where the server offers
+/// one. A pinned address is reached over https alone and accepts only the
 /// certificate it is pinned to, checked during the handshake; any other address is
 /// reached at the loopback addresses it was found at. It follows no redirect and takes no
 /// proxy from the environment.
@@ -112,7 +113,7 @@ impl Http {
 }
 
 fn configured(address: &Address) -> Option<reqwest::Client> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let versions = rustls::ClientConfig::builder_with_provider(Arc::clone(&provider))
         .with_safe_default_protocol_versions()
         .ok()?;

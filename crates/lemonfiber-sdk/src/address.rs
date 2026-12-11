@@ -38,7 +38,7 @@ impl CertificatePin {
     }
 
     pub(crate) fn of(der: &[u8]) -> Self {
-        let digest = ring::digest::digest(&ring::digest::SHA256, der);
+        let digest = aws_lc_rs::digest::digest(&aws_lc_rs::digest::SHA256, der);
         Self(
             digest
                 .as_ref()
