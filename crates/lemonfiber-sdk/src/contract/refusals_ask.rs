@@ -78,12 +78,12 @@ pub const WRONG_METHOD: crate::RefusalCode = crate::RefusalCode {
     description: "Raised where an endpoint was asked with a method it does not answer.",
 };
 
-/// `ASK-11`: Raised where the body of a mint is not a key's name, scope, purpose and the password, or the body of a collection is not a claim alone.
+/// `ASK-11`: Raised where the body of a request that carries a key or the password is not what its route reads: a mint, a collection, a device key's or a push endpoint's registration, or an import of authenticator metadata.
 pub const NOT_A_KEY_REQUEST: crate::RefusalCode = crate::RefusalCode {
 code: "ASK-11",
 name: "NOT_A_KEY_REQUEST",
 status: 400,
-description: "Raised where the body of a mint is not a key's name, scope, purpose and the password, or the body of a collection is not a claim alone.",
+description: "Raised where the body of a request that carries a key or the password is not what its route reads: a mint, a collection, a device key's or a push endpoint's registration, or an import of authenticator metadata.",
 };
 
 /// `ASK-12`: Raised where an action's `Idempotency-Key` is not one to 255 visible characters, or is given more than once.

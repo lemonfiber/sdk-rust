@@ -7,6 +7,19 @@ pub struct Waiting {
     pub wants: Vec<super::Wanted>,
 }
 
+/// What one wake was sent to say.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct WakeReport {
+    /// The id the wake carried.
+    pub id: String,
+    /// What it said, in the words every other delivery of the same news carries.
+    pub says: String,
+    /// When it was sent.
+    pub sent: super::Instant,
+    /// What it was titled with.
+    pub title: String,
+}
+
 /// What a first-content walkthrough did — the whole of it, narrated line by line as it
 /// happened and gathered here so the ending can be rendered, serialised and exited on.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]

@@ -237,23 +237,48 @@ pub struct Cause {
     pub tell: String,
 }
 
-/// What asking for the certificate to be replaced came to.
+/// What reading or answering a replacement of the certificate came to.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct CertificateReport {
+    /// What replacing it means for a browser reaching a surface over it.
+    pub browsers: String,
+    /// That fingerprint in the short form a person compares with what a phone shows.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compare: Option<String>,
     /// What replacing it means for every phone already paired.
     pub consequence: String,
-    /// What a phone would pin now: the new certificate where it was replaced, the one
-    /// kept where it was not, and nothing where none has been made.
+    /// The device keys standing, by name: phones that prove the operator, each of which
+    /// is paired again. Nothing where they could not be read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub device_keys: Option<Vec<String>>,
+    /// The certificate a phone pins: the new one where it was replaced, the one presented
+    /// now where it was not, and nothing where none is kept or what is kept cannot be
+    /// read. SHA-256 over its DER encoding, in lower-case hex.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fingerprint: Option<String>,
+    /// What answering this reading carries, with the operator password, to replace it.
+    /// Nothing once it was replaced.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offer: Option<String>,
+    /// The pairing material for the new certificate, which a phone is paired again
+    /// with. Nothing until it was replaced, or where none can be made.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pairing: Option<super::Pairing>,
+    /// The push endpoints registered, by name, each on a phone that is paired again.
+    /// Nothing where they could not be read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub push_endpoints: Option<Vec<String>>,
     /// Whether this was a rehearsal: what would have happened, with none of it done.
     ///
     /// Said in a field of its own so that a rehearsal is never told from the real run by
     /// its wording alone.
     pub rehearsed: bool,
-    /// Whether it was replaced. Unconfirmed, it is not, and what replacing it costs is
-    /// what is said.
+    /// Whether it was replaced. Read without an offer, it is not, and what replacing it
+    /// costs is what is said.
     pub replaced: bool,
+    /// Why no pairing material could be made for the new certificate, where none could.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unpaired: Option<String>,
 }
 
 /// One change lemonfiber made, and whether it could be put back.
@@ -858,27 +883,4 @@ pub struct CoveredReport {
     /// Its name: a service's id, a file's place in the stack or the project, or a
     /// setting's key.
     pub name: String,
-}
-
-/// What a monitor lemonfiber provisions covers, which its tag names.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum Covers {
-    /// A service of the stack, by its id.
-    #[serde(rename = "service")]
-    Service(String),
-    /// A household-facing entry point, by the id of the service it is.
-    #[serde(rename = "entry-point")]
-    EntryPoint(String),
-    /// A job the stack runs on a schedule, by its id.
-    #[serde(rename = "job")]
-    Job(String),
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged, deserialize_with = "crate::open::unrecognised::<Covers, _>")]
-    Unrecognised(serde_json::Value),
-}
-
-impl crate::open::Tags for Covers {
-    const TAG: Option<&str> = None;
-    const KNOWN: &[&str] = &["service", "entry-point", "job"];
 }

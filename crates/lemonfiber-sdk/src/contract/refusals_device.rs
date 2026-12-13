@@ -102,3 +102,132 @@ name: "ATTESTATION_REVOKED",
 status: 403,
 description: "Raised when an attestation's chain carries a certificate Google lists as revoked or suspended.",
 };
+
+/// `DEVICE-14`: Raised when a browser's registration carries no attestation, or one the authenticator made of itself.
+pub const NO_BROWSER_ATTESTATION: crate::RefusalCode = crate::RefusalCode {
+code: "DEVICE-14",
+name: "NO_BROWSER_ATTESTATION",
+status: 400,
+description: "Raised when a browser's registration carries no attestation, or one the authenticator made of itself.",
+};
+
+/// `DEVICE-15`: Raised when a browser's attestation does not verify, or chains to no root the imported metadata lists for its model.
+pub const BROWSER_ATTESTATION_UNVERIFIED: crate::RefusalCode = crate::RefusalCode {
+code: "DEVICE-15",
+name: "BROWSER_ATTESTATION_UNVERIFIED",
+status: 400,
+description: "Raised when a browser's attestation does not verify, or chains to no root the imported metadata lists for its model.",
+};
+
+/// `DEVICE-16`: Raised when a browser registers a key and no authenticator metadata is imported.
+pub const NO_METADATA: crate::RefusalCode = crate::RefusalCode {
+    code: "DEVICE-16",
+    name: "NO_METADATA",
+    status: 409,
+    description: "Raised when a browser registers a key and no authenticator metadata is imported.",
+};
+
+/// `DEVICE-17`: Raised when the imported metadata does not list a browser's authenticator model.
+pub const MODEL_UNLISTED: crate::RefusalCode = crate::RefusalCode {
+    code: "DEVICE-17",
+    name: "MODEL_UNLISTED",
+    status: 403,
+    description: "Raised when the imported metadata does not list a browser's authenticator model.",
+};
+
+/// `DEVICE-18`: Raised when the imported metadata gives a model neither attachment hint.
+pub const NO_ATTACHMENT: crate::RefusalCode = crate::RefusalCode {
+    code: "DEVICE-18",
+    name: "NO_ATTACHMENT",
+    status: 403,
+    description: "Raised when the imported metadata gives a model neither attachment hint.",
+};
+
+/// `DEVICE-19`: Raised when the imported metadata gives a model a compromised latest status.
+pub const MODEL_COMPROMISED: crate::RefusalCode = crate::RefusalCode {
+    code: "DEVICE-19",
+    name: "MODEL_COMPROMISED",
+    status: 403,
+    description: "Raised when the imported metadata gives a model a compromised latest status.",
+};
+
+/// `DEVICE-20`: Raised when a browser's key is a passkey that may sync to other devices.
+pub const SYNCED_PASSKEY: crate::RefusalCode = crate::RefusalCode {
+    code: "DEVICE-20",
+    name: "SYNCED_PASSKEY",
+    status: 400,
+    description: "Raised when a browser's key is a passkey that may sync to other devices.",
+};
+
+/// `DEVICE-21`: Raised when a browser's authenticator did not verify the user.
+pub const USER_NOT_VERIFIED: crate::RefusalCode = crate::RefusalCode {
+    code: "DEVICE-21",
+    name: "USER_NOT_VERIFIED",
+    status: 400,
+    description: "Raised when a browser's authenticator did not verify the user.",
+};
+
+/// `DEVICE-22`: Raised when a browser's registration or assertion was made for another site.
+pub const NOT_THE_CONSOLE: crate::RefusalCode = crate::RefusalCode {
+    code: "DEVICE-22",
+    name: "NOT_THE_CONSOLE",
+    status: 400,
+    description: "Raised when a browser's registration or assertion was made for another site.",
+};
+
+/// `DEVICE-23`: Raised when a browser's authenticator model is not on the trusted list.
+pub const UNTRUSTED_MODEL: crate::RefusalCode = crate::RefusalCode {
+    code: "DEVICE-23",
+    name: "UNTRUSTED_MODEL",
+    status: 403,
+    description: "Raised when a browser's authenticator model is not on the trusted list.",
+};
+
+/// `DEVICE-24`: Raised when a browser's key is not an ES256 P-256 key.
+pub const NOT_ES256: crate::RefusalCode = crate::RefusalCode {
+    code: "DEVICE-24",
+    name: "NOT_ES256",
+    status: 400,
+    description: "Raised when a browser's key is not an ES256 P-256 key.",
+};
+
+/// `DEVICE-25`: Raised when a file imported as authenticator metadata is not a signed metadata file.
+pub const NOT_METADATA: crate::RefusalCode = crate::RefusalCode {
+    code: "DEVICE-25",
+    name: "NOT_METADATA",
+    status: 400,
+    description:
+        "Raised when a file imported as authenticator metadata is not a signed metadata file.",
+};
+
+/// `DEVICE-26`: Raised when authenticator metadata's signature or chain does not verify.
+pub const METADATA_UNVERIFIED: crate::RefusalCode = crate::RefusalCode {
+    code: "DEVICE-26",
+    name: "METADATA_UNVERIFIED",
+    status: 400,
+    description: "Raised when authenticator metadata's signature or chain does not verify.",
+};
+
+/// `DEVICE-27`: Raised when authenticator metadata's chain is outside its dates.
+pub const METADATA_DATED: crate::RefusalCode = crate::RefusalCode {
+    code: "DEVICE-27",
+    name: "METADATA_DATED",
+    status: 400,
+    description: "Raised when authenticator metadata's chain is outside its dates.",
+};
+
+/// `DEVICE-28`: Raised when authenticator metadata is older than the file kept.
+pub const METADATA_OLDER: crate::RefusalCode = crate::RefusalCode {
+    code: "DEVICE-28",
+    name: "METADATA_OLDER",
+    status: 409,
+    description: "Raised when authenticator metadata is older than the file kept.",
+};
+
+/// `DEVICE-29`: Raised when a browser's assertion carries a sign count that did not rise.
+pub const COUNT_DID_NOT_RISE: crate::RefusalCode = crate::RefusalCode {
+    code: "DEVICE-29",
+    name: "COUNT_DID_NOT_RISE",
+    status: 401,
+    description: "Raised when a browser's assertion carries a sign count that did not rise.",
+};
