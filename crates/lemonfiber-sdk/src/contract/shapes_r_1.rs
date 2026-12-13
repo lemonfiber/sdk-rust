@@ -368,7 +368,8 @@ pub struct Refused {
 /// A device key registered.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct RegisteredDeviceKey {
-    /// The app that made it, as `LEMONFIBER_DEVICE_KEY_APPS` spells an identity.
+    /// What made it: the app, as `LEMONFIBER_DEVICE_KEY_APPS` spells an identity, or the
+    /// authenticator model, as `authenticator:` and its AAGUID.
     pub app: String,
     /// Where it lives, as its attestation says.
     pub backing: super::DeviceKeyBacking,
@@ -389,6 +390,10 @@ pub struct RegisteredPushEndpoint {
     pub host: String,
     /// The name it was registered under.
     pub name: String,
+    /// What waking it costs, where it is reached through a push service a browser vendor
+    /// runs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
     /// When it was registered.
     pub registered: super::Instant,
     /// Whether this was a rehearsal: what registering would come to, with nothing kept.

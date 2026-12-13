@@ -198,6 +198,18 @@ pub struct DeviceChallenge {
     pub expires: super::Instant,
 }
 
+/// A browser's assertion, as a mint carries it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DeviceKeyAssertion {
+    /// The authenticator data, in base64url.
+    pub authenticator_data: String,
+    /// The client data, as the browser wrote it, in base64url.
+    pub client_data: String,
+    /// ECDSA P-256 over SHA-256, in DER, in base64url, of the authenticator data followed
+    /// by the SHA-256 of the client data.
+    pub signature: String,
+}
+
 /// An attestation as a phone sends it, tagged by the platform that made it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "platform")]
@@ -216,6 +228,15 @@ pub enum DeviceKeyAttestation {
         /// The attestation object's CBOR, in base64url.
         object: String,
     },
+    /// A browser's `WebAuthn` registration, made with the registration challenge the core
+    /// issued; the public half is read from it.
+    #[serde(rename = "webauthn")]
+    Webauthn {
+        /// The attestation object's CBOR, in base64url.
+        attestation_object: String,
+        /// The client data, as the browser wrote it, in base64url.
+        client_data: String,
+    },
 }
 
 /// Where a device key lives, as its attestation says.
@@ -233,6 +254,14 @@ pub enum DeviceKeyBacking {
     /// attested; outside the operating system's reach, without a chip of its own.
     #[serde(rename = "tee")]
     Tee,
+    /// A security key attached to the device a browser runs on, as the authenticator
+    /// metadata says of its model.
+    #[serde(rename = "security-key")]
+    SecurityKey,
+    /// An authenticator built into the device a browser runs on, as the authenticator
+    /// metadata says of its model.
+    #[serde(rename = "platform")]
+    Platform,
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),
@@ -243,6 +272,9 @@ pub enum DeviceKeyBacking {
 pub struct DeviceKeyListing {
     /// In the order they were registered.
     pub keys: Vec<super::ListedDeviceKey>,
+    /// The authenticator metadata kept, left out where none is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<super::DeviceKeyMetadata>,
     /// Whether this was a rehearsal: what revoking would come to, with nothing revoked.
     pub rehearsed: bool,
     /// The device key this request revoked, where it revoked one.
@@ -250,10 +282,39 @@ pub struct DeviceKeyListing {
     pub revoked: Option<String>,
 }
 
+/// The authenticator metadata kept, as the listing names it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DeviceKeyMetadata {
+    /// When it was imported.
+    pub imported: super::Instant,
+    /// When the file says the next one is published.
+    pub next_update: super::Instant,
+    /// The serial number the file gives itself.
+    pub serial: u64,
+}
+
+/// Authenticator metadata imported, and the device keys the import revoked.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DeviceKeyMetadataImported {
+    /// When it was imported.
+    pub imported: super::Instant,
+    /// When the file says the next one is published.
+    pub next_update: super::Instant,
+    /// Whether this was a rehearsal: what importing would come to, with nothing kept or
+    /// revoked.
+    pub rehearsed: bool,
+    /// The device keys it revoked, by name, each made by a model it says is revoked or
+    /// compromised.
+    pub revoked: Vec<String>,
+    /// The serial number the file gives itself.
+    pub serial: u64,
+}
+
 /// What a registration is asked with.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct DeviceKeysBody {
-    /// The platform's attestation of where the key lives.
+    /// The platform's attestation of where the key lives: a browser's is its `WebAuthn`
+    /// registration, made with the challenge `POST /api/device-keys/challenge` issued.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attestation: Option<super::DeviceKeyAttestation>,
     /// What to call it: lower-case letters, digits, dots, dashes and underscores.
@@ -261,8 +322,19 @@ pub struct DeviceKeysBody {
     /// The operator's password, given again.
     pub password: String,
     /// The public half of a P-256 key pair, as its `SubjectPublicKeyInfo` in base64url,
-    /// its point uncompressed.
-    pub public_key: String,
+    /// its point uncompressed; left out of a browser's registration, whose attestation
+    /// carries it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub public_key: Option<String>,
+}
+
+/// What an import of authenticator metadata is asked with.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DeviceKeysMetadataBody {
+    /// The file the FIDO Alliance's Metadata Service publishes, as it was downloaded.
+    pub metadata: String,
+    /// The operator's password, given again.
+    pub password: String,
 }
 
 /// The body a revocation takes.

@@ -240,6 +240,15 @@ pub enum Action {
         /// The endpoint's name.
         name: String,
     },
+    /// Leave the authenticator metadata imported as it stands.
+    ///
+    /// Worked out so the record of an import has a reversal to name, and never carried
+    /// out: an older file would bring back what the newer one changed.
+    #[serde(rename = "keep-metadata")]
+    KeepMetadata {
+        /// The serial number of the file imported.
+        serial: u64,
+    },
     /// Leave a device a member let in as it stands.
     ///
     /// Worked out so the record of an approval has a reversal to name, and never carried
@@ -323,6 +332,12 @@ pub enum Action {
         /// The media server's service.
         service: String,
     },
+    /// Leave the certificate paired phones pin as it is.
+    ///
+    /// Worked out so the record of a replacement has a reversal to name, and never carried
+    /// out: a phone paired against the one it replaced is paired again instead.
+    #[serde(rename = "unrepinned")]
+    Unrepinned,
     /// Leave one of lemonfiber's own guards on its plugin.
     ///
     /// Worked out so the record of the move has a reversal to name, and never carried out:
@@ -382,6 +397,7 @@ impl crate::open::Tags for Action {
         "revoke-device",
         "reinstate-device",
         "push-endpoint",
+        "keep-metadata",
         "let-in",
         "resettle",
         "regrab",
@@ -389,6 +405,7 @@ impl crate::open::Tags for Action {
         "regrant",
         "rehold",
         "unreplaced",
+        "unrepinned",
         "unmoved",
         "run",
         "unsynced",
