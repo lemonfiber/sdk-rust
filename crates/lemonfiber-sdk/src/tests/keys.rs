@@ -13,6 +13,7 @@ const FINGERPRINT: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410f
 
 fn minting() -> KeysBody {
     KeysBody {
+        assertion: None,
         challenge: None,
         claim: Some(true),
         device: None,
@@ -113,7 +114,7 @@ async fn a_key_is_minted_with_its_secret_or_as_a_claim_and_a_device_key_is_regis
         }),
         name: "phone".to_owned(),
         password: "hunter2".to_owned(),
-        public_key: base64url(b"spki"),
+        public_key: Some(base64url(b"spki")),
     };
     assert_eq!(
         client.register_device_key(&registering).await?.data.name,

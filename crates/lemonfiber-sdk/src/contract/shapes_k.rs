@@ -92,6 +92,11 @@ pub enum KeyState {
 /// What a mint is asked with.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct KeysBody {
+    /// From a browser, in place of `signature`: its `WebAuthn` assertion, made at the
+    /// console with the SHA-256 of those same lines as the challenge the browser is
+    /// handed, so the client data carries that digest in base64url.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assertion: Option<super::DeviceKeyAssertion>,
     /// The challenge the core issued for this device key, as it was handed over.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub challenge: Option<String>,

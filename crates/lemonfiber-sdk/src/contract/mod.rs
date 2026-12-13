@@ -12,6 +12,7 @@ mod actions_f;
 mod actions_g;
 mod actions_h;
 mod actions_i;
+mod actions_l;
 mod actions_m;
 mod actions_n;
 mod actions_p;
@@ -57,6 +58,7 @@ mod refusals_key;
 mod refusals_life;
 mod refusals_migrate;
 mod refusals_notify;
+mod refusals_pair;
 mod refusals_play;
 mod refusals_plugin;
 mod refusals_push;
@@ -179,6 +181,7 @@ pub mod actions {
     pub use super::actions_g::*;
     pub use super::actions_h::*;
     pub use super::actions_i::*;
+    pub use super::actions_l::*;
     pub use super::actions_m::*;
     pub use super::actions_n::*;
     pub use super::actions_p::*;
@@ -205,6 +208,7 @@ pub mod refusals {
     pub use super::refusals_life::*;
     pub use super::refusals_migrate::*;
     pub use super::refusals_notify::*;
+    pub use super::refusals_pair::*;
     pub use super::refusals_play::*;
     pub use super::refusals_plugin::*;
     pub use super::refusals_push::*;
@@ -232,7 +236,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "2883fc4e6fee10eec2da76994ca8fd67f5dc7657";
+pub const REVISION: &str = "aa0964fee335b7bae35374c3f04c6ff14595076c";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[
@@ -263,6 +267,7 @@ pub const KINDS: &[&str] = &[
     "dashboard",
     "device-challenge",
     "device-key",
+    "device-key-metadata",
     "device-keys",
     "doctor",
     "ended",
@@ -313,6 +318,7 @@ pub const KINDS: &[&str] = &[
     "pull",
     "push-endpoint",
     "push-endpoints",
+    "push-key",
     "quality",
     "queue",
     "ran",
@@ -352,6 +358,7 @@ pub const KINDS: &[&str] = &[
     "update",
     "upgrade",
     "version",
+    "wake",
     "walkthrough",
     "walkthrough-offer",
     "watch",
@@ -448,6 +455,9 @@ pub enum Payload {
     /// The `device-key` kind.
     #[serde(rename = "device-key")]
     DeviceKey(Box<RegisteredDeviceKey>),
+    /// The `device-key-metadata` kind.
+    #[serde(rename = "device-key-metadata")]
+    DeviceKeyMetadata(Box<DeviceKeyMetadataImported>),
     /// The `device-keys` kind.
     #[serde(rename = "device-keys")]
     DeviceKeys(Box<DeviceKeyListing>),
@@ -598,6 +608,9 @@ pub enum Payload {
     /// The `push-endpoints` kind.
     #[serde(rename = "push-endpoints")]
     PushEndpoints(Box<PushEndpointListing>),
+    /// The `push-key` kind.
+    #[serde(rename = "push-key")]
+    PushKey(Box<PushKey>),
     /// The `quality` kind.
     #[serde(rename = "quality")]
     Quality(Box<QualityReport>),
@@ -715,6 +728,9 @@ pub enum Payload {
     /// The `version` kind.
     #[serde(rename = "version")]
     Version(Box<VersionReport>),
+    /// The `wake` kind.
+    #[serde(rename = "wake")]
+    Wake(Box<WakeReport>),
     /// The `walkthrough` kind.
     #[serde(rename = "walkthrough")]
     Walkthrough(Box<WalkthroughReport>),

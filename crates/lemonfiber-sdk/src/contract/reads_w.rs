@@ -20,6 +20,21 @@ impl crate::Read for WatchingRead {
     const KINDS: &[&str] = &["part-way"];
 }
 
+/// `GET /api/walkthrough/offer`, answered with `walkthrough-offer`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
+pub struct WalkthroughOfferRead {}
+
+impl crate::Answer for super::Why {
+    const TAGGED: bool = false;
+}
+
+impl crate::Read for WalkthroughOfferRead {
+    type Answer = super::Why;
+    const PATH: &str = "/api/walkthrough/offer";
+    const SEGMENTS: &[&str] = &[];
+    const KINDS: &[&str] = &["walkthrough-offer"];
+}
+
 /// `GET /api/watcher`, answered with `watcher`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
 pub struct WatcherRead {}

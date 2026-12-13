@@ -867,3 +867,10 @@ pub struct PushEndpointsNameBody {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dry_run: Option<bool>,
 }
+
+/// The public half of the key pair every wake this stack sends is signed with.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PushKey {
+    /// An uncompressed P-256 point, in base64url, as a browser subscribes with it.
+    pub public_key: String,
+}

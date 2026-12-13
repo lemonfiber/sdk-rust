@@ -401,10 +401,15 @@ pub struct LinkingReport {
 /// One device key as the listing shows it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ListedDeviceKey {
-    /// The app that made it.
+    /// What made it: the app, or the authenticator model as `authenticator:` and its
+    /// AAGUID.
     pub app: String,
     /// Where it lives, as its attestation said.
     pub backing: super::DeviceKeyBacking,
+    /// The credential id a browser asks its authenticator for it by, in base64url, where
+    /// a browser registered it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub credential: Option<String>,
     /// The SHA-256 of its public half's `SubjectPublicKeyInfo`, in lower-case hex.
     pub fingerprint: String,
     /// The name it was registered under.
@@ -566,7 +571,8 @@ pub struct LogLine {
 /// Where an export went, or would have gone.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct LogsExported {
-    /// The file, named relative to the directory the viewer was run in.
+    /// The file: named relative to the directory the viewer was run in for what a viewer
+    /// showed, and beneath the stack's directory for the lines the core read.
     pub path: String,
     /// Whether it only said where it would have written.
     pub rehearsed: bool,

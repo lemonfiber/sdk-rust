@@ -1,3 +1,24 @@
+/// `POST /api/actions/companion-certificate`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct CompanionCertificateAction {
+    /// The operator password, given again with a yes that asks for it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub password: Option<String>,
+    /// What was read before answering — the offer a repair's yes was read in, the
+    /// listing a restore's was, what a replacement would stop — as it named itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offer: Option<String>,
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for CompanionCertificateAction {
+    const NAME: &str = "companion-certificate";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &["offer"];
+}
+
 /// `POST /api/actions/companion-pair`.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 pub struct CompanionPairAction {}
