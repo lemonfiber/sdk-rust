@@ -722,6 +722,13 @@ pub struct SignInCode {
     pub waiting: String,
 }
 
+/// What signing out came to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SignedOut {
+    /// Whether a session this run held was ended.
+    pub ended: bool,
+}
+
 /// Who a plugin's images are named as signed by: a key or a keyless identity.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
