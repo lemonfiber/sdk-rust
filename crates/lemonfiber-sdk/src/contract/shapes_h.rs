@@ -322,6 +322,46 @@ pub struct Held {
     pub year: Option<u16>,
 }
 
+/// Why a match is held.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "state")]
+#[non_exhaustive]
+pub enum HeldBecause {
+    /// Its filter holds at its cap.
+    #[serde(rename = "capped")]
+    Capped,
+    /// Its destination did not answer.
+    #[serde(rename = "unanswered")]
+    Unanswered {
+        /// The destination.
+        destination: String,
+        /// Why, in the watcher's words.
+        why: String,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<HeldBecause, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for HeldBecause {
+    const TAG: Option<&str> = Some("state");
+    const KNOWN: &[&str] = &["capped", "unanswered"];
+}
+
+/// One match held.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct HeldMatch {
+    /// Why it is held.
+    pub because: super::HeldBecause,
+    /// The filter that matched it.
+    pub filter: String,
+    /// The release.
+    pub release: String,
+}
+
 /// What one member can watch, and who they are.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct HeldReport {

@@ -23,6 +23,77 @@ pub enum Manager {
     Unrecognised(String),
 }
 
+/// What a pass decided for one match.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "state")]
+#[non_exhaustive]
+pub enum MatchDecision {
+    /// Added to the torrent client, seeding from the files on disk.
+    #[serde(rename = "added")]
+    Added {
+        /// How.
+        kind: Box<super::CrossSeedLink>,
+        /// The link it formed.
+        link: String,
+    },
+    /// What a dry run would add.
+    #[serde(rename = "would-add")]
+    WouldAdd,
+    /// The layout differs, as an enclosing folder on one side only does.
+    #[serde(rename = "near-miss")]
+    NearMiss {
+        /// The difference, in the tool's words.
+        difference: String,
+    },
+    /// Only part of the data matches.
+    #[serde(rename = "partial")]
+    Partial {
+        /// Each piece the household does not hold.
+        missing: Vec<String>,
+    },
+    /// Left alone.
+    #[serde(rename = "skipped")]
+    Skipped {
+        /// The exclusion, or the tracker it already seeds on, in the tool's words.
+        why: String,
+    },
+    /// Refused, because the source and the link are not on one filesystem.
+    #[serde(rename = "refused")]
+    Refused {
+        /// Where the link would have formed.
+        link: String,
+        /// The source.
+        source: String,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<MatchDecision, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for MatchDecision {
+    const TAG: Option<&str> = Some("state");
+    const KNOWN: &[&str] = &[
+        "added",
+        "would-add",
+        "near-miss",
+        "partial",
+        "skipped",
+        "refused",
+    ];
+}
+
+/// One local item a pass matched, and each match.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MatchedItem {
+    /// The item, as the torrent client names it.
+    pub item: String,
+    /// Each match.
+    pub matches: Vec<super::CrossSeedMatch>,
+}
+
 /// The two kinds of video a household files by resolution.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]

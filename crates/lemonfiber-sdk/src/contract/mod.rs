@@ -47,7 +47,9 @@ mod reads_v;
 mod reads_w;
 mod refusal_list;
 mod refusals_admit;
+mod refusals_announce;
 mod refusals_ask;
+mod refusals_automation;
 mod refusals_bundle;
 mod refusals_cred;
 mod refusals_device;
@@ -80,6 +82,7 @@ mod refusals_update;
 mod refusals_wire;
 mod refusals_wish;
 mod refusals_word;
+mod refusals_xseed;
 pub mod routes;
 mod shapes_a_1;
 pub use shapes_a_1::*;
@@ -197,7 +200,9 @@ pub mod actions {
 pub mod refusals {
     pub use super::refusal_list::ALL;
     pub use super::refusals_admit::*;
+    pub use super::refusals_announce::*;
     pub use super::refusals_ask::*;
+    pub use super::refusals_automation::*;
     pub use super::refusals_bundle::*;
     pub use super::refusals_cred::*;
     pub use super::refusals_device::*;
@@ -230,13 +235,14 @@ pub mod refusals {
     pub use super::refusals_wire::*;
     pub use super::refusals_wish::*;
     pub use super::refusals_word::*;
+    pub use super::refusals_xseed::*;
 }
 
 /// The wire version this contract describes.
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "eb035c2b0ca8febea38218a8540f26a2e7cce739";
+pub const REVISION: &str = "242a8200f79dafe81cb9b432f16de9c2ec145154";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[
@@ -244,6 +250,7 @@ pub const KINDS: &[&str] = &[
     "adoption",
     "alert",
     "alerts",
+    "announce",
     "approval",
     "archives",
     "askable",
@@ -264,6 +271,7 @@ pub const KINDS: &[&str] = &[
     "config",
     "copying",
     "credentials",
+    "cross-seed",
     "dashboard",
     "device-challenge",
     "device-key",
@@ -387,6 +395,9 @@ pub enum Payload {
     /// The `alerts` kind.
     #[serde(rename = "alerts")]
     Alerts(Box<AlertReport>),
+    /// The `announce` kind.
+    #[serde(rename = "announce")]
+    Announce(Box<AnnounceReport>),
     /// The `approval` kind.
     #[serde(rename = "approval")]
     Approval(Box<ApprovalReport>),
@@ -447,6 +458,9 @@ pub enum Payload {
     /// The `credentials` kind.
     #[serde(rename = "credentials")]
     Credentials(Box<Inventory>),
+    /// The `cross-seed` kind.
+    #[serde(rename = "cross-seed")]
+    CrossSeed(Box<CrossSeedReport>),
     /// The `dashboard` kind.
     #[serde(rename = "dashboard")]
     Dashboard(Box<Snapshot>),

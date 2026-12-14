@@ -17,6 +17,8 @@ pub const ALL: &[crate::RefusalCode] = &[
     super::refusals::NOT_A_CODE_REQUEST,
     super::refusals::NO_SESSION,
     super::refusals::WAKE_UNASKED,
+    super::refusals::NO_LINE,
+    super::refusals::NO_SUCH_FILTER,
     super::refusals::NO_SUCH_ACTION,
     super::refusals::MISSING_ARGUMENT,
     super::refusals::UNRECOGNISED_ARGUMENT,
@@ -31,6 +33,7 @@ pub const ALL: &[crate::RefusalCode] = &[
     super::refusals::NOT_AN_IDEMPOTENCY_KEY,
     super::refusals::IDEMPOTENCY_KEY_REUSED,
     super::refusals::NOT_A_REVOCATION,
+    super::refusals::NOT_RUN,
     super::refusals::BUNDLE_NOT_HELD,
     super::refusals::REPLACEMENT_MOVED,
     super::refusals::GIVEN_REJECTED,
@@ -271,4 +274,6 @@ pub const ALL: &[crate::RefusalCode] = &[
     super::refusals::NO_PICTURE,
     super::refusals::NOT_CHECKED,
     super::refusals::UNRECOGNISED,
+    super::refusals::HALTED,
+    super::refusals::CROSS_DEVICE,
 ];

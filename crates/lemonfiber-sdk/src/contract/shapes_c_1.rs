@@ -534,6 +534,33 @@ pub struct Claiming {
     pub shown: super::Shown,
 }
 
+/// Whether the torrent client takes the cross-seed tool's credential.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "state")]
+#[non_exhaustive]
+pub enum ClientStanding {
+    /// It does.
+    #[serde(rename = "accepted")]
+    Accepted,
+    /// It does not, and nothing is added until it does.
+    #[serde(rename = "halted")]
+    Halted {
+        /// Why, in the tool's words.
+        why: String,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<ClientStanding, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for ClientStanding {
+    const TAG: Option<&str> = Some("state");
+    const KNOWN: &[&str] = &["accepted", "halted"];
+}
+
 /// A stable identifier for a kind of problem.
 ///
 /// Stability is the whole point: an operator who searches for a code should find
@@ -852,35 +879,4 @@ pub struct Coverage {
     pub unmonitored: u64,
     /// How many parts were asked for, across every season.
     pub wanted: u64,
-}
-
-/// What a thing a declaration covers is, read off where it was found.
-///
-/// Never off its name, since a stack may name a service `config`: one area can cover a
-/// service, a file and a setting at once, each listed as what it is.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum CoveredKind {
-    /// A service the stack runs, which is not seeded and is observed rather than wired.
-    #[serde(rename = "service")]
-    Service,
-    /// A file lemonfiber writes, which is not written on any run.
-    #[serde(rename = "path")]
-    Path,
-    /// A setting, which `config set` refuses with the operator's reason.
-    #[serde(rename = "setting")]
-    Setting,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// One thing a declaration covers.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct CoveredReport {
-    /// What it is.
-    pub kind: super::CoveredKind,
-    /// Its name: a service's id, a file's place in the stack or the project, or a
-    /// setting's key.
-    pub name: String,
 }

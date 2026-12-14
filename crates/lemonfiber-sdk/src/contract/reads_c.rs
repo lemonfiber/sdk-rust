@@ -36,6 +36,21 @@ impl crate::Read for ChannelsRead {
     const KINDS: &[&str] = &["channels"];
 }
 
+/// `GET /api/cross-seed`, answered with `cross-seed`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
+pub struct CrossSeedRead {}
+
+impl crate::Answer for super::CrossSeedReport {
+    const TAGGED: bool = false;
+}
+
+impl crate::Read for CrossSeedRead {
+    type Answer = super::CrossSeedReport;
+    const PATH: &str = "/api/cross-seed";
+    const SEGMENTS: &[&str] = &[];
+    const KINDS: &[&str] = &["cross-seed"];
+}
+
 /// `GET /api/copying`, answered with `copying`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
 pub struct CopyingRead {}

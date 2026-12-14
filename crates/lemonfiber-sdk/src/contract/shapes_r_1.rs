@@ -454,6 +454,36 @@ pub struct ReleaseSummary {
     pub withdrawn: Option<String>,
 }
 
+/// What reading an announce watcher's filters again came to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "state")]
+#[non_exhaustive]
+pub enum Reloaded {
+    /// It read them, loading this many.
+    #[serde(rename = "loaded")]
+    Loaded {
+        /// How many filters it loaded.
+        filters: u64,
+    },
+    /// It did not read them.
+    #[serde(rename = "unanswered")]
+    Unanswered {
+        /// Why, in the watcher's words.
+        why: String,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<Reloaded, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for Reloaded {
+    const TAG: Option<&str> = Some("state");
+    const KNOWN: &[&str] = &["loaded", "unanswered"];
+}
+
 /// A restore whose archive was taken against a different data root than the one
 /// configured now, so its stored paths would land where nothing exists.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -663,6 +693,57 @@ pub enum ReplayAlerts {
     Unrecognised(String),
 }
 
+/// The decision a replayed announce line came to, nothing grabbed.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "state")]
+#[non_exhaustive]
+pub enum Replayed {
+    /// One filter caught it.
+    #[serde(rename = "caught")]
+    Caught {
+        /// The filter.
+        filter: String,
+    },
+    /// No filter caught it.
+    #[serde(rename = "uncaught")]
+    Uncaught {
+        /// Why each did not.
+        filters: Vec<super::AnnounceUncaught>,
+    },
+    /// The line could not be read.
+    #[serde(rename = "unparsed")]
+    Unparsed,
+    /// The watcher cannot decide a line without grabbing it, so none was decided.
+    #[serde(rename = "unsupported")]
+    Unsupported {
+        /// Why, in the watcher's words.
+        why: String,
+    },
+    /// The watcher did not decide it.
+    #[serde(rename = "unanswered")]
+    Unanswered {
+        /// Why, in the watcher's words.
+        why: String,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<Replayed, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for Replayed {
+    const TAG: Option<&str> = Some("state");
+    const KNOWN: &[&str] = &[
+        "caught",
+        "uncaught",
+        "unparsed",
+        "unsupported",
+        "unanswered",
+    ];
+}
+
 /// Where one request stands, in the words the person who made it would use.
 ///
 /// Deliberately coarser than a [`crate::trace::Stage`]: a member does not need to know
@@ -803,97 +884,4 @@ pub enum RespiteStanding {
 impl crate::open::Tags for RespiteStanding {
     const TAG: Option<&str> = Some("standing");
     const KNOWN: &[&str] = &["none", "in-force", "expired"];
-}
-
-/// What a restore said: what it would overwrite, and whether it did.
-///
-/// The listing is present either way, and that is the point of the shape. It is not
-/// a separate request a surface may or may not make — it is the half of a restore
-/// that happens before anything is overwritten, so every answer carries it and an
-/// answer that overwrote nothing is one whose `done` is absent.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Restoration {
-    /// What was put back, or nothing where nothing was.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub done: Option<super::RestoreReport>,
-    /// Whether this was a rehearsal: what would have happened, with none of it done.
-    ///
-    /// Said in a field of its own so that a rehearsal is never told from the real run by
-    /// its wording alone.
-    pub rehearsed: bool,
-    /// What the archive holds and what restoring it would come to, read before
-    /// anything was touched.
-    pub would: super::Preview,
-}
-
-/// What a restore did.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct RestoreReport {
-    /// The lemonfiber version the archive was written by.
-    pub from_version: String,
-    /// The data root that was re-pointed, where the restore accepted one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub relocated: Option<super::Relocation>,
-    /// What was restored.
-    pub scope: super::Scope,
-}
-
-/// Where the line stands.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum Restraint {
-    /// Nothing is configured.
-    #[serde(rename = "unlimited")]
-    Unlimited,
-    /// Limits are in force, with no schedule to switch them.
-    #[serde(rename = "limited")]
-    Limited,
-    /// Inside the household's active hours, so the limits apply.
-    #[serde(rename = "scheduled-active")]
-    ScheduledActive,
-    /// Outside them, so the line is the stack's.
-    #[serde(rename = "scheduled-quiet")]
-    ScheduledQuiet,
-    /// A temporary override is lifting the limits, and will expire.
-    #[serde(rename = "overridden")]
-    Overridden,
-    /// The month is close enough to a declared cap to say so.
-    #[serde(rename = "cap-warning")]
-    CapWarning,
-    /// The cap has been reached and the declared behaviour applies.
-    #[serde(rename = "cap-exceeded")]
-    CapExceeded,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// What one member is held to, in the words a household would use.
-///
-/// The two restrictions are one decision and two services: the media server decides
-/// what may be *watched* and the request service what may be *asked for*. Setting one
-/// without the other is the hole this vocabulary exists to name — a child who cannot
-/// watch something but can pull it into the library has parents who set a limit and got
-/// half of one.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum Restriction {
-    /// Nothing is held back from them.
-    #[serde(rename = "unrestricted")]
-    Unrestricted,
-    /// Held to a highest rating.
-    #[serde(rename = "rating-limited")]
-    RatingLimited,
-    /// Held to some of the libraries.
-    #[serde(rename = "library-limited")]
-    LibraryLimited,
-    /// Held to both a rating and some of the libraries.
-    #[serde(rename = "both")]
-    Both,
-    /// What they may watch is limited and what they may ask for is not.
-    #[serde(rename = "inconsistent")]
-    Inconsistent,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
 }

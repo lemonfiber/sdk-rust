@@ -209,8 +209,9 @@ pub enum PluginShape {
     Unrecognised(String),
 }
 
-/// An adapter that writes the files of the service it fronts, through that service's
-/// whole configuration directory mounted into it.
+/// An adapter that writes the files of another service of its plugin, the one it fronts or
+/// that one's rehearsal sibling, through that service's whole configuration directory
+/// mounted into it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PluginSharing {
     /// The adapter.

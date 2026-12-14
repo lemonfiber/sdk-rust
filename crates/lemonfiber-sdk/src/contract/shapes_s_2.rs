@@ -1,3 +1,26 @@
+/// An operator setting, with what is written while none is recorded.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ServiceSetting {
+    /// What is written while the operator has recorded no value.
+    pub default: super::ServiceConstant,
+    /// The values of other settings under which it is written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub needs: Option<std::collections::BTreeMap<String, Vec<super::ServiceConstant>>>,
+    /// The values its service accepts, where it says.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub one_of: Option<Vec<super::SettingChoice>>,
+    /// What a recording gives the service in the operator's place, where only the
+    /// operator holds the value and the service needs one to start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recorded_with: Option<super::RecordedWith>,
+    /// The setting's name.
+    pub setting: String,
+    /// The variable an earlier release kept its value under in the stack's environment
+    /// file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub was: Option<String>,
+}
+
 /// What one service is actually doing.
 ///
 /// Ordered from worst to best, so a form's condition is the minimum across its

@@ -9,6 +9,7 @@ pub const ALL: &[crate::Route] = &[
         body: true,
         kinds: &[
             "adoption",
+            "announce",
             "approval",
             "asked",
             "backup",
@@ -17,6 +18,7 @@ pub const ALL: &[crate::Route] = &[
             "certificate",
             "config",
             "credentials",
+            "cross-seed",
             "doctor",
             "grant",
             "handoff",
@@ -62,6 +64,12 @@ pub const ALL: &[crate::Route] = &[
         path: "/api/alerts",
         body: false,
         kinds: &["alerts"],
+    },
+    crate::Route {
+        method: crate::Method::Get,
+        path: "/api/announce",
+        body: false,
+        kinds: &["announce"],
     },
     crate::Route {
         method: crate::Method::Get,
@@ -158,6 +166,12 @@ pub const ALL: &[crate::Route] = &[
         path: "/api/credentials",
         body: false,
         kinds: &["credentials"],
+    },
+    crate::Route {
+        method: crate::Method::Get,
+        path: "/api/cross-seed",
+        body: false,
+        kinds: &["cross-seed"],
     },
     crate::Route {
         method: crate::Method::Get,
@@ -289,6 +303,7 @@ pub const ALL: &[crate::Route] = &[
         body: false,
         kinds: &[
             "adoption",
+            "announce",
             "approval",
             "asked",
             "backup",
@@ -297,6 +312,7 @@ pub const ALL: &[crate::Route] = &[
             "certificate",
             "config",
             "credentials",
+            "cross-seed",
             "doctor",
             "ended",
             "grant",
@@ -344,6 +360,7 @@ pub const ALL: &[crate::Route] = &[
         body: false,
         kinds: &[
             "adoption",
+            "announce",
             "approval",
             "asked",
             "backup",
@@ -352,6 +369,7 @@ pub const ALL: &[crate::Route] = &[
             "certificate",
             "config",
             "credentials",
+            "cross-seed",
             "doctor",
             "ended",
             "grant",
@@ -399,6 +417,7 @@ pub const ALL: &[crate::Route] = &[
         body: false,
         kinds: &[
             "adoption",
+            "announce",
             "approval",
             "asked",
             "backup",
@@ -407,6 +426,7 @@ pub const ALL: &[crate::Route] = &[
             "certificate",
             "config",
             "credentials",
+            "cross-seed",
             "doctor",
             "ended",
             "grant",
