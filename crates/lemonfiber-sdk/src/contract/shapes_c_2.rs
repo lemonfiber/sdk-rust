@@ -1,3 +1,34 @@
+/// What a thing a declaration covers is, read off where it was found.
+///
+/// Never off its name, since a stack may name a service `config`: one area can cover a
+/// service, a file and a setting at once, each listed as what it is.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum CoveredKind {
+    /// A service the stack runs, which is not seeded and is observed rather than wired.
+    #[serde(rename = "service")]
+    Service,
+    /// A file lemonfiber writes, which is not written on any run.
+    #[serde(rename = "path")]
+    Path,
+    /// A setting, which `config set` refuses with the operator's reason.
+    #[serde(rename = "setting")]
+    Setting,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// One thing a declaration covers.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CoveredReport {
+    /// What it is.
+    pub kind: super::CoveredKind,
+    /// Its name: a service's id, a file's place in the stack or the project, or a
+    /// setting's key.
+    pub name: String,
+}
+
 /// What a monitor lemonfiber provisions covers, which its tag names.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -183,6 +214,33 @@ pub enum CredentialState {
     Unrecognised(String),
 }
 
+/// Whether a credential is taken.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "state")]
+#[non_exhaustive]
+pub enum CredentialTaken {
+    /// It is taken.
+    #[serde(rename = "accepted")]
+    Accepted,
+    /// It is refused.
+    #[serde(rename = "refused")]
+    Refused {
+        /// Why, in the tool's words.
+        why: String,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<CredentialTaken, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for CredentialTaken {
+    const TAG: Option<&str> = Some("state");
+    const KNOWN: &[&str] = &["accepted", "refused"];
+}
+
 /// How much a service's absence costs.
 ///
 /// Serialisable as well as readable, because it reaches an operator: a status
@@ -206,6 +264,105 @@ pub enum Criticality {
     /// Nice to have.
     #[serde(rename = "optional")]
     Optional,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// One indexer a pass asked.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CrossSeedIndexer {
+    /// How it answered.
+    pub answered: super::IndexerAnswered,
+    /// The indexer, as the tool names it.
+    pub name: String,
+}
+
+/// How a link was formed.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum CrossSeedLink {
+    /// A hardlink, sharing the source's inode.
+    #[serde(rename = "hardlink")]
+    Hardlink,
+    /// A symlink, where a hardlink could not form.
+    #[serde(rename = "symlink")]
+    Symlink,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// One match a pass decided.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CrossSeedMatch {
+    /// What was decided.
+    pub decision: super::MatchDecision,
+    /// The tracker the match is on.
+    pub tracker: String,
+}
+
+/// The last pass, or the one running.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CrossSeedPass {
+    /// Whether it was a dry run.
+    pub dry_run: bool,
+    /// When it ended, in whole Unix seconds, or none while it runs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ended: Option<i64>,
+    /// Each indexer it asked.
+    pub indexers: Vec<super::CrossSeedIndexer>,
+    /// When it started, in whole Unix seconds.
+    pub started: i64,
+}
+
+/// Cross-seeding, and what a cross-seed command did with it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CrossSeedReport {
+    /// Whether the torrent client takes the tool's credential.
+    pub client: super::ClientStanding,
+    /// Each indexer's credential.
+    pub indexers: Vec<super::IndexerCredential>,
+    /// Each local item that pass matched, and what it decided for each match.
+    pub items: Vec<super::MatchedItem>,
+    /// The last pass, or the one running; absent where none has run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pass: Option<super::CrossSeedPass>,
+    /// Whether the wiring is proved.
+    pub proof: super::Proof,
+    /// Whether this was a rehearsal: a pass asked adds nothing, and answers what it would.
+    pub rehearsed: bool,
+    /// What asking a pass came to; absent where none was asked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub searched: Option<super::Searched>,
+    /// Where it stands.
+    pub state: super::CrossSeedState,
+    /// The tool, by the service id it runs under.
+    pub tool: String,
+}
+
+/// Where cross-seeding stands.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum CrossSeedState {
+    /// The proof has not held.
+    #[serde(rename = "unproven")]
+    Unproven,
+    /// Proved, with nothing else to say.
+    #[serde(rename = "ready")]
+    Ready,
+    /// A pass is running.
+    #[serde(rename = "searching")]
+    Searching,
+    /// The last pass added a match, seeding from the files on disk.
+    #[serde(rename = "seeding")]
+    Seeding,
+    /// An indexer failed the last pass.
+    #[serde(rename = "degraded")]
+    Degraded,
+    /// The last pass ended adding nothing.
+    #[serde(rename = "no-match")]
+    NoMatch,
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),

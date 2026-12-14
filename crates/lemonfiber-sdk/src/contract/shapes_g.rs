@@ -9,6 +9,15 @@ pub struct Gone {
     pub rehearsed: bool,
 }
 
+/// A filter's cap: so many grabs inside a window.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct GrabCap {
+    /// The grabs allowed inside the window.
+    pub grabs: u32,
+    /// The window's length, in seconds.
+    pub window: u32,
+}
+
 /// A grant to play on a member's own account, the token the device plays with, and how
 /// long it lasts.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]

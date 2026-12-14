@@ -2,6 +2,9 @@
 pub const NAMES: &[&str] = &[
     "accept",
     "adopt",
+    "announce-prove",
+    "announce-reload",
+    "announce-replay",
     "ask",
     "backup",
     "bandwidth",
@@ -9,6 +12,8 @@ pub const NAMES: &[&str] = &[
     "companion-pair",
     "config-set",
     "credentials-revoke",
+    "cross-seed-prove",
+    "cross-seed-search",
     "device-approve",
     "diagnose",
     "down",

@@ -48,6 +48,42 @@ pub struct Indexer {
     pub validated: Option<bool>,
 }
 
+/// How one indexer answered a pass.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "state")]
+#[non_exhaustive]
+pub enum IndexerAnswered {
+    /// It answered every search the pass asked of it.
+    #[serde(rename = "answered")]
+    Answered,
+    /// It failed during the pass, which went on with the others.
+    #[serde(rename = "failed")]
+    Failed {
+        /// Why, in the tool's words.
+        why: String,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<IndexerAnswered, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for IndexerAnswered {
+    const TAG: Option<&str> = Some("state");
+    const KNOWN: &[&str] = &["answered", "failed"];
+}
+
+/// One indexer's credential.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct IndexerCredential {
+    /// Whether it is taken.
+    pub credential: super::CredentialTaken,
+    /// The indexer, as the tool names it.
+    pub name: String,
+}
+
 /// How this copy of lemonfiber got onto the machine.
 ///
 /// Nothing known is the default. Every other answer is a claim about somebody's

@@ -33,7 +33,8 @@ pub struct BandwidthAction {
     /// The hours the household is awake, as `HH:MM-HH:MM` on the wall clock.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub active: Option<String>,
-    /// What the line carries, as `<down>/<up>`, where the operator knows.
+    /// What the household's line carries, as `<down>/<up>`, where the operator knows; or the
+    /// announce line a replay decides, as the channel delivered it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line: Option<String>,
     /// A monthly allowance for what the stack itself moves.

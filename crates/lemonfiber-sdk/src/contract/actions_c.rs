@@ -80,3 +80,31 @@ impl crate::Action for CredentialsRevokeAction {
     const REHEARSAL: bool = true;
     const CONSENT: &[&str] = &["offer"];
 }
+
+/// `POST /api/actions/cross-seed-prove`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct CrossSeedProveAction {
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for CrossSeedProveAction {
+    const NAME: &str = "cross-seed-prove";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
+/// `POST /api/actions/cross-seed-search`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct CrossSeedSearchAction {
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for CrossSeedSearchAction {
+    const NAME: &str = "cross-seed-search";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}

@@ -28,6 +28,58 @@ impl crate::Action for AdoptAction {
     const CONSENT: &[&str] = &[];
 }
 
+/// `POST /api/actions/announce-prove`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct AnnounceProveAction {
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for AnnounceProveAction {
+    const NAME: &str = "announce-prove";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
+/// `POST /api/actions/announce-reload`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct AnnounceReloadAction {
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for AnnounceReloadAction {
+    const NAME: &str = "announce-reload";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
+/// `POST /api/actions/announce-replay`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct AnnounceReplayAction {
+    /// What the household's line carries, as `<down>/<up>`, where the operator knows; or the
+    /// announce line a replay decides, as the channel delivered it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line: Option<String>,
+    /// The tracker an announce line was announced on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tracker: Option<String>,
+    /// The one filter an announce line is held against, or every filter where absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter: Option<String>,
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for AnnounceReplayAction {
+    const NAME: &str = "announce-replay";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
 /// `POST /api/actions/ask`.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 pub struct AskAction {

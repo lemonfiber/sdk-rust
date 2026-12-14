@@ -128,6 +128,29 @@ impl crate::open::Tags for Filling {
     const KNOWN: &[&str] = &["by", "contested", "unfilled"];
 }
 
+/// One filter, as the operator reads it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct FilterRead {
+    /// Its cap, or none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cap: Option<super::GrabCap>,
+    /// Whether it holds at its cap.
+    pub capped: bool,
+    /// The destination it delivers to, as the watcher names it.
+    pub destination: String,
+    /// Whether it is enabled.
+    pub enabled: bool,
+    /// The grabs inside the window now.
+    pub grabs: u32,
+    /// When it last matched, in whole Unix seconds, or none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_matched: Option<i64>,
+    /// Its name.
+    pub name: String,
+    /// Whether it is enabled and matched nothing over the silence window.
+    pub silent: bool,
+}
+
 /// A service a closure asked for that the configuration leaves out, and why.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Filtered {
