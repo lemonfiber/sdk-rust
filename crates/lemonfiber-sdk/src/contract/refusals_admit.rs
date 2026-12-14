@@ -129,3 +129,12 @@ pub const NO_SESSION: crate::RefusalCode = crate::RefusalCode {
     description:
         "Raised when this machine would not supply the bytes a session's secret is made of.",
 };
+
+/// `ADMIT-20`: Raised when a wake is confirmed by the wake cookie without the surface's own header.
+pub const WAKE_UNASKED: crate::RefusalCode = crate::RefusalCode {
+    code: "ADMIT-20",
+    name: "WAKE_UNASKED",
+    status: 403,
+    description:
+        "Raised when a wake is confirmed by the wake cookie without the surface's own header.",
+};

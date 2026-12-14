@@ -236,7 +236,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "aa0964fee335b7bae35374c3f04c6ff14595076c";
+pub const REVISION: &str = "eb035c2b0ca8febea38218a8540f26a2e7cce739";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[
@@ -336,6 +336,7 @@ pub const KINDS: &[&str] = &[
     "settled",
     "setup",
     "sign-in-code",
+    "signed-out",
     "space",
     "stack",
     "standing",
@@ -662,6 +663,9 @@ pub enum Payload {
     /// The `sign-in-code` kind.
     #[serde(rename = "sign-in-code")]
     SignInCode(Box<SignInCode>),
+    /// The `signed-out` kind.
+    #[serde(rename = "signed-out")]
+    SignedOut(Box<SignedOut>),
     /// The `space` kind.
     #[serde(rename = "space")]
     Space(Box<Reckoning>),

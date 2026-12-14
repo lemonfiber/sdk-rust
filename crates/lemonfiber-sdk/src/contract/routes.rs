@@ -599,6 +599,12 @@ pub const ALL: &[crate::Route] = &[
         kinds: &["status"],
     },
     crate::Route {
+        method: crate::Method::Delete,
+        path: "/api/session",
+        body: false,
+        kinds: &["signed-out"],
+    },
+    crate::Route {
         method: crate::Method::Post,
         path: "/api/session",
         body: true,
