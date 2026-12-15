@@ -647,9 +647,9 @@ pub struct AlertReport {
 /// One announce channel.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AnnounceChannel {
-    /// When it last delivered a line, or none.
+    /// When it last delivered a line, in whole Unix seconds, or none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub last_line: Option<super::Instant>,
+    pub last_line: Option<i64>,
     /// Its name.
     pub name: String,
     /// The network it is on.

@@ -1,8 +1,8 @@
 /// The `SubtitleProviderStateRateLimited` shape.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SubtitleProviderStateRateLimited {
-    /// When it may be asked again.
-    pub until: super::Instant,
+    /// When it may be asked again, in whole Unix seconds.
+    pub until: i64,
 }
 
 /// The `SubtitleProviderStateRefused` shape.

@@ -1,3 +1,18 @@
+/// How much of a traced series is here, season by season — the aggregate that turns a
+/// single furthest stage into an answer about the whole. The counts are of parts someone
+/// asked for; what nobody asked for is reported beside them, never folded in.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Coverage {
+    /// How many wanted parts are here, across every season.
+    pub have: u64,
+    /// Each season, in order.
+    pub seasons: Vec<super::SeasonCoverage>,
+    /// How many parts nobody asked for, across every season.
+    pub unmonitored: u64,
+    /// How many parts were asked for, across every season.
+    pub wanted: u64,
+}
+
 /// What a thing a declaration covers is, read off where it was found.
 ///
 /// Never off its name, since a stack may name a service `config`: one area can cover a
@@ -307,13 +322,13 @@ pub struct CrossSeedMatch {
 pub struct CrossSeedPass {
     /// Whether it was a dry run.
     pub dry_run: bool,
-    /// When it ended, or none while it runs.
+    /// When it ended, in whole Unix seconds, or none while it runs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ended: Option<super::Instant>,
+    pub ended: Option<i64>,
     /// Each indexer it asked.
     pub indexers: Vec<super::CrossSeedIndexer>,
-    /// When it started.
-    pub started: super::Instant,
+    /// When it started, in whole Unix seconds.
+    pub started: i64,
 }
 
 /// Cross-seeding, and what a cross-seed command did with it.

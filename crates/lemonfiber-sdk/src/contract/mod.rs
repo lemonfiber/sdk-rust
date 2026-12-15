@@ -124,6 +124,8 @@ mod shapes_p_2;
 pub use shapes_p_2::*;
 mod shapes_p_3;
 pub use shapes_p_3::*;
+mod shapes_p_4;
+pub use shapes_p_4::*;
 mod shapes_q;
 pub use shapes_q::*;
 mod shapes_r_1;
@@ -242,7 +244,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "2401851c2b316e057f630d4964012edb0bf08c60";
+pub const REVISION: &str = "dfe24a9853d71fce3a6a17f4495cf7c3423bb30b";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[
@@ -314,6 +316,7 @@ pub const KINDS: &[&str] = &[
     "password",
     "pausing",
     "play",
+    "playback-stats",
     "playing",
     "plugin-catalogue",
     "plugin-claims",
@@ -367,6 +370,7 @@ pub const KINDS: &[&str] = &[
     "update",
     "upgrade",
     "version",
+    "viewing-history",
     "wake",
     "walkthrough",
     "walkthrough-offer",
@@ -587,6 +591,9 @@ pub enum Payload {
     /// The `play` kind.
     #[serde(rename = "play")]
     Play(Box<PlayReport>),
+    /// The `playback-stats` kind.
+    #[serde(rename = "playback-stats")]
+    PlaybackStats(Box<PlaybackStatsReport>),
     /// The `playing` kind.
     #[serde(rename = "playing")]
     Playing(Box<PlayingReport>),
@@ -746,6 +753,9 @@ pub enum Payload {
     /// The `version` kind.
     #[serde(rename = "version")]
     Version(Box<VersionReport>),
+    /// The `viewing-history` kind.
+    #[serde(rename = "viewing-history")]
+    ViewingHistory(Box<ViewingHistoryReport>),
     /// The `wake` kind.
     #[serde(rename = "wake")]
     Wake(Box<WakeReport>),

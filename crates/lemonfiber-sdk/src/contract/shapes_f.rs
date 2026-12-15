@@ -142,9 +142,9 @@ pub struct FilterRead {
     pub enabled: bool,
     /// The grabs inside the window now.
     pub grabs: u32,
-    /// When it last matched, or none.
+    /// When it last matched, in whole Unix seconds, or none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub last_matched: Option<super::Instant>,
+    pub last_matched: Option<i64>,
     /// Its name.
     pub name: String,
     /// Whether it is enabled and matched nothing over the silence window.
