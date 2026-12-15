@@ -307,13 +307,13 @@ pub struct CrossSeedMatch {
 pub struct CrossSeedPass {
     /// Whether it was a dry run.
     pub dry_run: bool,
-    /// When it ended, in whole Unix seconds, or none while it runs.
+    /// When it ended, or none while it runs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ended: Option<i64>,
+    pub ended: Option<super::Instant>,
     /// Each indexer it asked.
     pub indexers: Vec<super::CrossSeedIndexer>,
-    /// When it started, in whole Unix seconds.
-    pub started: i64,
+    /// When it started.
+    pub started: super::Instant,
 }
 
 /// Cross-seeding, and what a cross-seed command did with it.
