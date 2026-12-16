@@ -403,6 +403,24 @@ pub struct HistoryReport {
     pub horizon: String,
 }
 
+/// Whether a member's viewing history is answered.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum HistoryState {
+    /// It is kept and answered.
+    #[serde(rename = "kept")]
+    Kept,
+    /// The operator turned members' history off, so none is kept or answered.
+    #[serde(rename = "off")]
+    Off,
+    /// The member hid it, so it is answered to nobody until they show it again.
+    #[serde(rename = "hidden")]
+    Hidden,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// One download client, and what became of the limits it was given.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Holding {

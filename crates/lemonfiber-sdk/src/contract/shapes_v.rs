@@ -221,6 +221,20 @@ pub enum VideoKind {
     Unrecognised(String),
 }
 
+/// A member's own viewing history, as that member reads it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ViewingHistoryReport {
+    /// Where the record's history begins; absent where nothing has been recorded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub begins: Option<super::Instant>,
+    /// What they watched, newest first; none while it is off or hidden.
+    pub plays: Vec<super::WatchedPlay>,
+    /// Whether this was a rehearsal: hiding or showing it changed nothing.
+    pub rehearsed: bool,
+    /// Whether it is kept and answered.
+    pub state: super::HistoryState,
+}
+
 /// The watch a run would keep, and what it would do at the end of it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Vigil {

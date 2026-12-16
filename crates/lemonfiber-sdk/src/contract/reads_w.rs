@@ -20,6 +20,25 @@ impl crate::Read for WatchingRead {
     const KINDS: &[&str] = &["part-way"];
 }
 
+/// `GET /api/watched`, answered with `viewing-history`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
+pub struct WatchedRead {
+    /// The `member` parameter.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub member: Option<String>,
+}
+
+impl crate::Answer for super::ViewingHistoryReport {
+    const TAGGED: bool = false;
+}
+
+impl crate::Read for WatchedRead {
+    type Answer = super::ViewingHistoryReport;
+    const PATH: &str = "/api/watched";
+    const SEGMENTS: &[&str] = &[];
+    const KINDS: &[&str] = &["viewing-history"];
+}
+
 /// `GET /api/walkthrough/offer`, answered with `walkthrough-offer`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
 pub struct WalkthroughOfferRead {}

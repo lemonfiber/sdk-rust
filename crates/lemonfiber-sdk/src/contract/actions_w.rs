@@ -59,6 +59,23 @@ impl crate::Action for WatchedAction {
     const CONSENT: &[&str] = &[];
 }
 
+/// `POST /api/actions/watched-hide`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct WatchedHideAction {
+    /// Whether a member's own viewing history is to be hidden, or shown again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hidden: Option<bool>,
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for WatchedHideAction {
+    const NAME: &str = "watched-hide";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
 /// `POST /api/actions/wiring-fill`.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 pub struct WiringFillAction {

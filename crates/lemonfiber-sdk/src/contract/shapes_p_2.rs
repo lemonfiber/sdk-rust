@@ -1,3 +1,97 @@
+/// The upstream image a service's image is built on, and the release of it the build
+/// started from.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PluginBuiltOn {
+    /// The upstream image's registry path as the build names it, without tag or digest.
+    pub image: String,
+    /// The upstream's release the build started from, as that image tags it.
+    pub release: String,
+}
+
+/// What the catalogue offers, or why it was not read.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PluginCatalogueReport {
+    /// Every plugin the verified index offers, by id; empty where it was not read.
+    pub entries: Vec<super::CataloguedPlugin>,
+    /// Why the index could not be read. Present where it failed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub failure: Option<super::CatalogueFailure>,
+    /// When the index listed was published. Present where it was read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub published: Option<super::Instant>,
+    /// Which release of the catalogue the index listed is. Present where it was read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub serial: Option<u64>,
+    /// The setting that keeps the catalogue from being asked, and how to let it be.
+    /// Present where it is switched off.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub setting: Option<super::ReachSetting>,
+    /// Whether the catalogue was read, switched off, or could not be read.
+    pub state: super::PluginCatalogueState,
+    /// How many entries the index holds that could not be listed, for lacking a fact an
+    /// entry carries. Present where it was read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unreadable: Option<u64>,
+}
+
+/// Whether the catalogue was read.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum PluginCatalogueState {
+    /// Its index was fetched and verified.
+    #[serde(rename = "listed")]
+    Listed,
+    /// Reaching it is switched off, and nothing was asked of it.
+    #[serde(rename = "off")]
+    Off,
+    /// Its index or signature could not be fetched, verified or read.
+    #[serde(rename = "failed")]
+    Failed,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// One change installing a plugin makes to the machine.
+///
+/// A path and what goes at it, which is the whole of what an install touches. None is an
+/// edit to a file the stack already has: a plugin's route is the proxy's routing table
+/// and its dashboard entry the panel list's, each applied over its contract.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PluginChange {
+    /// Where it lands, in full.
+    ///
+    /// In full rather than relative to the stack, because *what is this about to do
+    /// to my machine* is answered by a path somebody can go and look at — and a
+    /// relative one is right about a directory the reader has to work out for
+    /// themselves.
+    pub path: String,
+    /// Each placeholder the file as shipped names a secret by, in the order it holds them:
+    /// none for anything but a starting file naming a secret, and never a value.
+    pub placeholders: Vec<super::PluginPlaceholder>,
+    /// What lands there.
+    pub puts: super::PluginPuts,
+}
+
+/// One check that stands differently after an install than it did before.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PluginChangedCheck {
+    /// How the same check read before the install, or nothing where it was not
+    /// raised at all.
+    ///
+    /// Absent means the check produced no finding beforehand, which is read as it
+    /// holding: a finding no longer raised is a fault no longer there, and the same
+    /// rule read backwards is that one not yet raised was not yet a fault.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub before: Option<super::DoctorVerdict>,
+    /// The check as it reads now, with everything the diagnosis says about it.
+    ///
+    /// The finding itself rather than a summary of it, because what an operator does
+    /// next is read the remedy, the service's own output and what else is causing it
+    /// — and a second, thinner shape of the same fact is where those stop arriving.
+    pub now: super::Finding,
+}
+
 /// A kind of constraint an expectation can put on a body.
 ///
 /// The same vocabulary a proof's expectation and a contributed check's use, so that
@@ -740,146 +834,4 @@ pub enum PluginPuts {
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),
-}
-
-/// How an installed service is reached, where it is reached at all.
-///
-/// The tier is the arm, so the label a tier earns lives only in the arm entitled to
-/// one. Only a household or a proxied service has a label — the bundled policy is that an
-/// admin surface does not get a name on the household network — and a record able to carry
-/// a loopback service with a hostname would be a record able to describe the thing
-/// that policy exists to prevent.
-///
-/// **The group is on both arms, and that is not an oversight.** Only the proxy is
-/// the household tier's alone; the bundled dashboard carries an entry for an
-/// operator surface too, with the address it links to rendered from the tier — nine
-/// of the shipped stack's own entries point at this machine. A record that kept the
-/// group for the wider tier alone would leave a loopback service off the panel its
-/// bundled neighbours are on.
-///
-/// A tier and never an address, either way: lemonfiber renders one from the other
-/// exactly as it does for a bundled service, so the two-tier policy stays a property
-/// of the system rather than a request a plugin made.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[serde(tag = "tier")]
-#[non_exhaustive]
-pub enum PluginReached {
-    /// From this machine and nowhere else. No route, and no label to route to.
-    #[serde(rename = "loopback")]
-    Loopback {
-        /// The group on the bundled dashboard, where the manifest named one.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        group: Option<String>,
-        /// The port the service listens on.
-        port: u16,
-    },
-    /// From this machine on its port, and from the household by name through the stack's
-    /// own proxy alone.
-    #[serde(rename = "proxied")]
-    Proxied {
-        /// The group on the bundled dashboard, where the manifest named one.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        group: Option<String>,
-        /// The single label in front of the operator's domain.
-        hostname: String,
-        /// The port the service listens on.
-        port: u16,
-    },
-    /// From the household, through the stack's own proxy, at this label.
-    #[serde(rename = "household")]
-    Household {
-        /// The group on the bundled dashboard, where the manifest named one.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        group: Option<String>,
-        /// The single label in front of the operator's domain.
-        hostname: String,
-        /// The port the service listens on.
-        port: u16,
-    },
-    /// A value this client was not generated with, as it arrived.
-    #[serde(
-        untagged,
-        deserialize_with = "crate::open::unrecognised::<PluginReached, _>"
-    )]
-    Unrecognised(serde_json::Value),
-}
-
-impl crate::open::Tags for PluginReached {
-    const TAG: Option<&str> = Some("tier");
-    const KNOWN: &[&str] = &["loopback", "proxied", "household"];
-}
-
-/// One recipe, as an operator agrees to what it does.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct PluginRecipe {
-    /// The recipe's id within the plugin.
-    pub id: String,
-    /// Every value it asks the operator for when it runs, in the order it declares them.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub inputs: Option<Vec<super::PluginRecipeInput>>,
-    /// When it runs: as part of an install and an update, only when asked for by name, or
-    /// once the part its plugin claims is lemonfiber's.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub on: Option<super::PluginRecipeOn>,
-    /// Every value it could carry, and where to.
-    pub pairs: Vec<super::PluginPair>,
-    /// Every call, in the order the recipe makes them.
-    pub steps: Vec<super::PluginStep>,
-    /// What it accomplishes, in one line.
-    pub title: String,
-    /// Why it is worth running.
-    pub why: String,
-}
-
-/// One value a recipe asks the operator for when it runs.
-///
-/// Never the value: a reading says what will be asked, and what is given for it is
-/// handed to the recipe and said back by nothing.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct PluginRecipeInput {
-    /// What the operator is asked for it.
-    pub ask: String,
-    /// What the input is called, which is what a value is given for it under.
-    pub name: String,
-    /// Whether the value may be a secret, so a surface takes it without showing it.
-    pub secret: bool,
-}
-
-/// When a recipe runs.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum PluginRecipeOn {
-    /// During an install and an update, after the plugin's proofs and the stack's checks
-    /// hold and before the install is recorded. What a recipe that says nothing does,
-    /// because a first-run flow is what a recipe is for.
-    #[serde(rename = "install")]
-    Install,
-    /// Only when the operator asks for it by name, with approvals of its own.
-    #[serde(rename = "demand")]
-    Demand,
-    /// Once the part a service of its own plugin claims over `owner.claim@1` answers that
-    /// it is lemonfiber's, under the approvals of the plugin's last install or update,
-    /// until a run of it has held and been recorded. It asks the operator for nothing, and
-    /// a plugin none of whose services speaks `owner.claim@1` declares none. It may run
-    /// more than once, where a run held while the record of what lemonfiber last wrote
-    /// could not be read, so each of its steps holds against a part it furnished already.
-    #[serde(rename = "claim")]
-    Claim,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// What one recipe came to.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct PluginRecipeRan {
-    /// Whether every step it made came to what it should.
-    pub held: bool,
-    /// The recipe's id.
-    pub recipe: String,
-    /// Every step it declares, in order, with what each came to.
-    pub steps: Vec<super::PluginStepRan>,
-    /// Why it did not, where it did not.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub why: Option<String>,
 }
