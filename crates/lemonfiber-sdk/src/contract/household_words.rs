@@ -4,6 +4,7 @@
 pub const NAMES: &[&str] = &[
     "apprise",
     "audiobookshelf",
+    "autobrr",
     "bazarr",
     "bindery",
     "byparr",
@@ -11,10 +12,12 @@ pub const NAMES: &[&str] = &[
     "calibre",
     "calibre web automated",
     "configarr",
+    "cross seed",
     "dashy",
     "docker",
     "emby",
     "flaresolverr",
+    "gatus",
     "gluetun",
     "gotify",
     "homepage",
@@ -46,6 +49,7 @@ pub const NAMES: &[&str] = &[
     "traefik",
     "transmission",
     "unpackerr",
+    "uptime kuma",
     "whisparr",
     "wireguard",
 ];
