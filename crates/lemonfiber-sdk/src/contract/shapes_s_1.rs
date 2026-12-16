@@ -731,6 +731,9 @@ pub struct ServiceFields {
     /// Its memory ceiling.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mem_limit_mib: Option<u32>,
+    /// The exporter it is scraped through, where it declares one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metrics: Option<super::ServiceMetrics>,
     /// Its further mounts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mount: Option<Vec<super::ServiceMount>>,
@@ -771,6 +774,17 @@ pub struct ServiceIdVariables {
     pub gid_env: String,
     /// The variable it reads the operator's uid from.
     pub uid_env: String,
+}
+
+/// The exporter a service is scraped through.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ServiceMetrics {
+    /// The path its exporter answers at, from `/`.
+    pub path: String,
+    /// The port its exporter answers on inside the stack.
+    pub port: u16,
+    /// Each series it is expected to emit.
+    pub series: Vec<String>,
 }
 
 /// A further path mounted from the service's own mount tree.
@@ -877,11 +891,4 @@ pub struct ServiceRehearsal {
     pub at: String,
     /// The sibling service, by id.
     pub service: String,
-}
-
-/// A secret the manifest declares.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct ServiceSecretOf {
-    /// The declared secret's name.
-    pub secret: String,
 }
