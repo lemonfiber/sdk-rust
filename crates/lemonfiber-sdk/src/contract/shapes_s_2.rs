@@ -1,3 +1,10 @@
+/// A secret the manifest declares.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ServiceSecretOf {
+    /// The declared secret's name.
+    pub secret: String,
+}
+
 /// An operator setting, with what is written while none is recorded.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ServiceSetting {
