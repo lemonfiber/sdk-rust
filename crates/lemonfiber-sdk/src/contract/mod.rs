@@ -244,7 +244,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "dfe24a9853d71fce3a6a17f4495cf7c3423bb30b";
+pub const REVISION: &str = "c5a29e1008ef487c461ab6732fda1237e220305d";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[
@@ -369,6 +369,7 @@ pub const KINDS: &[&str] = &[
     "untuned",
     "update",
     "upgrade",
+    "upkeep",
     "version",
     "viewing-history",
     "wake",
@@ -750,6 +751,9 @@ pub enum Payload {
     /// The `upgrade` kind.
     #[serde(rename = "upgrade")]
     Upgrade(Box<UpgradeReport>),
+    /// The `upkeep` kind.
+    #[serde(rename = "upkeep")]
+    Upkeep(Box<UpkeepReport>),
     /// The `version` kind.
     #[serde(rename = "version")]
     Version(Box<VersionReport>),

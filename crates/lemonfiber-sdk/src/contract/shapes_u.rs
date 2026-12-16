@@ -596,6 +596,24 @@ pub struct UpgradeReport {
     pub rehearsed: bool,
 }
 
+/// What one wake came to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct UpkeepReport {
+    /// What the line carried and how it is shared, where it could be read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line: Option<super::Sharing>,
+    /// Whether this was a rehearsal: what would have happened, with none of it done.
+    ///
+    /// Said in a field of its own so that a rehearsal is never told from the real run by
+    /// its wording alone.
+    pub rehearsed: bool,
+    /// Why the line could not be read, where it could not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unread: Option<String>,
+    /// Where this copy of lemonfiber stands against the newest one known.
+    pub update: super::UpdateReport,
+}
+
 /// Where the user the services run as comes from.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]

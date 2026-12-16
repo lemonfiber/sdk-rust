@@ -647,9 +647,9 @@ pub struct AlertReport {
 /// One announce channel.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AnnounceChannel {
-    /// When it last delivered a line, in whole Unix seconds, or none.
+    /// When it last delivered a line, or none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub last_line: Option<i64>,
+    pub last_line: Option<super::Instant>,
     /// Its name.
     pub name: String,
     /// The network it is on.
@@ -827,6 +827,11 @@ pub struct ApprovalReport {
 /// One title a member's search found.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Askable {
+    /// Whether its curator put it together from what the search found rather than holding
+    /// it as itself, so what it is called and where it stands are only as complete as the
+    /// search; left out where not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approximate: Option<bool>,
     /// Its artist or author, where it is music or books and one is known.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub by: Option<String>,
