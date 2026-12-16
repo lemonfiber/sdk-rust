@@ -199,6 +199,25 @@ pub enum WatchState {
     Unrecognised(String),
 }
 
+/// One thing a member watched.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct WatchedPlay {
+    /// How far through they got.
+    pub completion: super::Completion,
+    /// Where an episode falls in its series, where the server says.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub episode: Option<super::EpisodeNumbers>,
+    /// Which kind of thing it is.
+    pub medium: super::Medium,
+    /// The series an episode belongs to, where it is one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub series: Option<String>,
+    /// What it is called: an episode's own name where it is one.
+    pub title: String,
+    /// When they started it.
+    pub watched: super::Instant,
+}
+
 /// A player's report of how far a member got, as the media server now holds it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct WatchedReport {

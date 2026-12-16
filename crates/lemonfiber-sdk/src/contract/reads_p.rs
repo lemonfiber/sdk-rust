@@ -17,6 +17,21 @@ impl crate::Read for PlayingRead {
     const KINDS: &[&str] = &["playing"];
 }
 
+/// `GET /api/playback-stats`, answered with `playback-stats`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
+pub struct PlaybackStatsRead {}
+
+impl crate::Answer for super::PlaybackStatsReport {
+    const TAGGED: bool = false;
+}
+
+impl crate::Read for PlaybackStatsRead {
+    type Answer = super::PlaybackStatsReport;
+    const PATH: &str = "/api/playback-stats";
+    const SEGMENTS: &[&str] = &[];
+    const KINDS: &[&str] = &["playback-stats"];
+}
+
 /// `GET /api/provenance`, answered with `provenance`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
 pub struct ProvenanceRead {}

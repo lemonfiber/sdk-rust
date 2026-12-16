@@ -1,0 +1,123 @@
+/// The honest account of what the credential store protects against.
+///
+/// Two lists and a sentence, carried as data rather than printed here, so the API
+/// serves the same words the terminal prints and neither can drift into a claim the
+/// other does not make.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Protection {
+    /// What it protects against.
+    pub against: Vec<String>,
+    /// What it does not protect against.
+    pub not_against: Vec<String>,
+    /// What the storage is, before any claim about it.
+    pub summary: String,
+}
+
+/// Which download protocols the operator actually has accounts for.
+///
+/// A form names both, because a form describes what it *does* rather than what
+/// this operator has paid for. Narrowing happens afterwards, so a tunnel is
+/// never started with credentials that were never supplied.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Protocols {
+    /// A VPN and torrent client are configured.
+    pub torrent: bool,
+    /// A Usenet provider is configured.
+    pub usenet: bool,
+}
+
+/// Where every service in this stack comes from.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ProvenanceReport {
+    /// The services, in the order the stack declares them.
+    ///
+    /// Every service the manifest holds rather than the ones some form would start:
+    /// what is *in* this stack is the question being asked, and an answer narrowed to
+    /// what is running would leave the operator unable to ask about the service they
+    /// are deciding whether to run.
+    pub services: Vec<super::ServiceProvenance>,
+}
+
+/// A Usenet provider login the operator supplied, and whether it was proven.
+///
+/// Its password rides here the way the stack holds its other secrets; `validated`
+/// records that the live login took before it was kept, since setup keeps no other.
+/// One an earlier version kept unproven carries it off, and the credential inventory
+/// reports that one as kept without being proven.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Provider {
+    /// The provider's hostname.
+    pub host: String,
+    /// The account password.
+    pub pass: String,
+    /// The port it answers NNTP on.
+    pub port: u16,
+    /// Whether to connect over TLS, as it must be to carry the password.
+    pub tls: bool,
+    /// The account username.
+    pub user: String,
+    /// Whether a live login proved the account before it was kept.
+    ///
+    /// Defaulted when it is absent, for the same reason the indexer's is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub validated: Option<bool>,
+}
+
+/// Whether a client is fetching at all, where a cap made it a question.
+///
+/// Apart from the limits above rather than folded in with them, because it answers
+/// a different question and a client held to a crawl is not a client that stopped.
+/// A word that named both would be the vocabulary this whole path exists to avoid.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum Pulling {
+    /// It is fetching, or would start on the next thing handed to it.
+    #[serde(rename = "fetching")]
+    Fetching,
+    /// Nothing is moving and nothing new would start.
+    #[serde(rename = "stopped")]
+    Stopped,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// Every push endpoint, and what became of a removal.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PushEndpointListing {
+    /// In the order they were registered.
+    pub endpoints: Vec<super::ListedPushEndpoint>,
+    /// Whether this was a rehearsal: what removing would come to, with nothing removed.
+    pub rehearsed: bool,
+    /// The endpoint this request removed, where it removed one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub removed: Option<String>,
+}
+
+/// What a registration is asked with.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PushEndpointsBody {
+    /// The phone's `WebPush` secret, in base64url.
+    pub auth: String,
+    /// The `https` address the phone's `UnifiedPush` distributor gave.
+    pub endpoint: String,
+    /// What to call it: lower-case letters, digits, dots, dashes and underscores.
+    pub name: String,
+    /// The phone's `WebPush` public key, in base64url.
+    pub p256dh: String,
+}
+
+/// The body a revocation takes.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PushEndpointsNameBody {
+    /// Whether to answer with what revoking would come to, and revoke nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+/// The public half of the key pair every wake this stack sends is signed with.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PushKey {
+    /// An uncompressed P-256 point, in base64url, as a browser subscribes with it.
+    pub public_key: String,
+}

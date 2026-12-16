@@ -25,6 +25,34 @@ impl crate::Action for PlayAction {
     const CONSENT: &[&str] = &[];
 }
 
+/// `POST /api/actions/playback-stats-backfill`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct PlaybackStatsBackfillAction {
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for PlaybackStatsBackfillAction {
+    const NAME: &str = "playback-stats-backfill";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
+/// `POST /api/actions/playback-stats-prove`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct PlaybackStatsProveAction {
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for PlaybackStatsProveAction {
+    const NAME: &str = "playback-stats-prove";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
 /// `POST /api/actions/plugin-install`.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 pub struct PluginInstallAction {

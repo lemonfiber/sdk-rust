@@ -577,6 +577,36 @@ pub struct Coming {
     pub progress: u8,
 }
 
+/// How far through a play got.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "state")]
+#[non_exhaustive]
+pub enum Completion {
+    /// Watched to the end, or near enough.
+    #[serde(rename = "finished")]
+    Finished,
+    /// Part of the way.
+    #[serde(rename = "partly")]
+    Partly {
+        /// How far, in whole percent.
+        percent: u8,
+    },
+    /// The device reported no position, so how far is not known.
+    #[serde(rename = "unknown")]
+    Unknown,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<Completion, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for Completion {
+    const TAG: Option<&str> = Some("state");
+    const KNOWN: &[&str] = &["finished", "partly", "unknown"];
+}
+
 /// What a whole set of services amounts to.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -864,19 +894,4 @@ pub struct Counted {
     pub remaining: Option<u32>,
     /// How many the period has already counted against them.
     pub used: u32,
-}
-
-/// How much of a traced series is here, season by season — the aggregate that turns a
-/// single furthest stage into an answer about the whole. The counts are of parts someone
-/// asked for; what nobody asked for is reported beside them, never folded in.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Coverage {
-    /// How many wanted parts are here, across every season.
-    pub have: u64,
-    /// Each season, in order.
-    pub seasons: Vec<super::SeasonCoverage>,
-    /// How many parts nobody asked for, across every season.
-    pub unmonitored: u64,
-    /// How many parts were asked for, across every season.
-    pub wanted: u64,
 }

@@ -1,3 +1,145 @@
+/// How an installed service is reached, where it is reached at all.
+///
+/// The tier is the arm, so the label a tier earns lives only in the arm entitled to
+/// one. Only a household or a proxied service has a label — the bundled policy is that an
+/// admin surface does not get a name on the household network — and a record able to carry
+/// a loopback service with a hostname would be a record able to describe the thing
+/// that policy exists to prevent.
+///
+/// **The group is on both arms, and that is not an oversight.** Only the proxy is
+/// the household tier's alone; the bundled dashboard carries an entry for an
+/// operator surface too, with the address it links to rendered from the tier — nine
+/// of the shipped stack's own entries point at this machine. A record that kept the
+/// group for the wider tier alone would leave a loopback service off the panel its
+/// bundled neighbours are on.
+///
+/// A tier and never an address, either way: lemonfiber renders one from the other
+/// exactly as it does for a bundled service, so the two-tier policy stays a property
+/// of the system rather than a request a plugin made.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "tier")]
+#[non_exhaustive]
+pub enum PluginReached {
+    /// From this machine and nowhere else. No route, and no label to route to.
+    #[serde(rename = "loopback")]
+    Loopback {
+        /// The group on the bundled dashboard, where the manifest named one.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        group: Option<String>,
+        /// The port the service listens on.
+        port: u16,
+    },
+    /// From this machine on its port, and from the household by name through the stack's
+    /// own proxy alone.
+    #[serde(rename = "proxied")]
+    Proxied {
+        /// The group on the bundled dashboard, where the manifest named one.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        group: Option<String>,
+        /// The single label in front of the operator's domain.
+        hostname: String,
+        /// The port the service listens on.
+        port: u16,
+    },
+    /// From the household, through the stack's own proxy, at this label.
+    #[serde(rename = "household")]
+    Household {
+        /// The group on the bundled dashboard, where the manifest named one.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        group: Option<String>,
+        /// The single label in front of the operator's domain.
+        hostname: String,
+        /// The port the service listens on.
+        port: u16,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<PluginReached, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for PluginReached {
+    const TAG: Option<&str> = Some("tier");
+    const KNOWN: &[&str] = &["loopback", "proxied", "household"];
+}
+
+/// One recipe, as an operator agrees to what it does.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PluginRecipe {
+    /// The recipe's id within the plugin.
+    pub id: String,
+    /// Every value it asks the operator for when it runs, in the order it declares them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inputs: Option<Vec<super::PluginRecipeInput>>,
+    /// When it runs: as part of an install and an update, only when asked for by name, or
+    /// once the part its plugin claims is lemonfiber's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub on: Option<super::PluginRecipeOn>,
+    /// Every value it could carry, and where to.
+    pub pairs: Vec<super::PluginPair>,
+    /// Every call, in the order the recipe makes them.
+    pub steps: Vec<super::PluginStep>,
+    /// What it accomplishes, in one line.
+    pub title: String,
+    /// Why it is worth running.
+    pub why: String,
+}
+
+/// One value a recipe asks the operator for when it runs.
+///
+/// Never the value: a reading says what will be asked, and what is given for it is
+/// handed to the recipe and said back by nothing.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PluginRecipeInput {
+    /// What the operator is asked for it.
+    pub ask: String,
+    /// What the input is called, which is what a value is given for it under.
+    pub name: String,
+    /// Whether the value may be a secret, so a surface takes it without showing it.
+    pub secret: bool,
+}
+
+/// When a recipe runs.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum PluginRecipeOn {
+    /// During an install and an update, after the plugin's proofs and the stack's checks
+    /// hold and before the install is recorded. What a recipe that says nothing does,
+    /// because a first-run flow is what a recipe is for.
+    #[serde(rename = "install")]
+    Install,
+    /// Only when the operator asks for it by name, with approvals of its own.
+    #[serde(rename = "demand")]
+    Demand,
+    /// Once the part a service of its own plugin claims over `owner.claim@1` answers that
+    /// it is lemonfiber's, under the approvals of the plugin's last install or update,
+    /// until a run of it has held and been recorded. It asks the operator for nothing, and
+    /// a plugin none of whose services speaks `owner.claim@1` declares none. It may run
+    /// more than once, where a run held while the record of what lemonfiber last wrote
+    /// could not be read, so each of its steps holds against a part it furnished already.
+    #[serde(rename = "claim")]
+    Claim,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// What one recipe came to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PluginRecipeRan {
+    /// Whether every step it made came to what it should.
+    pub held: bool,
+    /// The recipe's id.
+    pub recipe: String,
+    /// Every step it declares, in order, with what each came to.
+    pub steps: Vec<super::PluginStepRan>,
+    /// Why it did not, where it did not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
+}
+
 /// What taking a plugin off the machine came to, or would come to.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PluginRemoval {
@@ -750,128 +892,4 @@ pub struct Propagation {
     pub consumer: String,
     /// How far the rotation reached it.
     pub reach: super::CredentialReach,
-}
-
-/// The honest account of what the credential store protects against.
-///
-/// Two lists and a sentence, carried as data rather than printed here, so the API
-/// serves the same words the terminal prints and neither can drift into a claim the
-/// other does not make.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Protection {
-    /// What it protects against.
-    pub against: Vec<String>,
-    /// What it does not protect against.
-    pub not_against: Vec<String>,
-    /// What the storage is, before any claim about it.
-    pub summary: String,
-}
-
-/// Which download protocols the operator actually has accounts for.
-///
-/// A form names both, because a form describes what it *does* rather than what
-/// this operator has paid for. Narrowing happens afterwards, so a tunnel is
-/// never started with credentials that were never supplied.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Protocols {
-    /// A VPN and torrent client are configured.
-    pub torrent: bool,
-    /// A Usenet provider is configured.
-    pub usenet: bool,
-}
-
-/// Where every service in this stack comes from.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct ProvenanceReport {
-    /// The services, in the order the stack declares them.
-    ///
-    /// Every service the manifest holds rather than the ones some form would start:
-    /// what is *in* this stack is the question being asked, and an answer narrowed to
-    /// what is running would leave the operator unable to ask about the service they
-    /// are deciding whether to run.
-    pub services: Vec<super::ServiceProvenance>,
-}
-
-/// A Usenet provider login the operator supplied, and whether it was proven.
-///
-/// Its password rides here the way the stack holds its other secrets; `validated`
-/// records that the live login took before it was kept, since setup keeps no other.
-/// One an earlier version kept unproven carries it off, and the credential inventory
-/// reports that one as kept without being proven.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Provider {
-    /// The provider's hostname.
-    pub host: String,
-    /// The account password.
-    pub pass: String,
-    /// The port it answers NNTP on.
-    pub port: u16,
-    /// Whether to connect over TLS, as it must be to carry the password.
-    pub tls: bool,
-    /// The account username.
-    pub user: String,
-    /// Whether a live login proved the account before it was kept.
-    ///
-    /// Defaulted when it is absent, for the same reason the indexer's is.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub validated: Option<bool>,
-}
-
-/// Whether a client is fetching at all, where a cap made it a question.
-///
-/// Apart from the limits above rather than folded in with them, because it answers
-/// a different question and a client held to a crawl is not a client that stopped.
-/// A word that named both would be the vocabulary this whole path exists to avoid.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum Pulling {
-    /// It is fetching, or would start on the next thing handed to it.
-    #[serde(rename = "fetching")]
-    Fetching,
-    /// Nothing is moving and nothing new would start.
-    #[serde(rename = "stopped")]
-    Stopped,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// Every push endpoint, and what became of a removal.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct PushEndpointListing {
-    /// In the order they were registered.
-    pub endpoints: Vec<super::ListedPushEndpoint>,
-    /// Whether this was a rehearsal: what removing would come to, with nothing removed.
-    pub rehearsed: bool,
-    /// The endpoint this request removed, where it removed one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub removed: Option<String>,
-}
-
-/// What a registration is asked with.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct PushEndpointsBody {
-    /// The phone's `WebPush` secret, in base64url.
-    pub auth: String,
-    /// The `https` address the phone's `UnifiedPush` distributor gave.
-    pub endpoint: String,
-    /// What to call it: lower-case letters, digits, dots, dashes and underscores.
-    pub name: String,
-    /// The phone's `WebPush` public key, in base64url.
-    pub p256dh: String,
-}
-
-/// The body a revocation takes.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct PushEndpointsNameBody {
-    /// Whether to answer with what revoking would come to, and revoke nothing.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub dry_run: Option<bool>,
-}
-
-/// The public half of the key pair every wake this stack sends is signed with.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct PushKey {
-    /// An uncompressed P-256 point, in base64url, as a browser subscribes with it.
-    pub public_key: String,
 }

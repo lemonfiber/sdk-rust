@@ -36,6 +36,8 @@ pub const NAMES: &[&str] = &[
     "migrate-replace",
     "notify-choose",
     "play",
+    "playback-stats-backfill",
+    "playback-stats-prove",
     "plugin-install",
     "plugin-prove",
     "plugin-remove",
@@ -74,5 +76,6 @@ pub const NAMES: &[&str] = &[
     "walkthrough",
     "watch",
     "watched",
+    "watched-hide",
     "wiring-fill",
 ];
