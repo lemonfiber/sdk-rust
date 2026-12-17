@@ -14,7 +14,7 @@ pub fn take(root: &Path, from: &Path, revision: &str) -> Result<String, Refused>
     }
     let index = files::json(&from.join("index.json"), "the index of what was extracted")?;
     let mut named: Vec<String> = Vec::new();
-    for list in ["kinds", "actions", "bodies", "refusals"] {
+    for list in ["kinds", "actions", "bodies", "routes", "refusals"] {
         named.extend(
             index
                 .get(list)
@@ -24,7 +24,7 @@ pub fn take(root: &Path, from: &Path, revision: &str) -> Result<String, Refused>
                 .filter_map(|(_, file)| file.as_str().map(str::to_owned)),
         );
     }
-    for list in ["reads", "routes", "key_callable", "household_words"] {
+    for list in ["reads", "key_callable", "household_words"] {
         named.extend(index.get(list).and_then(Value::as_str).map(str::to_owned));
     }
     let held = files::beneath(from);

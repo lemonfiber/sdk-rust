@@ -258,6 +258,15 @@ pub enum Action {
         /// The member, by the name they are known by.
         member: String,
     },
+    /// Leave a file library cleanup deleted as it stands.
+    ///
+    /// Worked out so the record of a cleanup has a reversal to name, and never carried out:
+    /// a fresh request fetches the title again.
+    #[serde(rename = "leave-cleaned")]
+    LeaveCleaned {
+        /// Where the file was.
+        path: String,
+    },
     /// Put a setting in the settings store back to what it held.
     #[serde(rename = "resettle")]
     Resettle {
@@ -408,6 +417,7 @@ impl crate::open::Tags for Action {
         "push-endpoint",
         "keep-metadata",
         "let-in",
+        "leave-cleaned",
         "resettle",
         "regrab",
         "unask",
@@ -874,24 +884,4 @@ pub struct AskableKindsReport {
     pub kinds: Vec<super::AskableKind>,
     /// The member asked about, by the name they are known by.
     pub member: String,
-}
-
-/// One page of what a member's search found, under their limits.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct AskableReport {
-    /// Whether what they ask for waits for whoever runs the house, as one sentence.
-    pub approval: String,
-    /// What the member may ask for: what their period allows and has left of each kind.
-    pub asking: super::MemberAsking,
-    /// The kinds of title the house can fetch now, which are the kinds searched.
-    pub kinds: Vec<super::TitleKind>,
-    /// The member the search was made for, by the name they are known by.
-    pub member: String,
-    /// Where the next page begins, absent on the last.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub next: Option<String>,
-    /// The words searched for, trimmed.
-    pub term: String,
-    /// The titles on this page, in the order they were found.
-    pub titles: Vec<super::Askable>,
 }

@@ -51,6 +51,7 @@ mod refusals_announce;
 mod refusals_ask;
 mod refusals_automation;
 mod refusals_bundle;
+mod refusals_cleanup;
 mod refusals_cred;
 mod refusals_device;
 mod refusals_form;
@@ -206,6 +207,7 @@ pub mod refusals {
     pub use super::refusals_ask::*;
     pub use super::refusals_automation::*;
     pub use super::refusals_bundle::*;
+    pub use super::refusals_cleanup::*;
     pub use super::refusals_cred::*;
     pub use super::refusals_device::*;
     pub use super::refusals_form::*;
@@ -244,7 +246,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "076f900fc154657f39f49daa7e10245e64ce0d59";
+pub const REVISION: &str = "22e85311f8270aa3ce95845688bc1328b996195b";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[
@@ -269,6 +271,7 @@ pub const KINDS: &[&str] = &[
     "catalogue",
     "certificate",
     "channels",
+    "cleanup",
     "clients",
     "config",
     "copying",
@@ -452,6 +455,9 @@ pub enum Payload {
     /// The `channels` kind.
     #[serde(rename = "channels")]
     Channels(Box<ChannelsReport>),
+    /// The `cleanup` kind.
+    #[serde(rename = "cleanup")]
+    Cleanup(Box<CleanupReport>),
     /// The `clients` kind.
     #[serde(rename = "clients")]
     Clients(Box<Guidance>),

@@ -51,6 +51,21 @@ impl crate::Read for CrossSeedRead {
     const KINDS: &[&str] = &["cross-seed"];
 }
 
+/// `GET /api/cleanup`, answered with `cleanup`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
+pub struct CleanupRead {}
+
+impl crate::Answer for super::CleanupReport {
+    const TAGGED: bool = false;
+}
+
+impl crate::Read for CleanupRead {
+    type Answer = super::CleanupReport;
+    const PATH: &str = "/api/cleanup";
+    const SEGMENTS: &[&str] = &[];
+    const KINDS: &[&str] = &["cleanup"];
+}
+
 /// `GET /api/copying`, answered with `copying`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
 pub struct CopyingRead {}

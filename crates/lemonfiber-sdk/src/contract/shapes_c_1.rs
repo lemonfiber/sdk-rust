@@ -534,6 +534,184 @@ pub struct Claiming {
     pub shown: super::Shown,
 }
 
+/// What asking a curator to remove one file came to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum Cleaned {
+    /// It was removed.
+    #[serde(rename = "removed")]
+    Removed,
+    /// It was kept: the curator could not be asked, or refused.
+    #[serde(rename = "kept")]
+    Kept,
+    /// It was gone already, by other means.
+    #[serde(rename = "already-gone")]
+    AlreadyGone,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// One file an apply asked a curator to remove.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CleanedFile {
+    /// What asking came to.
+    pub came_to: super::Cleaned,
+    /// The curator filing it, by its service id.
+    pub curator: String,
+    /// Where it was, as the curator held it.
+    pub path: String,
+    /// The title it is of, as the curator holds it.
+    pub title: String,
+    /// Why it was kept; absent where it was not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
+}
+
+/// What the last apply came to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CleanupApplied {
+    /// When it was applied.
+    pub at: super::Instant,
+    /// Each file it asked a curator to remove, and what that came to.
+    pub files: Vec<super::CleanedFile>,
+    /// The plan applied, by its id.
+    pub plan: String,
+}
+
+/// One file a rule chose, with what it holds.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CleanupCandidate {
+    /// The episodes it holds by their season and number; none for a film.
+    pub episodes: Vec<super::EpisodeNumbers>,
+    /// What the household's playback says of it, naming nobody.
+    pub evidence: super::CleanupEvidence,
+    /// The file.
+    pub file: super::CleanupFile,
+    /// The rule that chose it.
+    pub rule: super::CleanupRule,
+}
+
+/// What the household's playback says of a candidate, naming nobody.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CleanupEvidence {
+    /// How many plays of it were finished.
+    pub finished: u64,
+    /// When anybody last played it.
+    pub last_played: super::Instant,
+}
+
+/// One file a candidate removes.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CleanupFile {
+    /// The curator's id for it.
+    pub id: i64,
+    /// Where it is, as the curator holds it.
+    pub path: String,
+    /// How large it is, in bytes.
+    pub size: u64,
+}
+
+/// A cleanup plan: every candidate, by the title it is of, with the space each reclaims,
+/// the rule that chose it and its evidence.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CleanupPlan {
+    /// When it was drawn.
+    pub drawn: super::Instant,
+    /// The SHA-256 of its candidates with each one's files, sizes and evidence, in
+    /// lower-case hexadecimal: what `cleanup-apply` takes.
+    pub id: String,
+    /// How many bytes applying it reclaims.
+    pub reclaims: u64,
+    /// Each title a candidate is of, whole.
+    pub titles: Vec<super::CleanupTitle>,
+}
+
+/// Where library cleanup stands, and what a cleanup command did.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CleanupReport {
+    /// What the last apply came to; absent where nothing was applied yet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub applied: Option<super::CleanupApplied>,
+    /// How many days without a play keep an item from being a candidate.
+    pub idle_days: u32,
+    /// Whether the plan drawn last matched nothing, so there is nothing to confirm.
+    pub nothing_matches: bool,
+    /// The plan last drawn and not yet applied; absent where none is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan: Option<super::CleanupPlan>,
+    /// Whether it is proved against the record of playback, the request service and the
+    /// curators.
+    pub proof: super::Proof,
+    /// Why the last plan asked for was refused, where it was.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refused: Option<String>,
+    /// Whether this was a rehearsal: a plan drawn is not kept and an apply removes nothing.
+    pub rehearsed: bool,
+    /// Where it stands.
+    pub state: super::CleanupState,
+}
+
+/// The rule that chose a candidate.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum CleanupRule {
+    /// Played at least once, nobody has played it within the idle days, no request for it
+    /// is open and nobody who asked for it has left it unfinished within them.
+    #[serde(rename = "played-and-idle")]
+    PlayedAndIdle,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// Where library cleanup stands.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum CleanupState {
+    /// No media server in this stack reports what is played, or no curator files video,
+    /// so cleanup does not run.
+    #[serde(rename = "unconfigured")]
+    Unconfigured,
+    /// No plan is waiting to be confirmed.
+    #[serde(rename = "idle")]
+    Idle,
+    /// A plan answered by a rehearsal, nothing removed.
+    #[serde(rename = "dry-run")]
+    DryRun,
+    /// A plan is drawn and waits for the operator to confirm it.
+    #[serde(rename = "awaiting-confirmation")]
+    AwaitingConfirmation,
+    /// A confirmed plan is being applied.
+    #[serde(rename = "cleaning")]
+    Cleaning,
+    /// The record of playback, the request service or a curator could not be read, so no
+    /// candidate is chosen.
+    #[serde(rename = "degraded")]
+    Degraded,
+    /// The operator holds cleanup: plans are drawn, none applied.
+    #[serde(rename = "held")]
+    Held,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// One title the plan holds candidates of, each answered on its own.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CleanupTitle {
+    /// Each candidate of it, one file each.
+    pub candidates: Vec<super::CleanupCandidate>,
+    /// The curator filing it, by its service id.
+    pub curator: String,
+    /// The curator's id for it.
+    pub id: i64,
+    /// The kind of media it is.
+    pub kind: super::MediaKind,
+    /// What it is called, as the curator holds it.
+    pub title: String,
+}
+
 /// Whether the torrent client takes the cross-seed tool's credential.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "state")]
@@ -714,184 +892,4 @@ pub struct Consumption {
     pub reclaim: super::Reclaim,
     /// What it occupies, counted both ways.
     pub tally: super::Tally,
-}
-
-/// Everything gathered for a bundle, and everything that could not be.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Contents {
-    /// What could not be collected, named.
-    ///
-    /// Named rather than passed over: a bundle from a machine whose diagnostics will not
-    /// run is exactly the bundle worth having, and a gap nobody mentions reads as an
-    /// absence of trouble rather than as an absence of information.
-    pub missing: Vec<String>,
-    /// The files, in the order a reader would want them.
-    pub pieces: Vec<super::Piece>,
-    /// Where and when it came from.
-    pub taken: super::Taken,
-    /// How it was made, and what its operator chose.
-    pub terms: super::Terms,
-}
-
-/// One row a plugin adds to a register lemonfiber already runs.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Contributed {
-    /// The point it is made at.
-    pub at: String,
-    /// The check a remedy is for, where this is one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub r#for: Option<String>,
-    /// The identity it holds, namespaced with the plugin's id.
-    pub id: String,
-    /// What it says, in one line.
-    pub says: String,
-}
-
-/// A row in a register lemonfiber already runs.
-///
-/// The fields beyond `at` and `id` are the row its point declares, and the point is
-/// published — so the required set, the optional set, the closed sets and the bounds
-/// are read from `extension-points.json` rather than restated here. What this type
-/// fixes is that a contribution is declared in this block and nowhere else, and that
-/// it carries nothing outside the union of the rows the published points take.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Contribution {
-    /// What to do, in the imperative.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub action: Option<String>,
-    /// A point the build publishes. One it does not is refused by name.
-    pub at: String,
-    /// Which family a check is narrowed to.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub category: Option<String>,
-    /// The technical half of a remedy, which must not lead.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub detail: Option<String>,
-    /// What the answer must be.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub expect: Option<super::Expect>,
-    /// Recordings the check fails on, each with the constraint that fails there and why.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub expected: Option<Vec<super::PluginExpectedFailure>>,
-    /// The recorded response the check is proved against.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub fixture: Option<String>,
-    /// The check a remedy is for, which must be one this same plugin declared.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub r#for: Option<String>,
-    /// Namespaced with the declaring plugin's id, always.
-    pub id: String,
-    /// Method and path on the plugin's own service.
-    ///
-    /// There is no field for a host, so a check cannot be pointed at another service,
-    /// at the machine, or off it. A plugin wanting to say something about a service it
-    /// did not install is asking to speak for somebody else's software.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub request: Option<super::PluginRequest>,
-    /// Which service the finding is about. Defaults to the plugin's own.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub service: Option<String>,
-    /// How long a check may run, within the bounds the point declares.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub timeout_s: Option<u32>,
-    /// The one-line summary of what was checked.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub title: Option<String>,
-    /// Why this is worth checking.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub why: Option<String>,
-}
-
-/// What a running copy copies, as its reading names it.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[serde(tag = "scope")]
-#[non_exhaustive]
-pub enum CopiedScope {
-    /// Every service's configuration, plus lemonfiber's own and the stack.
-    #[serde(rename = "whole_stack")]
-    WholeStack,
-    /// One named service's configuration alone.
-    #[serde(rename = "service")]
-    Service {
-        /// The service whose configuration it copies.
-        name: String,
-    },
-    /// An existing setup's own configuration.
-    #[serde(rename = "existing")]
-    Existing {
-        /// The Compose project it copies, to the operator alone.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        project: Option<String>,
-        /// The host trees it copies, to the operator alone.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        trees: Option<Vec<super::Tree>>,
-    },
-    /// A value this client was not generated with, as it arrived.
-    #[serde(
-        untagged,
-        deserialize_with = "crate::open::unrecognised::<CopiedScope, _>"
-    )]
-    Unrecognised(serde_json::Value),
-}
-
-impl crate::open::Tags for CopiedScope {
-    const TAG: Option<&str> = Some("scope");
-    const KNOWN: &[&str] = &["whole_stack", "service", "existing"];
-}
-
-/// Whether a copy is a backup or a restore.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum CopyWhat {
-    /// A backup, writing an archive.
-    #[serde(rename = "backup")]
-    Backup,
-    /// A restore, writing an archive back.
-    #[serde(rename = "restore")]
-    Restore,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// The backup or restore running on this machine now, or none.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct CopyingReport {
-    /// The copy running now, or none.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub running: Option<super::RunningCopy>,
-}
-
-/// What changing a decision costs.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum Cost {
-    /// Applied with a restart of the services it affects, and nothing else moves.
-    #[serde(rename = "cheap")]
-    Cheap,
-    /// Said and confirmed before it is applied: it may move data, invalidate library
-    /// paths, or take a service away.
-    #[serde(rename = "consequential")]
-    Consequential,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// One of the two counts the request service keeps, and what it has left.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Counted {
-    /// How many the period allows. Absent where nothing limits them, which is a
-    /// different answer from a limit of nought.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub limit: Option<u32>,
-    /// How long the period is, in the words a household says it in — absent where
-    /// the count runs from the beginning rather than over a window.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub period: Option<String>,
-    /// How many more they may ask for. Absent where nothing limits them.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub remaining: Option<u32>,
-    /// How many the period has already counted against them.
-    pub used: u32,
 }

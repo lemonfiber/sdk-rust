@@ -1,3 +1,183 @@
+/// Everything gathered for a bundle, and everything that could not be.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Contents {
+    /// What could not be collected, named.
+    ///
+    /// Named rather than passed over: a bundle from a machine whose diagnostics will not
+    /// run is exactly the bundle worth having, and a gap nobody mentions reads as an
+    /// absence of trouble rather than as an absence of information.
+    pub missing: Vec<String>,
+    /// The files, in the order a reader would want them.
+    pub pieces: Vec<super::Piece>,
+    /// Where and when it came from.
+    pub taken: super::Taken,
+    /// How it was made, and what its operator chose.
+    pub terms: super::Terms,
+}
+
+/// One row a plugin adds to a register lemonfiber already runs.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Contributed {
+    /// The point it is made at.
+    pub at: String,
+    /// The check a remedy is for, where this is one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub r#for: Option<String>,
+    /// The identity it holds, namespaced with the plugin's id.
+    pub id: String,
+    /// What it says, in one line.
+    pub says: String,
+}
+
+/// A row in a register lemonfiber already runs.
+///
+/// The fields beyond `at` and `id` are the row its point declares, and the point is
+/// published — so the required set, the optional set, the closed sets and the bounds
+/// are read from `extension-points.json` rather than restated here. What this type
+/// fixes is that a contribution is declared in this block and nowhere else, and that
+/// it carries nothing outside the union of the rows the published points take.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Contribution {
+    /// What to do, in the imperative.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<String>,
+    /// A point the build publishes. One it does not is refused by name.
+    pub at: String,
+    /// Which family a check is narrowed to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
+    /// The technical half of a remedy, which must not lead.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+    /// What the answer must be.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expect: Option<super::Expect>,
+    /// Recordings the check fails on, each with the constraint that fails there and why.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected: Option<Vec<super::PluginExpectedFailure>>,
+    /// The recorded response the check is proved against.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fixture: Option<String>,
+    /// The check a remedy is for, which must be one this same plugin declared.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub r#for: Option<String>,
+    /// Namespaced with the declaring plugin's id, always.
+    pub id: String,
+    /// Method and path on the plugin's own service.
+    ///
+    /// There is no field for a host, so a check cannot be pointed at another service,
+    /// at the machine, or off it. A plugin wanting to say something about a service it
+    /// did not install is asking to speak for somebody else's software.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub request: Option<super::PluginRequest>,
+    /// Which service the finding is about. Defaults to the plugin's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub service: Option<String>,
+    /// How long a check may run, within the bounds the point declares.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timeout_s: Option<u32>,
+    /// The one-line summary of what was checked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    /// Why this is worth checking.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
+}
+
+/// What a running copy copies, as its reading names it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "scope")]
+#[non_exhaustive]
+pub enum CopiedScope {
+    /// Every service's configuration, plus lemonfiber's own and the stack.
+    #[serde(rename = "whole_stack")]
+    WholeStack,
+    /// One named service's configuration alone.
+    #[serde(rename = "service")]
+    Service {
+        /// The service whose configuration it copies.
+        name: String,
+    },
+    /// An existing setup's own configuration.
+    #[serde(rename = "existing")]
+    Existing {
+        /// The Compose project it copies, to the operator alone.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        project: Option<String>,
+        /// The host trees it copies, to the operator alone.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trees: Option<Vec<super::Tree>>,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<CopiedScope, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for CopiedScope {
+    const TAG: Option<&str> = Some("scope");
+    const KNOWN: &[&str] = &["whole_stack", "service", "existing"];
+}
+
+/// Whether a copy is a backup or a restore.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum CopyWhat {
+    /// A backup, writing an archive.
+    #[serde(rename = "backup")]
+    Backup,
+    /// A restore, writing an archive back.
+    #[serde(rename = "restore")]
+    Restore,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// The backup or restore running on this machine now, or none.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CopyingReport {
+    /// The copy running now, or none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub running: Option<super::RunningCopy>,
+}
+
+/// What changing a decision costs.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum Cost {
+    /// Applied with a restart of the services it affects, and nothing else moves.
+    #[serde(rename = "cheap")]
+    Cheap,
+    /// Said and confirmed before it is applied: it may move data, invalidate library
+    /// paths, or take a service away.
+    #[serde(rename = "consequential")]
+    Consequential,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// One of the two counts the request service keeps, and what it has left.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Counted {
+    /// How many the period allows. Absent where nothing limits them, which is a
+    /// different answer from a limit of nought.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<u32>,
+    /// How long the period is, in the words a household says it in — absent where
+    /// the count runs from the beginning rather than over a window.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub period: Option<String>,
+    /// How many more they may ask for. Absent where nothing limits them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remaining: Option<u32>,
+    /// How many the period has already counted against them.
+    pub used: u32,
+}
+
 /// How much of a traced series is here, season by season — the aggregate that turns a
 /// single furthest stage into an answer about the whole. The counts are of parts someone
 /// asked for; what nobody asked for is reported beside them, never folded in.
