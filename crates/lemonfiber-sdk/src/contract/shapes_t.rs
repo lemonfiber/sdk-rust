@@ -65,6 +65,24 @@ pub struct Tally {
     pub shared: u64,
 }
 
+/// Whether a service answered its last scrape.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum TargetState {
+    /// It answered its last scrape.
+    #[serde(rename = "up")]
+    Up,
+    /// It did not answer its last scrape, or has never been scraped.
+    #[serde(rename = "down")]
+    Down,
+    /// It declares no exporter, so nothing scrapes it.
+    #[serde(rename = "unmonitored")]
+    Unmonitored,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// How the screen itself is doing, which is a different question from how the
 /// stack is doing.
 ///

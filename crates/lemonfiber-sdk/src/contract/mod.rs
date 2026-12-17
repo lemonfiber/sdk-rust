@@ -244,7 +244,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "ffefe3d95fbd8813152f30c74506c431942bd376";
+pub const REVISION: &str = "076f900fc154657f39f49daa7e10245e64ce0d59";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[
@@ -302,6 +302,7 @@ pub const KINDS: &[&str] = &[
     "log",
     "logs",
     "logs-exported",
+    "metrics",
     "migration",
     "minted-key",
     "music",
@@ -550,6 +551,9 @@ pub enum Payload {
     /// The `logs-exported` kind.
     #[serde(rename = "logs-exported")]
     LogsExported(Box<LogsExported>),
+    /// The `metrics` kind.
+    #[serde(rename = "metrics")]
+    Metrics(Box<MetricsReport>),
     /// The `migration` kind.
     #[serde(rename = "migration")]
     Migration(Box<MigrationReport>),
