@@ -1,3 +1,51 @@
+/// `POST /api/actions/cleanup-apply`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct CleanupApplyAction {
+    /// The thing an action is about, by its id: the title or episode a player's progress
+    /// is on or a subtitle is flagged on, by the identifier the shelf lists it under, the
+    /// title a member asks for, by the identifier their search listed it under, the wake a
+    /// phone confirms, or the cleanup plan the operator applies, by the id drawing it answered.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for CleanupApplyAction {
+    const NAME: &str = "cleanup-apply";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
+/// `POST /api/actions/cleanup-plan`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct CleanupPlanAction {
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for CleanupPlanAction {
+    const NAME: &str = "cleanup-plan";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
+/// `POST /api/actions/cleanup-prove`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct CleanupProveAction {
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for CleanupProveAction {
+    const NAME: &str = "cleanup-prove";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
 /// `POST /api/actions/companion-certificate`.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 pub struct CompanionCertificateAction {

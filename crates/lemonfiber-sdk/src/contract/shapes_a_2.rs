@@ -1,3 +1,23 @@
+/// One page of what a member's search found, under their limits.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AskableReport {
+    /// Whether what they ask for waits for whoever runs the house, as one sentence.
+    pub approval: String,
+    /// What the member may ask for: what their period allows and has left of each kind.
+    pub asking: super::MemberAsking,
+    /// The kinds of title the house can fetch now, which are the kinds searched.
+    pub kinds: Vec<super::TitleKind>,
+    /// The member the search was made for, by the name they are known by.
+    pub member: String,
+    /// Where the next page begins, absent on the last.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
+    /// The words searched for, trimmed.
+    pub term: String,
+    /// The titles on this page, in the order they were found.
+    pub titles: Vec<super::Askable>,
+}
+
 /// What asking for one title came to, or would come to under a rehearsal.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AskedReport {
