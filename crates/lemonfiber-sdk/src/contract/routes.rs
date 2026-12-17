@@ -512,6 +512,12 @@ pub const ALL: &[crate::Route] = &[
     },
     crate::Route {
         method: crate::Method::Get,
+        path: "/api/metrics",
+        body: false,
+        kinds: &["metrics"],
+    },
+    crate::Route {
+        method: crate::Method::Get,
         path: "/api/migration",
         body: false,
         kinds: &["migration"],

@@ -349,6 +349,70 @@ pub struct Metered {
     pub up: u64,
 }
 
+/// Where the metrics pipeline stands, and what a metrics command did with it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MetricsReport {
+    /// The bytes the store holds.
+    pub bytes: u64,
+    /// Whether this machine runs the scraper.
+    pub hosted: bool,
+    /// How many days are kept.
+    pub keep_days: u32,
+    /// The bytes the store is projected to hold: the bytes a day over the last seven days,
+    /// over the days kept.
+    pub projected_bytes: u64,
+    /// Whether this was a rehearsal: a scrape asked for scrapes nothing.
+    pub rehearsed: bool,
+    /// Where it stands.
+    pub state: super::MetricsState,
+    /// Each service in the stack, scraped or unmonitored.
+    pub targets: Vec<super::MetricsTarget>,
+}
+
+/// Where the metrics pipeline stands.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum MetricsState {
+    /// No service in the stack declares an exporter, so nothing is scraped.
+    #[serde(rename = "unconfigured")]
+    Unconfigured,
+    /// Every target answered its last scrape and every series it declares is present.
+    #[serde(rename = "healthy")]
+    Healthy,
+    /// A target is down or a series it declares is missing; the targets name which.
+    #[serde(rename = "partial")]
+    Partial,
+    /// No sample is newer than two scrape intervals.
+    #[serde(rename = "stale")]
+    Stale,
+    /// The store cannot be written, so nothing scraped is kept.
+    #[serde(rename = "unconfigured-store")]
+    UnconfiguredStore,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// One service in the stack, as the metrics pipeline holds it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MetricsTarget {
+    /// How many series past the most a target keeps its scrapes read today, dropped.
+    pub dropped: u64,
+    /// When it was last scraped; absent where it never has been or declares no exporter.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_scrape: Option<super::Instant>,
+    /// Each series it declares that its last scrape did not hold.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub missing: Option<Vec<String>>,
+    /// The service, by its id.
+    pub service: String,
+    /// Whether it answered its last scrape, or declares no exporter.
+    pub state: super::TargetState,
+    /// Why its last scrape failed, where it did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
+}
+
 /// What is already on this machine, before anything is proposed.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MigrationReport {
