@@ -342,10 +342,7 @@ impl Artefact {
             Some(file) => read_reads(&reader.json(file)?, &kinds, &mut problems),
             None => Vec::new(),
         };
-        let routes = match file_of(fields.get("routes"), "the routes", &mut problems) {
-            Some(file) => read_routes(&reader.json(file)?, &kinds, &mut problems),
-            None => Vec::new(),
-        };
+        let routes = read_routes(&reader, fields, &kinds, &mut problems)?;
         let key_callable = match file_of(
             fields.get("key_callable"),
             "the actions a key may call",
@@ -737,64 +734,95 @@ fn read_reads(
 }
 
 fn read_routes(
-    listed: &Value,
+    reader: &Reader<'_>,
+    index: &Map<String, Value>,
     kinds: &BTreeMap<String, Value>,
     problems: &mut Vec<String>,
-) -> Vec<Route> {
+) -> Result<Vec<Route>, Refused> {
     let mut routes: Vec<Route> = Vec::new();
-    let Some(entries) = listed.as_array() else {
-        problems.push("the routes are not a list".to_owned());
-        return routes;
+    let Some(at) = index.get("routes").and_then(Value::as_object) else {
+        problems.push("the index lists the routes at no path".to_owned());
+        return Ok(routes);
     };
-    for (at, entry) in entries.iter().enumerate() {
-        let what = format!("route {at}");
-        let Some(fields) = object(entry, &what, problems) else {
+    for (listed_at, file) in at {
+        let Some(file) = file.as_str() else {
+            problems.push(format!("the routes at {listed_at} name no file"));
             continue;
         };
-        unread(fields, ROUTE_FIELDS, &what, problems);
-        let method = fields
-            .get("method")
-            .and_then(Value::as_str)
-            .unwrap_or_default();
-        let path = fields
-            .get("path")
-            .and_then(Value::as_str)
-            .unwrap_or_default();
-        let answers = strings(fields.get("kinds"), &format!("{what}: kinds"), problems);
-        for kind in &answers {
-            if !kinds.contains_key(kind) {
-                problems.push(format!(
-                    "{what}: {path} answers with {kind}, which the contract describes no kind as"
-                ));
-            }
-        }
-        let Some(body) = fields.get("body").and_then(Value::as_bool) else {
-            problems.push(format!("{what}: body is not true or false"));
+        let listed = reader.json(file)?;
+        let Some(entries) = listed.as_array() else {
+            problems.push(format!("{file}: the routes are not a list"));
             continue;
         };
-        if !METHODS.iter().any(|(spelled, _)| *spelled == method) {
-            let every: Vec<&str> = METHODS.iter().map(|(spelled, _)| *spelled).collect();
-            problems.push(format!(
-                "{what}: {method:?} is not one of {}",
-                every.join(", ")
-            ));
-        } else if !is_path(path) {
-            problems.push(format!("{what}: {path:?} is not a route's path"));
-        } else if routes
-            .iter()
-            .any(|route| route.method == method && route.path == path)
-        {
-            problems.push(format!("{what}: {method} {path} is listed twice"));
-        } else {
-            routes.push(Route {
-                method: method.to_owned(),
-                path: path.to_owned(),
-                body,
-                kinds: answers,
-            });
+        for (at, entry) in entries.iter().enumerate() {
+            read_route(
+                entry,
+                &format!("{file}: route {at}"),
+                listed_at,
+                kinds,
+                &mut routes,
+                problems,
+            );
         }
     }
-    routes
+    Ok(routes)
+}
+
+fn read_route(
+    entry: &Value,
+    what: &str,
+    listed_at: &str,
+    kinds: &BTreeMap<String, Value>,
+    routes: &mut Vec<Route>,
+    problems: &mut Vec<String>,
+) {
+    let Some(fields) = object(entry, what, problems) else {
+        return;
+    };
+    unread(fields, ROUTE_FIELDS, what, problems);
+    let method = fields
+        .get("method")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let path = fields
+        .get("path")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let answers = strings(fields.get("kinds"), &format!("{what}: kinds"), problems);
+    for kind in &answers {
+        if !kinds.contains_key(kind) {
+            problems.push(format!(
+                "{what}: {path} answers with {kind}, which the contract describes no kind as"
+            ));
+        }
+    }
+    let Some(body) = fields.get("body").and_then(Value::as_bool) else {
+        problems.push(format!("{what}: body is not true or false"));
+        return;
+    };
+    if !METHODS.iter().any(|(spelled, _)| *spelled == method) {
+        let every: Vec<&str> = METHODS.iter().map(|(spelled, _)| *spelled).collect();
+        problems.push(format!(
+            "{what}: {method:?} is not one of {}",
+            every.join(", ")
+        ));
+    } else if !is_path(path) {
+        problems.push(format!("{what}: {path:?} is not a route's path"));
+    } else if path != listed_at {
+        problems.push(format!("{what}: {path} is listed at {listed_at}"));
+    } else if routes
+        .iter()
+        .any(|route| route.method == method && route.path == path)
+    {
+        problems.push(format!("{what}: {method} {path} is listed twice"));
+    } else {
+        routes.push(Route {
+            method: method.to_owned(),
+            path: path.to_owned(),
+            body,
+            kinds: answers,
+        });
+    }
 }
 
 fn read_key_callable(

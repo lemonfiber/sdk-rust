@@ -41,48 +41,57 @@ fn every_route_is_written_with_its_method_path_body_and_kinds() -> Outcome {
 
 #[test]
 fn a_route_this_cannot_write_is_refused() -> Outcome {
+    let keys = "routes/keys-name.json";
     refuses(
         |files: &mut BTreeMap<String, Value>| {
-            files.insert("routes.json".to_owned(), json!({}));
+            files.insert(keys.to_owned(), json!({}));
         },
-        "the routes are not a list",
+        "routes/keys-name.json: the routes are not a list",
     )?;
     refuses(
-        set("routes.json", "/0", json!(1)),
-        "route 0 is not an object",
+        set(keys, "/0", json!(1)),
+        "routes/keys-name.json: route 0 is not an object",
     )?;
     refuses(
-        set("routes.json", "/0/method", json!("PATCH")),
-        "route 0: \"PATCH\" is not one of GET, POST, DELETE",
+        set(keys, "/0/method", json!("PATCH")),
+        "routes/keys-name.json: route 0: \"PATCH\" is not one of GET, POST, DELETE",
     )?;
     refuses(
-        set("routes.json", "/0/path", json!("/keys")),
-        "route 0: \"/keys\" is not a route's path",
+        set(keys, "/0/path", json!("/keys")),
+        "routes/keys-name.json: route 0: \"/keys\" is not a route's path",
     )?;
     refuses(
-        set("routes.json", "/0/body", json!("yes")),
-        "route 0: body is not true or false",
+        set(keys, "/0/path", json!("/api/keys")),
+        "routes/keys-name.json: route 0: /api/keys is listed at /api/keys/{name}",
     )?;
     refuses(
-        set("routes.json", "/0/kinds", json!(["nothing"])),
-        "route 0: /api/keys/{name} answers with nothing",
+        set(keys, "/0/body", json!("yes")),
+        "routes/keys-name.json: route 0: body is not true or false",
     )?;
     refuses(
-        set(
-            "routes.json",
-            "/1",
-            json!({ "method": "DELETE", "path": "/api/keys/{name}", "body": true, "kinds": [] }),
-        ),
-        "route 1: DELETE /api/keys/{name} is listed twice",
+        set(keys, "/0/kinds", json!(["nothing"])),
+        "routes/keys-name.json: route 0: /api/keys/{name} answers with nothing",
     )?;
-    refuses(set("routes.json", "/0/extra", json!(1)), "carries extra")?;
     refuses(
-        set("index.json", "/routes", json!(1)),
-        "names no file for the routes",
+        |files: &mut BTreeMap<String, Value>| {
+            if let Some(Value::Array(listed)) = files.get_mut(keys) {
+                listed.push(json!({ "method": "DELETE", "path": "/api/keys/{name}", "body": true, "kinds": [] }));
+            }
+        },
+        "routes/keys-name.json: route 1: DELETE /api/keys/{name} is listed twice",
+    )?;
+    refuses(set(keys, "/0/extra", json!(1)), "carries extra")?;
+    refuses(
+        set("index.json", "/routes/~1api~1keys~1{name}", json!(1)),
+        "the routes at /api/keys/{name} name no file",
+    )?;
+    refuses(
+        set("index.json", "/routes", json!("routes.json")),
+        "the index lists the routes at no path",
     )?;
     refuses(
         remove("index.json", "", "routes"),
-        "names no file for the routes",
+        "the index lists the routes at no path",
     )?;
     Ok(())
 }
