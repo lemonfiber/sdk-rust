@@ -349,11 +349,76 @@ pub struct Metered {
     pub up: u64,
 }
 
+/// One dashboard, its panels drawn over a range for the web surface.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MetricsDashboard {
+    /// What it is named by.
+    pub name: String,
+    /// Its panels, in order.
+    pub panels: Vec<super::MetricsPanel>,
+    /// The whole seconds it is drawn over, ending now.
+    pub range: u64,
+    /// The whole seconds between its points.
+    pub step: u64,
+    /// What it is titled.
+    pub title: String,
+}
+
+/// One dashboard generated from the stack, as it stands.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MetricsDashboardStanding {
+    /// Whether its file was changed by hand, or is gone, since it was last written.
+    pub drifted: bool,
+    /// Each of its panels that draws nothing from the store, by its title.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub empty: Option<Vec<String>>,
+    /// What it is named by.
+    pub name: String,
+    /// What it is titled.
+    pub title: String,
+}
+
+/// One panel of a dashboard, drawn.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MetricsPanel {
+    /// The query it draws.
+    pub query: String,
+    /// Each series it draws.
+    pub series: Vec<super::MetricsSeries>,
+    /// What it is titled.
+    pub title: String,
+    /// Why it draws nothing, where its query was refused.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
+}
+
+/// One point of a series.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MetricsPoint {
+    /// When, in whole Unix seconds.
+    pub at: u64,
+    /// Its value, always finite.
+    pub value: f64,
+}
+
+/// The renderer settled in the stack.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MetricsRenderer {
+    /// Each dashboard it held outside the generated ones, changed from them, or did not hold,
+    /// as its last proof found, by its name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drifted: Option<Vec<String>>,
+    /// The plugin filling `metrics.render`, by its id.
+    pub service: String,
+}
+
 /// Where the metrics pipeline stands, and what a metrics command did with it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MetricsReport {
     /// The bytes the store holds.
     pub bytes: u64,
+    /// Each dashboard generated from the stack.
+    pub dashboards: Vec<super::MetricsDashboardStanding>,
     /// Whether this machine runs the scraper.
     pub hosted: bool,
     /// How many days are kept.
@@ -361,12 +426,26 @@ pub struct MetricsReport {
     /// The bytes the store is projected to hold: the bytes a day over the last seven days,
     /// over the days kept.
     pub projected_bytes: u64,
+    /// Whether the pipeline works, as its last proof found.
+    pub proof: super::Proof,
     /// Whether this was a rehearsal: a scrape asked for scrapes nothing.
     pub rehearsed: bool,
+    /// The renderer, where one is settled.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub renderer: Option<super::MetricsRenderer>,
     /// Where it stands.
     pub state: super::MetricsState,
     /// Each service in the stack, scraped or unmonitored.
     pub targets: Vec<super::MetricsTarget>,
+}
+
+/// One series a panel draws.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MetricsSeries {
+    /// Its labels.
+    pub labels: std::collections::BTreeMap<String, String>,
+    /// Its points, oldest first; a value that is not a finite number is not drawn.
+    pub points: Vec<super::MetricsPoint>,
 }
 
 /// Where the metrics pipeline stands.
