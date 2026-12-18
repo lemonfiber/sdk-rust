@@ -34,6 +34,8 @@ pub const NAMES: &[&str] = &[
     "internal-certificate-replace",
     "invite",
     "logs-export",
+    "metrics-prove",
+    "metrics-regenerate",
     "migrate-adopt",
     "migrate-beside",
     "migrate-import",

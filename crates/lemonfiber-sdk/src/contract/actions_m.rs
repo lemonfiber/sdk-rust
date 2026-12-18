@@ -1,3 +1,31 @@
+/// `POST /api/actions/metrics-prove`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct MetricsProveAction {
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for MetricsProveAction {
+    const NAME: &str = "metrics-prove";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
+/// `POST /api/actions/metrics-regenerate`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct MetricsRegenerateAction {
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for MetricsRegenerateAction {
+    const NAME: &str = "metrics-regenerate";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
 /// `POST /api/actions/migrate-adopt`.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 pub struct MigrateAdoptAction {
