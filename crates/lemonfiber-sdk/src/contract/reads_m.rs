@@ -1,4 +1,4 @@
-/// `GET /api/metrics/dashboards/{name}`, answered with `metrics`.
+/// `GET /api/metrics/dashboards/{name}`, answered with `metrics-dashboard`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
 pub struct MetricsDashboardsNameRead {
     /// The `name` segment of the path.
@@ -8,20 +8,24 @@ pub struct MetricsDashboardsNameRead {
     pub range: Option<String>,
 }
 
-impl crate::Answer for super::MetricsReport {
+impl crate::Answer for super::MetricsDashboard {
     const TAGGED: bool = false;
 }
 
 impl crate::Read for MetricsDashboardsNameRead {
-    type Answer = super::MetricsReport;
+    type Answer = super::MetricsDashboard;
     const PATH: &str = "/api/metrics/dashboards/{name}";
     const SEGMENTS: &[&str] = &["name"];
-    const KINDS: &[&str] = &["metrics"];
+    const KINDS: &[&str] = &["metrics-dashboard"];
 }
 
 /// `GET /api/metrics`, answered with `metrics`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
 pub struct MetricsRead {}
+
+impl crate::Answer for super::MetricsReport {
+    const TAGGED: bool = false;
+}
 
 impl crate::Read for MetricsRead {
     type Answer = super::MetricsReport;
