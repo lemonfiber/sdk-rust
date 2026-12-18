@@ -534,7 +534,7 @@ pub const ALL: &[crate::Route] = &[
         method: crate::Method::Get,
         path: "/api/metrics/dashboards/{name}",
         body: false,
-        kinds: &["metrics"],
+        kinds: &["metrics-dashboard"],
     },
     crate::Route {
         method: crate::Method::Get,

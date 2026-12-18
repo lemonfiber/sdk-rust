@@ -367,6 +367,11 @@ pub struct MetricsDashboard {
 /// One dashboard generated from the stack, as it stands.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MetricsDashboardStanding {
+    /// Where the web surface draws it, opened as it is: the address pairing material
+    /// carries, then `/metrics/<name>`. Absent where the surface has not been served
+    /// encrypted on the household network.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub address: Option<String>,
     /// Whether its file was changed by hand, or is gone, since it was last written.
     pub drifted: bool,
     /// Each of its panels that draws nothing from the store, by its title.
@@ -437,6 +442,9 @@ pub struct MetricsReport {
     pub state: super::MetricsState,
     /// Each service in the stack, scraped or unmonitored.
     pub targets: Vec<super::MetricsTarget>,
+    /// Why no dashboard carries an address, and how to serve the web surface so each does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unaddressed: Option<String>,
 }
 
 /// One series a panel draws.
