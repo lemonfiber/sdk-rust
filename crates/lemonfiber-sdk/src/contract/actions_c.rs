@@ -103,6 +103,32 @@ impl crate::Action for ConfigSetAction {
     const CONSENT: &[&str] = &["confirm"];
 }
 
+/// `POST /api/actions/credentials-grant`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct CredentialsGrantAction {
+    /// What was read before answering — the offer a repair's yes was read in, the
+    /// listing a restore's was, what a replacement would stop — as it named itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offer: Option<String>,
+    /// The plugin an update or a removal acts on, by the id the record of what is
+    /// installed lists it under.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plugin: Option<String>,
+    /// The credential a grant to a third-party plugin is of, by the setting the
+    /// credentials read lists it under.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub credential: Option<String>,
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for CredentialsGrantAction {
+    const NAME: &str = "credentials-grant";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &["offer"];
+}
+
 /// `POST /api/actions/credentials-revoke`.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 pub struct CredentialsRevokeAction {

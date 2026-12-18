@@ -143,6 +143,11 @@ pub struct PluginRecipeRan {
 /// What taking a plugin off the machine came to, or would come to.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PluginRemoval {
+    /// Every grant the removal ends, or would end: the plugin's own, and each another
+    /// plugin holds of a credential of one of its services; each says the plugin may still
+    /// hold the credential.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ended: Option<Vec<super::CredentialGrantEnded>>,
     /// Every service that stops when it goes, named before any of them does.
     ///
     /// By service rather than by plugin, because a service is what an operator notices
@@ -883,13 +888,4 @@ pub enum ProofState {
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),
-}
-
-/// One consumer, and how far the rotation reached it.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Propagation {
-    /// What authenticates with the credential.
-    pub consumer: String,
-    /// How far the rotation reached it.
-    pub reach: super::CredentialReach,
 }

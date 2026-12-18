@@ -291,7 +291,7 @@ fn is_code(code: &str, family: &str) -> bool {
 fn is_path(path: &str) -> bool {
     path.strip_prefix("/api/").is_some_and(|rest| {
         rest.split('/').all(|segment| {
-            is_word(segment)
+            is_word(&segment.replace('_', "-"))
                 || segment
                     .strip_prefix('{')
                     .and_then(|inner| inner.strip_suffix('}'))

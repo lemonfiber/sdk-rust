@@ -40,6 +40,18 @@ fn every_route_is_written_with_its_method_path_body_and_kinds() -> Outcome {
 }
 
 #[test]
+fn a_fixed_segment_may_join_its_words_with_an_underscore() -> Outcome {
+    refuses(
+        set(
+            "routes/keys-name.json",
+            "/0/path",
+            json!("/api/keys/{name}/query_range"),
+        ),
+        "routes/keys-name.json: route 0: /api/keys/{name}/query_range is listed at /api/keys/{name}",
+    )
+}
+
+#[test]
 fn a_route_this_cannot_write_is_refused() -> Outcome {
     let keys = "routes/keys-name.json";
     refuses(

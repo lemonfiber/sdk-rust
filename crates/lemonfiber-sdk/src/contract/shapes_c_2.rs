@@ -247,21 +247,76 @@ impl crate::open::Tags for Covers {
     const KNOWN: &[&str] = &["service", "entry-point", "job"];
 }
 
+/// What granting one credential waiting for a grant came to, or would come to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CredentialGiven {
+    /// The name this reading goes by, which the grant takes as its yes.
+    pub agreement: String,
+    /// Whether the grant was given, rather than read or rehearsed.
+    pub given: bool,
+    /// The grant it gives.
+    pub grant: super::CredentialGranted,
+    /// The plugin's services that read the credential, restarted once it is handed over.
+    pub restarts: Vec<String>,
+    /// Why its services did not restart, where they did not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unrestarted: Option<String>,
+}
+
+/// A grant that ended, with what the plugin may still hold of it.
+///
+/// lemonfiber writes the plugin's entries again without the credential, and cannot take
+/// back a copy the plugin's service already keeps in its own database or configuration;
+/// replacing the credential is what does.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CredentialGrantEnded {
+    /// The grant it was.
+    pub grant: super::CredentialGranted,
+    /// Whether the plugin may still hold the credential, which it always may.
+    pub held: bool,
+    /// The command that replaces the credential, taking back any copy the plugin kept.
+    pub rotate: String,
+}
+
+/// Whether a credential of another service crosses to a third-party plugin.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum CredentialGrantState {
+    /// The operator granted it, and it crosses.
+    #[serde(rename = "granted")]
+    Granted,
+    /// An ask or a secret of the plugin would carry it, and no grant lets it cross: it was
+    /// declined, or the service whose credential it is came to be reached after the
+    /// plugin's install or replaced the one its grant was given for.
+    #[serde(rename = "waiting")]
+    Waiting,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// A credential of another service granted to a third-party plugin, named by the setting it
 /// is held under and never by its value.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct CredentialGranted {
+    /// The plugin's service whose ask a connection carries it for; absent on a grant a
+    /// secret asks.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub asks: Option<String>,
     /// When the operator approved it, where the record says.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub at: Option<super::Instant>,
     /// The setting the credential is held under, as the inventory names it.
     pub credential: String,
-    /// The capability of the plugin's own it was granted to fill.
+    /// The capability of the plugin's own it was granted to fill, or the capability the
+    /// plugin's service asks for.
     pub r#for: String,
     /// The service whose credential it is.
     pub of: String,
     /// The plugin it is granted to.
     pub plugin: String,
+    /// Whether it is granted, or waits for the operator to grant it.
+    pub state: super::CredentialGrantState,
 }
 
 /// One credential, described without being disclosed.
@@ -346,8 +401,12 @@ pub struct CredentialRevoked {
     pub ended: bool,
     /// The grant it ends.
     pub grant: super::CredentialGranted,
+    /// Whether the plugin may still hold the credential, which it always may.
+    pub held: bool,
     /// The plugin's services that read the credential, restarted once it is withdrawn.
     pub restarts: Vec<String>,
+    /// The command that replaces the credential, taking back any copy the plugin kept.
+    pub rotate: String,
     /// Why its services did not restart, where they did not.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unrestarted: Option<String>,
