@@ -528,6 +528,36 @@ pub const ALL: &[crate::Route] = &[
     },
     crate::Route {
         method: crate::Method::Get,
+        path: "/api/metrics/query/api/v1/label/{name}/values",
+        body: false,
+        kinds: &[],
+    },
+    crate::Route {
+        method: crate::Method::Get,
+        path: "/api/metrics/query/api/v1/labels",
+        body: false,
+        kinds: &[],
+    },
+    crate::Route {
+        method: crate::Method::Get,
+        path: "/api/metrics/query/api/v1/query",
+        body: false,
+        kinds: &[],
+    },
+    crate::Route {
+        method: crate::Method::Get,
+        path: "/api/metrics/query/api/v1/query_range",
+        body: false,
+        kinds: &[],
+    },
+    crate::Route {
+        method: crate::Method::Get,
+        path: "/api/metrics/query/api/v1/series",
+        body: false,
+        kinds: &[],
+    },
+    crate::Route {
+        method: crate::Method::Get,
         path: "/api/migration",
         body: false,
         kinds: &["migration"],

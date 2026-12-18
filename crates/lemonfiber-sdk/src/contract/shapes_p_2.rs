@@ -288,13 +288,18 @@ pub struct PluginFailingAsDeclared {
 /// the setting it is held under and never by its value.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PluginGrant {
+    /// The plugin's service whose ask a connection carries the credential for; absent on
+    /// a grant a secret asks.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub asks: Option<String>,
     /// When the operator approved it, as the record stamps every change.
     /// Absent on an offer's account of a grant, which nobody has approved yet.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub at: Option<super::Instant>,
     /// The setting the credential is held under, as the credentials read names it.
     pub credential: String,
-    /// The capability of the plugin's own it was granted to fill.
+    /// The capability of the plugin's own it was granted to fill, or on a grant an ask
+    /// carries, the capability the plugin's service asks for.
     pub r#for: String,
     /// The service whose credential it is.
     pub of: String,
@@ -303,11 +308,16 @@ pub struct PluginGrant {
 /// One credential that would cross to a plugin, as the reading states it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PluginGranting {
-    /// What approving it is written as, apart from the offer.
+    /// What approving it, or declining it, is written as, apart from the offer.
     pub approval: String,
+    /// The plugin's service whose ask a connection would carry it for; absent on a grant
+    /// a secret asks.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub asks: Option<String>,
     /// The setting the credential is held under, as the credentials read names it.
     pub credential: String,
-    /// The capability of the plugin's own it would be granted to fill.
+    /// The capability of the plugin's own it would be granted to fill, or the capability
+    /// the plugin's service asks for.
     pub r#for: String,
     /// The service whose credential it is.
     pub of: String,
@@ -349,6 +359,12 @@ pub struct PluginInstall {
     /// other, so installing it leaves the ask refused until somebody chooses — which is
     /// a change to what the stack does, and stated with the rest before it happens.
     pub contests: Vec<super::WiringContest>,
+    /// Every grant the act ended, or would end: of an update, one for what the new version
+    /// no longer asks or the operator declined; of either, one of any plugin whose service
+    /// is gone or passed over once it is made. Each says the plugin may still hold the
+    /// credential.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ended: Option<Vec<super::CredentialGrantEnded>>,
     /// Every credential of another service that would cross to the plugin, each approved
     /// apart from the offer as its `approval` names it.
     pub granting: Vec<super::PluginGranting>,
@@ -417,6 +433,10 @@ pub struct PluginInstalled {
     /// will hold.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub declared: Option<super::PluginDeclaration>,
+    /// Each credential of another service the operator declined to grant it, which waits
+    /// on the credentials read until it is granted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub declined: Option<Vec<super::PluginGrant>>,
     /// What it does for the operator, in its author's words. Absent alike.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,

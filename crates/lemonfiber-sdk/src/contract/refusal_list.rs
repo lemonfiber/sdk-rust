@@ -34,6 +34,7 @@ pub const ALL: &[crate::RefusalCode] = &[
     super::refusals::IDEMPOTENCY_KEY_REUSED,
     super::refusals::NOT_A_REVOCATION,
     super::refusals::NOT_RUN,
+    super::refusals::QUERY_REFUSED,
     super::refusals::BUNDLE_NOT_HELD,
     super::refusals::NO_WATCH_DATA,
     super::refusals::PLAN_CHANGED,

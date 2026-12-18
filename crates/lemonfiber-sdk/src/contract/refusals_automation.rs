@@ -6,3 +6,12 @@ pub const NOT_RUN: crate::RefusalCode = crate::RefusalCode {
     description:
         "Raised where an automation the stack does not run was asked about or asked to act.",
 };
+
+/// `AUTOMATION-2`: Raised when a metrics query arrives without the key the core minted for the renderer.
+pub const QUERY_REFUSED: crate::RefusalCode = crate::RefusalCode {
+    code: "AUTOMATION-2",
+    name: "QUERY_REFUSED",
+    status: 401,
+    description:
+        "Raised when a metrics query arrives without the key the core minted for the renderer.",
+};

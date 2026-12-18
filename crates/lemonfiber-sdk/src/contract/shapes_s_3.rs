@@ -1,3 +1,19 @@
+/// Where a figure for the line came from.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum Source {
+    /// The operator gave it, presumably off the plan they pay for.
+    #[serde(rename = "declared")]
+    Declared,
+    /// The fastest the stack has been seen to move, which is what it achieved
+    /// rather than what the line is sold as.
+    #[serde(rename = "observed")]
+    Observed,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// What one line of the accounting is about.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "of")]
@@ -771,6 +787,11 @@ pub struct SubstitutionReport {
     /// answer, so the two are told apart here rather than by the caller remembering
     /// which flags it passed.
     pub applied: bool,
+    /// Every grant to a third-party plugin of the credential of a service the change passes
+    /// over, ended by it or on a reading that it would end; each says the plugin may still
+    /// hold the credential.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ended: Option<Vec<super::CredentialGrantEnded>>,
     /// Each of lemonfiber's own guards this act moved onto its plugin after its own
     /// change, or on a reading would move, for good and with no yes of its own; one it
     /// could not move stays on offer and says why.
@@ -863,36 +884,4 @@ pub struct SubtitleProviderRead {
     pub paid: bool,
     /// Where it stands.
     pub state: super::SubtitleProviderState,
-}
-
-/// Where a provider a subtitle finder offers stands.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum SubtitleProviderState {
-    /// It answers.
-    #[serde(rename = "working")]
-    Working,
-    /// It turned the finder away for asking too often.
-    #[serde(rename = "rate-limited")]
-    RateLimited(Box<super::SubtitleProviderStateRateLimited>),
-    /// It cannot be reached.
-    #[serde(rename = "unavailable")]
-    Unavailable(Box<super::SubtitleProviderStateUnavailable>),
-    /// It does not take the credential the finder holds for it.
-    #[serde(rename = "refused")]
-    Refused(Box<super::SubtitleProviderStateRefused>),
-    /// The finder does not use it.
-    #[serde(rename = "off")]
-    Off,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(
-        untagged,
-        deserialize_with = "crate::open::unrecognised::<SubtitleProviderState, _>"
-    )]
-    Unrecognised(serde_json::Value),
-}
-
-impl crate::open::Tags for SubtitleProviderState {
-    const TAG: Option<&str> = None;
-    const KNOWN: &[&str] = &["working", "rate-limited", "unavailable", "refused", "off"];
 }

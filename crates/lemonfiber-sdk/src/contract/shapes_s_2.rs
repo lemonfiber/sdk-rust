@@ -1,3 +1,23 @@
+/// A further port a service publishes on its tier.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ServicePublish {
+    /// Where it answers inside the container, `port` where absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub listens: Option<u16>,
+    /// Where it is published on the host.
+    pub port: u16,
+}
+
+/// A sibling of an adapter's plugin standing in as its upstream's rehearsal instance, and
+/// where the adapter finds its whole configuration directory.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ServiceRehearsal {
+    /// The absolute path inside the adapter its configuration directory lands at.
+    pub at: String,
+    /// The sibling service, by id.
+    pub service: String,
+}
+
 /// A secret the manifest declares.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ServiceSecretOf {
@@ -862,22 +882,6 @@ pub enum Sort {
     /// A directory or file on this machine.
     #[serde(rename = "path")]
     Path,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// Where a figure for the line came from.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum Source {
-    /// The operator gave it, presumably off the plan they pay for.
-    #[serde(rename = "declared")]
-    Declared,
-    /// The fastest the stack has been seen to move, which is what it achieved
-    /// rather than what the line is sold as.
-    #[serde(rename = "observed")]
-    Observed,
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),

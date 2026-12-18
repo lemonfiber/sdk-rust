@@ -158,7 +158,11 @@ pub struct Interrupted {
 /// against one.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Inventory {
-    /// Every credential granted to a third-party plugin.
+    /// What became of granting a credential waiting for a grant, where one was asked for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub granted: Option<super::CredentialGiven>,
+    /// Every credential granted to a third-party plugin, then every one waiting for a
+    /// grant.
     pub grants: Vec<super::CredentialGranted>,
     /// Every credential, whether or not it is present.
     pub held: Vec<super::CredentialHeld>,

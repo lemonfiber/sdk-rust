@@ -1,3 +1,35 @@
+/// Where a provider a subtitle finder offers stands.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum SubtitleProviderState {
+    /// It answers.
+    #[serde(rename = "working")]
+    Working,
+    /// It turned the finder away for asking too often.
+    #[serde(rename = "rate-limited")]
+    RateLimited(Box<super::SubtitleProviderStateRateLimited>),
+    /// It cannot be reached.
+    #[serde(rename = "unavailable")]
+    Unavailable(Box<super::SubtitleProviderStateUnavailable>),
+    /// It does not take the credential the finder holds for it.
+    #[serde(rename = "refused")]
+    Refused(Box<super::SubtitleProviderStateRefused>),
+    /// The finder does not use it.
+    #[serde(rename = "off")]
+    Off,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<SubtitleProviderState, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for SubtitleProviderState {
+    const TAG: Option<&str> = None;
+    const KNOWN: &[&str] = &["working", "rate-limited", "unavailable", "refused", "off"];
+}
+
 /// The `SubtitleProviderStateRateLimited` shape.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SubtitleProviderStateRateLimited {

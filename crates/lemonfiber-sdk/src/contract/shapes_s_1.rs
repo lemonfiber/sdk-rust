@@ -462,6 +462,19 @@ pub enum SeedState {
         /// What fills it, what asked, and why nothing connects them.
         reason: String,
     },
+    /// A third-party plugin's service asks for what another service fills, and the
+    /// connection would carry that service's credential, which the operator has not
+    /// granted the plugin: declined, or never asked of them because the filler came after
+    /// the plugin's install or replaced the one its grant was given for.
+    ///
+    /// Settled, because no run changes it: the operator's grant does.
+    #[serde(rename = "not-granted")]
+    NotGranted {
+        /// The setting the credential is held under, never its value.
+        credential: String,
+        /// The command that grants it.
+        cure: String,
+    },
     /// Prerequisite unavailable; a later run will complete it.
     #[serde(rename = "skipped")]
     Skipped {
@@ -509,6 +522,7 @@ impl crate::open::Tags for SeedState {
         "would-take-back",
         "observed",
         "unmatched",
+        "not-granted",
         "skipped",
         "failed",
         "refused",
@@ -799,8 +813,8 @@ pub struct ServiceMount {
     pub to: String,
 }
 
-/// The network a service runs inside instead of its own, its filler's or a fence's, or the
-/// sibling it carries out of the machine.
+/// The network a service runs inside instead of its own, its filler's, a fence's or the
+/// egress guard's it fronts, or the sibling it carries out of the machine.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ServiceNetwork {
     /// The service of its own plugin it carries out of the machine, holding nothing, where
@@ -811,6 +825,10 @@ pub struct ServiceNetwork {
     /// refuses every private address.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fenced: Option<bool>,
+    /// Whether it runs inside the network of the egress guard it fronts, with none of its
+    /// own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fronted: Option<bool>,
     /// Whether it is held inside the stack, behind a fence passing only what is inside its
     /// own networks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -871,24 +889,4 @@ pub struct ServiceProvenance {
     /// this stack wrote down, and this is where somebody goes to find out whether the
     /// project still agrees with it.
     pub upstream: String,
-}
-
-/// A further port a service publishes on its tier.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct ServicePublish {
-    /// Where it answers inside the container, `port` where absent.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub listens: Option<u16>,
-    /// Where it is published on the host.
-    pub port: u16,
-}
-
-/// A sibling of an adapter's plugin standing in as its upstream's rehearsal instance, and
-/// where the adapter finds its whole configuration directory.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct ServiceRehearsal {
-    /// The absolute path inside the adapter its configuration directory lands at.
-    pub at: String,
-    /// The sibling service, by id.
-    pub service: String,
 }

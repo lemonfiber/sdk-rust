@@ -14,6 +14,7 @@ pub const NAMES: &[&str] = &[
     "companion-certificate",
     "companion-pair",
     "config-set",
+    "credentials-grant",
     "credentials-revoke",
     "cross-seed-prove",
     "cross-seed-search",

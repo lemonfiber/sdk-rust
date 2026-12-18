@@ -1,3 +1,12 @@
+/// One consumer, and how far the rotation reached it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Propagation {
+    /// What authenticates with the credential.
+    pub consumer: String,
+    /// How far the rotation reached it.
+    pub reach: super::CredentialReach,
+}
+
 /// The honest account of what the credential store protects against.
 ///
 /// Two lists and a sentence, carried as data rather than printed here, so the API

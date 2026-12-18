@@ -76,6 +76,11 @@ pub struct PluginInstallAction {
     /// plugin, as `setting@plugin`, exactly as the reading lists them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approved: Option<Vec<String>>,
+    /// Every credential of another service a plugin's reading names that the operator
+    /// declines, as `setting@plugin`, exactly as the reading lists it: it does not cross,
+    /// and the install or update goes on without it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub declined: Option<Vec<String>>,
     /// Every value the operator supplies for an input a recipe asks for, as `name=value`.
     /// What follows the `=` may be a secret, and is never repeated back.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -88,7 +93,7 @@ pub struct PluginInstallAction {
 impl crate::Action for PluginInstallAction {
     const NAME: &str = "plugin-install";
     const REHEARSAL: bool = true;
-    const CONSENT: &[&str] = &["offer", "approved"];
+    const CONSENT: &[&str] = &["offer", "approved", "declined"];
 }
 
 /// `POST /api/actions/plugin-prove`.
@@ -196,6 +201,11 @@ pub struct PluginUpdateAction {
     /// plugin, as `setting@plugin`, exactly as the reading lists them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approved: Option<Vec<String>>,
+    /// Every credential of another service a plugin's reading names that the operator
+    /// declines, as `setting@plugin`, exactly as the reading lists it: it does not cross,
+    /// and the install or update goes on without it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub declined: Option<Vec<String>>,
     /// Every value the operator supplies for an input a recipe asks for, as `name=value`.
     /// What follows the `=` may be a secret, and is never repeated back.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -208,7 +218,7 @@ pub struct PluginUpdateAction {
 impl crate::Action for PluginUpdateAction {
     const NAME: &str = "plugin-update";
     const REHEARSAL: bool = true;
-    const CONSENT: &[&str] = &["offer", "approved"];
+    const CONSENT: &[&str] = &["offer", "approved", "declined"];
 }
 
 /// `POST /api/actions/pull`.

@@ -338,12 +338,12 @@ status: 403,
 description: "Raised when a third-party plugin declares a secret of another service that names no capability of its own it is for.",
 };
 
-/// `PLUGIN-47`: Raised when a grant asked to be revoked is not one the plugin holds.
+/// `PLUGIN-47`: Raised when a grant asked to be revoked is not one the plugin holds, or one asked to be given is not one it waits for.
 pub const NO_GRANT: crate::RefusalCode = crate::RefusalCode {
-    code: "PLUGIN-47",
-    name: "NO_GRANT",
-    status: 404,
-    description: "Raised when a grant asked to be revoked is not one the plugin holds.",
+code: "PLUGIN-47",
+name: "NO_GRANT",
+status: 404,
+description: "Raised when a grant asked to be revoked is not one the plugin holds, or one asked to be given is not one it waits for.",
 };
 
 /// `PLUGIN-48`: Raised when a plugin's setting or secret names, as the variable an earlier release kept its value under, one another installed plugin's setting or secret names.
