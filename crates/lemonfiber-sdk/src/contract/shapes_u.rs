@@ -59,6 +59,14 @@ pub struct UndoNoted {
 /// it is not empty: what went back, and what did not with the reason it did not.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct UndoReversal {
+    /// Every grant to a third-party plugin putting these changes back ended, or would end;
+    /// each says the plugin may still hold the credential.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ended: Option<Vec<super::CredentialGrantEnded>>,
+    /// Every grant to a third-party plugin putting these changes back gave again, or would
+    /// give again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub given: Option<Vec<super::CredentialGranted>>,
     /// What was not put back, each with the reason it was not.
     ///
     /// A reversal an operator asked for by name has to say what it did *not* do. Five
