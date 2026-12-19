@@ -742,6 +742,9 @@ pub struct ServiceFields {
     /// Its environment.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub env: Option<std::collections::BTreeMap<String, super::ServiceValue>>,
+    /// The other services of its plugin it shares the plugin's one network with.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub joins: Option<Vec<String>>,
     /// Its memory ceiling.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mem_limit_mib: Option<u32>,
