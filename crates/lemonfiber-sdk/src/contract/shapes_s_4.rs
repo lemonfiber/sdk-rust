@@ -1,3 +1,18 @@
+/// One provider a subtitle finder offers, and whether it is in use.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitleProviderRead {
+    /// Whether it needs an account.
+    pub account: bool,
+    /// Whether the finder uses it.
+    pub in_use: bool,
+    /// Its name, as the finder names it.
+    pub name: String,
+    /// Whether it needs a paid tier.
+    pub paid: bool,
+    /// Where it stands.
+    pub state: super::SubtitleProviderState,
+}
+
 /// Where a provider a subtitle finder offers stands.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]

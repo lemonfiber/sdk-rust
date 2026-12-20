@@ -34,6 +34,9 @@ pub struct ServiceSecretOf {
 pub struct ServiceSetting {
     /// What is written while the operator has recorded no value.
     pub default: super::ServiceConstant,
+    /// What the setting is for, in the operator's words, where this reference says.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     /// The values of other settings under which it is written.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub needs: Option<std::collections::BTreeMap<String, Vec<super::ServiceConstant>>>,
@@ -242,8 +245,23 @@ pub enum SettingChoice {
     ServiceConstant(Box<super::ServiceConstant>),
     /// Values that are choices only where `needs` is met.
     SettingChoiceNeeding(Box<super::SettingChoiceNeeding>),
+    /// One value that says what it is for.
+    SettingChoiceDescribed(Box<super::SettingChoiceDescribed>),
     /// A value this client was not generated with, as it arrived.
     Unrecognised(serde_json::Value),
+}
+
+/// One value that says what it is for, a choice only where `needs` is met where it names
+/// any setting.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SettingChoiceDescribed {
+    /// What choosing it means, in the operator's words.
+    pub description: String,
+    /// What it is a choice under; nothing where it always is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub needs: Option<std::collections::BTreeMap<String, Vec<super::ServiceConstant>>>,
+    /// The value.
+    pub value: super::ServiceConstant,
 }
 
 /// Values that are choices only where the other settings `needs` names hold one of the
@@ -325,6 +343,9 @@ pub struct SettingRead {
     /// that holds anything then; a service's setting has its manifest's on each reader.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default: Option<String>,
+    /// What it is for, where its manifest, or the core for one of its own, says.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     /// The environment file's key it is held under, where it is held there.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub environment: Option<String>,
@@ -868,25 +889,4 @@ pub struct Snapshot {
     /// rather than shown permanently red.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vpn: Option<super::PanelVpn>,
-}
-
-/// What sort of thing one line of a manifest is.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum Sort {
-    /// A container the engine is holding.
-    #[serde(rename = "container")]
-    Container,
-    /// A network the containers were on.
-    #[serde(rename = "network")]
-    Network,
-    /// An image that was pulled.
-    #[serde(rename = "image")]
-    Image,
-    /// A directory or file on this machine.
-    #[serde(rename = "path")]
-    Path,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
 }

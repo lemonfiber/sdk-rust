@@ -132,6 +132,9 @@ pub enum Wanted {
         /// The values it accepts, where it declares choices.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         choices: Option<Vec<String>>,
+        /// What it is for, where its manifest says.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        description: Option<String>,
         /// The setting.
         setting: String,
     },

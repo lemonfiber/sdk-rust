@@ -1,3 +1,24 @@
+/// What sort of thing one line of a manifest is.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum Sort {
+    /// A container the engine is holding.
+    #[serde(rename = "container")]
+    Container,
+    /// A network the containers were on.
+    #[serde(rename = "network")]
+    Network,
+    /// An image that was pulled.
+    #[serde(rename = "image")]
+    Image,
+    /// A directory or file on this machine.
+    #[serde(rename = "path")]
+    Path,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// Where a figure for the line came from.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -869,19 +890,4 @@ pub struct SubtitlePlacement {
     pub language: String,
     /// The provider it came from.
     pub provider: String,
-}
-
-/// One provider a subtitle finder offers, and whether it is in use.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SubtitleProviderRead {
-    /// Whether it needs an account.
-    pub account: bool,
-    /// Whether the finder uses it.
-    pub in_use: bool,
-    /// Its name, as the finder names it.
-    pub name: String,
-    /// Whether it needs a paid tier.
-    pub paid: bool,
-    /// Where it stands.
-    pub state: super::SubtitleProviderState,
 }
