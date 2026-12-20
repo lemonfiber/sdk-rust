@@ -1,3 +1,14 @@
+/// One line of the accounting.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Consumption {
+    /// What it is about.
+    pub category: super::SpaceCategory,
+    /// What getting it back would cost.
+    pub reclaim: super::Reclaim,
+    /// What it occupies, counted both ways.
+    pub tally: super::Tally,
+}
+
 /// Everything gathered for a bundle, and everything that could not be.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Contents {

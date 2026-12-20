@@ -682,6 +682,16 @@ pub struct ServiceCertificate {
     pub names: Vec<String>,
 }
 
+/// The command the engine runs inside a service's container to say it is up, and how
+/// long a failing run does not count against it once it starts.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ServiceChecked {
+    /// The program inside its image, then each argument, each a literal.
+    pub command: Vec<String>,
+    /// How long, in seconds, a failing run does not count against it once it starts.
+    pub start_s: u32,
+}
+
 /// A value written exactly as declared.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
@@ -744,6 +754,9 @@ pub struct ServiceFields {
     /// The certificate lemonfiber makes for it, where it declares one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub certificate: Option<super::ServiceCertificate>,
+    /// The command the engine runs inside it to say it is up, where its health is one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checked: Option<super::ServiceChecked>,
     /// Whether its configuration directory is read-only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub config_ro: Option<bool>,

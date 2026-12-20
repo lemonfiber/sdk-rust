@@ -841,6 +841,10 @@ pub struct ConfigReport {
     /// Absent for a read, and for a change to a setting nobody catalogued a cost for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub consequence: Option<String>,
+    /// Every consumer of the credential a landed change replaced, and how far the change
+    /// reached it. Empty where the change replaced no credential that is handed on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub consumers: Option<Vec<super::Propagation>>,
     /// Every answer setup writes, in the catalogue's order, whether or not anything holds
     /// it. Never a value: a value is read where it is held, withheld there as it is.
     pub decisions: Vec<super::DecisionReport>,
@@ -884,15 +888,4 @@ pub struct Conformed {
     pub id: String,
     /// Everything the manifest is refused for, which no recording can make up for.
     pub refusals: Vec<super::Violation>,
-}
-
-/// One line of the accounting.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Consumption {
-    /// What it is about.
-    pub category: super::SpaceCategory,
-    /// What getting it back would cost.
-    pub reclaim: super::Reclaim,
-    /// What it occupies, counted both ways.
-    pub tally: super::Tally,
 }
