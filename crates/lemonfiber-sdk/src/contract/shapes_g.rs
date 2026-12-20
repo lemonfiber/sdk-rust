@@ -63,12 +63,18 @@ pub enum GuardQuestion {
         /// What it holds where it is left unanswered.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         default: Option<String>,
+        /// What it is for, where its manifest says.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        description: Option<String>,
         /// The setting.
         setting: String,
     },
     /// A setting's value, which only the operator holds.
     #[serde(rename = "value")]
     Value {
+        /// What it is for, where its manifest says.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        description: Option<String>,
         /// The values of other settings under which it is asked.
         needs: std::collections::BTreeMap<String, Vec<String>>,
         /// The setting.

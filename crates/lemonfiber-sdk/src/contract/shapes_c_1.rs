@@ -428,6 +428,9 @@ pub enum Choice {
 /// One value a setting accepts.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Choosable {
+    /// What choosing it means, where its manifest, or the core for one of its own, says.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     /// The values of other settings under which it is a choice: each setting with the
     /// values it has to hold one of, and none where it always is.
     pub needs: std::collections::BTreeMap<String, Vec<String>>,

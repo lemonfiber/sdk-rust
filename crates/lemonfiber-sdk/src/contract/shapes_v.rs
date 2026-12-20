@@ -387,4 +387,8 @@ pub struct Vpn {
     /// The port the provider forwards, where forwarding is on.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub forwarded_port: Option<u16>,
+    /// Why the egress guard could not be asked whether its tunnel is up, where it could
+    /// not: the exit above was then read without its answer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub guard_unasked: Option<String>,
 }
