@@ -65,6 +65,7 @@ pub const NAMES: &[&str] = &[
     "search",
     "seed",
     "settings-clear",
+    "settings-secret",
     "settings-set",
     "space",
     "spoke",

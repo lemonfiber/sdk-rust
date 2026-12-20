@@ -1,3 +1,60 @@
+/// Everything the dashboard shows at one moment.
+///
+/// Each source's panel is filled or marked unavailable on its own, so one dead
+/// source degrades one region rather than the screen. The surface builds this from
+/// what it gathered; the standing is read from the same facts so it cannot
+/// disagree with the panels.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Snapshot {
+    /// What the operator has been told, newest first: what is owed them where a
+    /// channel is refusing, then what has already been said.
+    pub alerts: Vec<super::Alert>,
+    /// The one address to hand somebody who lives here.
+    ///
+    /// On the screen rather than only behind a question, because the operator who
+    /// needs it is not the one who thought to ask: they have just been asked "what
+    /// do I open?" by somebody in the next room. Built from the same reading as the
+    /// panels beside it, so the screen and `front-door` cannot name different doors.
+    pub door: super::PanelFrontDoorReport,
+    /// Every download client the stack runs, and whether each is paused.
+    pub downloaders: super::PanelArrayOfDownloader,
+    /// The one-line health summary — the same computation every other surface
+    /// uses, so no two of them can grade the same stack differently.
+    ///
+    /// Always present, unlike the panels: a stack that could not be reached has a
+    /// summary, and it says `unknown`. An absent summary would leave the operator
+    /// to infer health from a blank space, which is the one reading this must never
+    /// be open to.
+    pub health: super::HealthSummary,
+    /// What the household has asked for that is not moving.
+    ///
+    /// On the screen rather than only behind a question, for the reason the door
+    /// beside it is: a request waiting on a decision or failed after one is waiting
+    /// on the operator, and an operator who has to think to ask is one who finds out
+    /// when somebody comes to complain.
+    pub household: super::PanelHouseholdReport,
+    /// The per-service queues.
+    pub queue: super::PanelArrayOfQueue,
+    /// Each run-and-exit service, with how its last run ended.
+    pub scheduled: Vec<super::ScheduledService>,
+    /// Every service and what it is doing.
+    pub services: super::PanelArrayOfService,
+    /// The storage picture.
+    pub storage: super::PanelStorage,
+    /// What in the pipeline has stopped, worst first — assessed across the
+    /// download clients and the curators together, because the failure that matters
+    /// most is invisible inside either.
+    pub stuck: Vec<super::Stuck>,
+    /// Whether the screen itself can be trusted to be current.
+    pub telemetry: super::Telemetry,
+    /// The active transfers.
+    pub transfers: super::PanelArrayOfTransfer,
+    /// The VPN, or `None` where no VPN is configured and the panel is omitted
+    /// rather than shown permanently red.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vpn: Option<super::PanelVpn>,
+}
+
 /// What sort of thing one line of a manifest is.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -833,61 +890,4 @@ pub struct SubstitutionReport {
     /// over the project this choice would write, and held to nothing lemonfiber vets.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unvetted: Option<super::Unvetted>,
-}
-
-/// A part a substitution was to stop or start and could not.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SubstitutionUnran {
-    /// Why it was not.
-    pub because: String,
-    /// The part's service.
-    pub service: String,
-}
-
-/// What a member's flag of a subtitle came to, in the household's words alone.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SubtitleFlagReport {
-    /// What came of the flag.
-    pub flagged: super::SubtitleFlagging,
-    /// The title or episode, by the identifier the shelf lists it under.
-    pub id: String,
-    /// The subtitle's language as the flag named it: an ISO 639-1 code, or the name of one
-    /// of the household's subtitle languages.
-    pub language: String,
-    /// Whether this was a rehearsal: what would have happened, with none of it done.
-    pub rehearsed: bool,
-}
-
-/// What came of a member's flag of a subtitle.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum SubtitleFlagging {
-    /// The subtitle was removed and another is being looked for.
-    #[serde(rename = "looking")]
-    Looking,
-    /// No subtitle was placed for the title in that language.
-    #[serde(rename = "none-placed")]
-    NonePlaced,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// The household's subtitle languages as a member is offered them: each by its name alone,
-/// most wanted first.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SubtitleLanguagesReport {
-    /// Each language's name in English, most wanted first; empty where none is wanted.
-    pub languages: Vec<String>,
-}
-
-/// One subtitle a finder placed.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SubtitlePlacement {
-    /// The file beside the media it was placed in.
-    pub file: String,
-    /// Its language, as an ISO 639-1 code.
-    pub language: String,
-    /// The provider it came from.
-    pub provider: String,
 }

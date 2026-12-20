@@ -53,6 +53,28 @@ impl crate::Action for SettingsClearAction {
     const CONSENT: &[&str] = &["offer"];
 }
 
+/// `POST /api/actions/settings-secret`.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+pub struct SettingsSecretAction {
+    /// The secret a value is entered for, as the settings read and a service held back
+    /// name it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub secret: Option<String>,
+    /// What to change the key to, or the value a secret is entered with, written as
+    /// exactly itself and never where it is debugged.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value: Option<String>,
+    /// Whether to rehearse: write nothing, and answer with what the action would do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dry_run: Option<bool>,
+}
+
+impl crate::Action for SettingsSecretAction {
+    const NAME: &str = "settings-secret";
+    const REHEARSAL: bool = true;
+    const CONSENT: &[&str] = &[];
+}
+
 /// `POST /api/actions/settings-set`.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 pub struct SettingsSetAction {

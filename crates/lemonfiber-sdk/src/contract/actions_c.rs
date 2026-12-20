@@ -86,7 +86,8 @@ pub struct ConfigSetAction {
     /// The configuration key to change.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key: Option<String>,
-    /// What to change the key to, written as exactly itself.
+    /// What to change the key to, or the value a secret is entered with, written as
+    /// exactly itself and never where it is debugged.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
     /// Whether a cost the action would incur was agreed to in advance.

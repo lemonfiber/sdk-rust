@@ -1,3 +1,60 @@
+/// A part a substitution was to stop or start and could not.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubstitutionUnran {
+    /// Why it was not.
+    pub because: String,
+    /// The part's service.
+    pub service: String,
+}
+
+/// What a member's flag of a subtitle came to, in the household's words alone.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitleFlagReport {
+    /// What came of the flag.
+    pub flagged: super::SubtitleFlagging,
+    /// The title or episode, by the identifier the shelf lists it under.
+    pub id: String,
+    /// The subtitle's language as the flag named it: an ISO 639-1 code, or the name of one
+    /// of the household's subtitle languages.
+    pub language: String,
+    /// Whether this was a rehearsal: what would have happened, with none of it done.
+    pub rehearsed: bool,
+}
+
+/// What came of a member's flag of a subtitle.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum SubtitleFlagging {
+    /// The subtitle was removed and another is being looked for.
+    #[serde(rename = "looking")]
+    Looking,
+    /// No subtitle was placed for the title in that language.
+    #[serde(rename = "none-placed")]
+    NonePlaced,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// The household's subtitle languages as a member is offered them: each by its name alone,
+/// most wanted first.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitleLanguagesReport {
+    /// Each language's name in English, most wanted first; empty where none is wanted.
+    pub languages: Vec<String>,
+}
+
+/// One subtitle a finder placed.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubtitlePlacement {
+    /// The file beside the media it was placed in.
+    pub file: String,
+    /// Its language, as an ISO 639-1 code.
+    pub language: String,
+    /// The provider it came from.
+    pub provider: String,
+}
+
 /// One provider a subtitle finder offers, and whether it is in use.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SubtitleProviderRead {

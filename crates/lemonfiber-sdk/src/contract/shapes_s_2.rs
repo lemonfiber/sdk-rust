@@ -1,3 +1,41 @@
+/// Where one service comes from, as the stack declares it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ServiceProvenance {
+    /// The digest of the image that runs, where the stack names one.
+    ///
+    /// Beside the tag rather than instead of it: the tag is the version somebody reads,
+    /// and the digest is the one image that version was when it was pinned, which is
+    /// what is pulled and what somebody verifies against the registry.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub digest: Option<String>,
+    /// The service's id, which is also its Compose service name.
+    pub id: String,
+    /// The image it runs, without a tag.
+    pub image: String,
+    /// The SPDX identifier of the licence it is published under.
+    ///
+    /// Stated rather than summarised as *open source*, because the identifier is what
+    /// somebody checks against the project — and because the four in this stack are
+    /// not interchangeable to anybody deciding what to do with what they run.
+    pub license: String,
+    /// What it is called in front of an operator.
+    pub name: String,
+    /// The exact tag this stack pins it at.
+    ///
+    /// Kept apart from the image rather than written as one reference, so that a
+    /// caller comparing what is pinned against what a project has released is
+    /// comparing versions rather than parsing them out of a string. The two are
+    /// printed together for a person, because a version without the image it belongs
+    /// to names nothing that can be fetched.
+    pub pinned: String,
+    /// The project it is built from.
+    ///
+    /// The whole point of the entry for anybody verifying: the licence is a string
+    /// this stack wrote down, and this is where somebody goes to find out whether the
+    /// project still agrees with it.
+    pub upstream: String,
+}
+
 /// A further port a service publishes on its tier.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ServicePublish {
@@ -392,6 +430,10 @@ pub struct SettingsReport {
     /// The change asked for, where one was.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub change: Option<super::SettingChange>,
+    /// The secret the operator entered, where this answers one entered, never with its
+    /// value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub entered: Option<super::SecretEntered>,
     /// Each of lemonfiber's own guards this act moved onto its plugin after its own
     /// change, or on a reading would move, for good and with no yes of its own; one it
     /// could not move stays on offer and says why.
@@ -832,61 +874,4 @@ pub struct SignerShape2 {
     pub repository: String,
     /// The subject the certificate names.
     pub subject: String,
-}
-
-/// Everything the dashboard shows at one moment.
-///
-/// Each source's panel is filled or marked unavailable on its own, so one dead
-/// source degrades one region rather than the screen. The surface builds this from
-/// what it gathered; the standing is read from the same facts so it cannot
-/// disagree with the panels.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Snapshot {
-    /// What the operator has been told, newest first: what is owed them where a
-    /// channel is refusing, then what has already been said.
-    pub alerts: Vec<super::Alert>,
-    /// The one address to hand somebody who lives here.
-    ///
-    /// On the screen rather than only behind a question, because the operator who
-    /// needs it is not the one who thought to ask: they have just been asked "what
-    /// do I open?" by somebody in the next room. Built from the same reading as the
-    /// panels beside it, so the screen and `front-door` cannot name different doors.
-    pub door: super::PanelFrontDoorReport,
-    /// Every download client the stack runs, and whether each is paused.
-    pub downloaders: super::PanelArrayOfDownloader,
-    /// The one-line health summary — the same computation every other surface
-    /// uses, so no two of them can grade the same stack differently.
-    ///
-    /// Always present, unlike the panels: a stack that could not be reached has a
-    /// summary, and it says `unknown`. An absent summary would leave the operator
-    /// to infer health from a blank space, which is the one reading this must never
-    /// be open to.
-    pub health: super::HealthSummary,
-    /// What the household has asked for that is not moving.
-    ///
-    /// On the screen rather than only behind a question, for the reason the door
-    /// beside it is: a request waiting on a decision or failed after one is waiting
-    /// on the operator, and an operator who has to think to ask is one who finds out
-    /// when somebody comes to complain.
-    pub household: super::PanelHouseholdReport,
-    /// The per-service queues.
-    pub queue: super::PanelArrayOfQueue,
-    /// Each run-and-exit service, with how its last run ended.
-    pub scheduled: Vec<super::ScheduledService>,
-    /// Every service and what it is doing.
-    pub services: super::PanelArrayOfService,
-    /// The storage picture.
-    pub storage: super::PanelStorage,
-    /// What in the pipeline has stopped, worst first — assessed across the
-    /// download clients and the curators together, because the failure that matters
-    /// most is invisible inside either.
-    pub stuck: Vec<super::Stuck>,
-    /// Whether the screen itself can be trusted to be current.
-    pub telemetry: super::Telemetry,
-    /// The active transfers.
-    pub transfers: super::PanelArrayOfTransfer,
-    /// The VPN, or `None` where no VPN is configured and the panel is omitted
-    /// rather than shown permanently red.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub vpn: Option<super::PanelVpn>,
 }

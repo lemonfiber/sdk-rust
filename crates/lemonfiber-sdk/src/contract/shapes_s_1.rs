@@ -236,6 +236,24 @@ pub struct SeasonCoverage {
 /// writes it anywhere: the one reply that carries it is the only place it appears.
 pub type Secret = String;
 
+/// A secret the operator entered for a service waiting for it, never with its value.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SecretEntered {
+    /// Whether a value is held now: false only on a rehearsal, which keeps nothing.
+    pub held: bool,
+    /// Every running service that reads it, restarted to read it.
+    pub restarts: Vec<String>,
+    /// The secret, as the settings read names it.
+    pub secret: String,
+    /// Every service held back that it starts, having given the last thing it waited for.
+    pub starts: Vec<String>,
+    /// Why the services it restarts or starts were not, where they were not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unrestarted: Option<String>,
+    /// Whose it is.
+    pub whose: super::Owner,
+}
+
 /// Where a secret's value came from.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -854,42 +872,4 @@ pub enum ServicePosture {
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),
-}
-
-/// Where one service comes from, as the stack declares it.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct ServiceProvenance {
-    /// The digest of the image that runs, where the stack names one.
-    ///
-    /// Beside the tag rather than instead of it: the tag is the version somebody reads,
-    /// and the digest is the one image that version was when it was pinned, which is
-    /// what is pulled and what somebody verifies against the registry.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub digest: Option<String>,
-    /// The service's id, which is also its Compose service name.
-    pub id: String,
-    /// The image it runs, without a tag.
-    pub image: String,
-    /// The SPDX identifier of the licence it is published under.
-    ///
-    /// Stated rather than summarised as *open source*, because the identifier is what
-    /// somebody checks against the project — and because the four in this stack are
-    /// not interchangeable to anybody deciding what to do with what they run.
-    pub license: String,
-    /// What it is called in front of an operator.
-    pub name: String,
-    /// The exact tag this stack pins it at.
-    ///
-    /// Kept apart from the image rather than written as one reference, so that a
-    /// caller comparing what is pinned against what a project has released is
-    /// comparing versions rather than parsing them out of a string. The two are
-    /// printed together for a person, because a version without the image it belongs
-    /// to names nothing that can be fetched.
-    pub pinned: String,
-    /// The project it is built from.
-    ///
-    /// The whole point of the entry for anybody verifying: the licence is a string
-    /// this stack wrote down, and this is where somebody goes to find out whether the
-    /// project still agrees with it.
-    pub upstream: String,
 }

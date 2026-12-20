@@ -63,3 +63,44 @@ name: "OWNER_SET_UP",
 status: 409,
 description: "Raised where `PLEX_LINK_MODE` would enter or leave `owner` for a request service already set up.",
 };
+
+/// `SETTING-11`: Raised where no installed service's environment names a secret by the name given.
+pub const NO_SUCH_SECRET: crate::RefusalCode = crate::RefusalCode {
+    code: "SETTING-11",
+    name: "NO_SUCH_SECRET",
+    status: 404,
+    description:
+        "Raised where no installed service's environment names a secret by the name given.",
+};
+
+/// `SETTING-12`: Raised where the secret named is not one the operator enters: lemonfiber mints it, a recipe keeps it, or it is a credential granted from another service.
+pub const NOT_ENTERED: crate::RefusalCode = crate::RefusalCode {
+code: "SETTING-12",
+name: "NOT_ENTERED",
+status: 400,
+description: "Raised where the secret named is not one the operator enters: lemonfiber mints it, a recipe keeps it, or it is a credential granted from another service.",
+};
+
+/// `SETTING-13`: Raised where the secret named already holds a value.
+pub const SECRET_HELD: crate::RefusalCode = crate::RefusalCode {
+    code: "SETTING-13",
+    name: "SECRET_HELD",
+    status: 409,
+    description: "Raised where the secret named already holds a value.",
+};
+
+/// `SETTING-14`: Raised where no service waits for the secret named.
+pub const NOT_WAITED_FOR: crate::RefusalCode = crate::RefusalCode {
+    code: "SETTING-14",
+    name: "NOT_WAITED_FOR",
+    status: 409,
+    description: "Raised where no service waits for the secret named.",
+};
+
+/// `SETTING-15`: Raised where a secret's value entered is empty or spans more than one line.
+pub const UNWRITABLE_SECRET: crate::RefusalCode = crate::RefusalCode {
+    code: "SETTING-15",
+    name: "UNWRITABLE_SECRET",
+    status: 400,
+    description: "Raised where a secret's value entered is empty or spans more than one line.",
+};
