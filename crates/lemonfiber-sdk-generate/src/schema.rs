@@ -12,6 +12,8 @@ const PRELUDE: &[&str] = &["Box", "Option", "String", "Vec"];
 
 pub const UNRECOGNISED: &str = "Unrecognised";
 
+pub const SECRET: &str = "x-lemonfiber-secret";
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Ty {
     Str,
@@ -34,6 +36,7 @@ pub struct Field {
     pub ident: String,
     pub doc: Option<String>,
     pub ty: Ty,
+    pub secret: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -90,6 +93,10 @@ struct Shaper {
     defs: BTreeSet<String>,
     shapes: BTreeMap<String, Shape>,
     problems: Vec<String>,
+}
+
+fn secret_of(schema: &Value) -> bool {
+    schema.get(SECRET) == Some(&Value::Bool(true))
 }
 
 fn doc_of(schema: &Value) -> Option<String> {
@@ -296,6 +303,7 @@ impl Shaper {
                 ident,
                 doc: doc_of(schema),
                 ty,
+                secret: secret_of(schema),
             });
         }
         written
@@ -624,6 +632,7 @@ pub fn shaped(artefact: &Artefact) -> Result<Shaped, Refused> {
         problems: Vec::new(),
     };
     crate::keywords::unread_in(artefact, &mut shaper.problems);
+    crate::keywords::misplaced_secrets_in(artefact, &mut shaper.problems);
     for written in written_names(artefact) {
         if shaper.defs.contains(&written) {
             let carriers: Vec<&str> = artefact
@@ -673,6 +682,7 @@ pub fn shaped(artefact: &Artefact) -> Result<Shaped, Refused> {
                 } else {
                     held
                 },
+                secret: secret_of(schema),
             });
         }
         if action.rehearsal && !action.arguments.iter().any(|(name, _)| name == "dry_run") {
@@ -684,6 +694,7 @@ pub fn shaped(artefact: &Artefact) -> Result<Shaped, Refused> {
                         .to_owned(),
                 ),
                 ty: Ty::Opt(Box::new(Ty::Bool)),
+                secret: false,
             });
         }
         actions.push(ShapedAction {
