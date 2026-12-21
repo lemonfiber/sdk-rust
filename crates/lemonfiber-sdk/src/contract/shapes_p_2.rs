@@ -284,12 +284,13 @@ pub struct PluginFailingAsDeclared {
     pub reason: String,
 }
 
-/// A credential of another service the operator granted a third-party plugin, named by
-/// the setting it is held under and never by its value.
+/// A credential the operator granted a third-party plugin, another service's or the
+/// operator's own, named by the setting it is held under and never by its value.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PluginGrant {
-    /// The plugin's service whose ask a connection carries the credential for; absent on
-    /// a grant a secret asks.
+    /// The plugin's service whose ask a connection carries the credential for, or which
+    /// fills the capability an operator's credential is handed for; absent on a grant a
+    /// secret asks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub asks: Option<String>,
     /// When the operator approved it, as the record stamps every change.
@@ -301,8 +302,13 @@ pub struct PluginGrant {
     /// The capability of the plugin's own it was granted to fill, or on a grant an ask
     /// carries, the capability the plugin's service asks for.
     pub r#for: String,
-    /// The service whose credential it is.
-    pub of: String,
+    /// The service whose credential it is; absent on the operator's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub of: Option<String>,
+    /// Whose credential it is: a service's, which `of` names, or the operator's own; a
+    /// service's where it is not written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<super::GrantOwner>,
 }
 
 /// One credential that would cross to a plugin, as the reading states it.
@@ -310,8 +316,9 @@ pub struct PluginGrant {
 pub struct PluginGranting {
     /// What approving it, or declining it, is written as, apart from the offer.
     pub approval: String,
-    /// The plugin's service whose ask a connection would carry it for; absent on a grant
-    /// a secret asks.
+    /// The plugin's service whose ask a connection would carry it for, or which would fill
+    /// the capability an operator's credential is handed for; absent on a grant a secret
+    /// asks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub asks: Option<String>,
     /// The setting the credential is held under, as the credentials read names it.
@@ -319,8 +326,11 @@ pub struct PluginGranting {
     /// The capability of the plugin's own it would be granted to fill, or the capability
     /// the plugin's service asks for.
     pub r#for: String,
-    /// The service whose credential it is.
-    pub of: String,
+    /// The service whose credential it is; absent on the operator's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub of: Option<String>,
+    /// Whose credential it is: a service's, which `of` names, or the operator's own.
+    pub owner: super::GrantOwner,
 }
 
 /// What an install came to, and what it took to get there.
