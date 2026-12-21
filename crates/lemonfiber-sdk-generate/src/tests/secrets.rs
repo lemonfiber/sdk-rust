@@ -46,6 +46,23 @@ fn an_action_taking_a_secret_is_debugged_without_it() -> Outcome {
 }
 
 #[test]
+fn an_action_that_must_be_given_a_secret_has_no_default_and_is_debugged_without_it() -> Outcome {
+    let root = edited(set(
+        "actions/restart.json",
+        "/arguments/1/type",
+        json!({ "type": "string", SECRET: true }),
+    ))?;
+    run(&words(&["generate"]), root.path())?;
+    let restart = fs::read_to_string(root.path().join(GENERATED).join("actions_r.rs"))?;
+
+    assert!(restart
+        .contains("#[derive(Clone, PartialEq, serde::Serialize)]\npub struct RestartAction {"));
+    assert!(restart.contains("impl std::fmt::Debug for RestartAction {"));
+    assert!(!restart.contains("&self.offer"));
+    Ok(())
+}
+
+#[test]
 fn a_shape_holding_no_secret_keeps_its_derived_debug() -> Outcome {
     let root = edited(|_| {})?;
     run(&words(&["generate"]), root.path())?;
