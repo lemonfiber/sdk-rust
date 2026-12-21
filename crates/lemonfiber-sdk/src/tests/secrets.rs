@@ -67,18 +67,17 @@ fn every_value_the_contract_marks_secret_is_held_and_never_debugged() -> Outcome
         let given: Value = serde_json::from_str(holding.json)?;
         let (debugged, kept) =
             (holding.read)(holding.json).map_err(|why| format!("{name}: {why}"))?;
-        for secret in holding.secrets {
+        for hidden in holding.secrets {
             let value = given
-                .get(secret)
-                .ok_or_else(|| format!("{name} is given no `{secret}`"))?;
+                .get(hidden)
+                .ok_or_else(|| format!("{name} is given no `{hidden}`"))?;
             assert!(
                 value.to_string().contains(MARKER),
-                "{name}: `{secret}` is given no secret"
+                "{name}: `{hidden}` is given no marker"
             );
-            assert_eq!(
-                kept.get(secret),
-                Some(value),
-                "{name} does not hold `{secret}` as given"
+            assert!(
+                kept.get(hidden) == Some(value),
+                "{name} does not hold `{hidden}` as given"
             );
         }
         assert!(
