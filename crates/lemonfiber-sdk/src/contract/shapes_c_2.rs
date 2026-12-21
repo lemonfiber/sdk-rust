@@ -289,16 +289,17 @@ pub struct CredentialGrantEnded {
     pub rotate: String,
 }
 
-/// Whether a credential of another service crosses to a third-party plugin.
+/// Whether a credential crosses to a third-party plugin.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
 pub enum CredentialGrantState {
     /// The operator granted it, and it crosses.
     #[serde(rename = "granted")]
     Granted,
-    /// An ask or a secret of the plugin would carry it, and no grant lets it cross: it was
-    /// declined, or the service whose credential it is came to be reached after the
-    /// plugin's install or replaced the one its grant was given for.
+    /// An ask or a secret of the plugin would carry it, or a service of the plugin fills the
+    /// capability an operator's credential is handed for, and no grant lets it cross: it
+    /// was declined, never asked, or the service whose credential it is came to be reached
+    /// after the plugin's install or replaced the one its grant was given for.
     #[serde(rename = "waiting")]
     Waiting,
     /// A value this client was not generated with, as it arrived.
@@ -306,12 +307,12 @@ pub enum CredentialGrantState {
     Unrecognised(String),
 }
 
-/// A credential of another service granted to a third-party plugin, named by the setting it
-/// is held under and never by its value.
+/// A credential granted to a third-party plugin, another service's or the operator's own,
+/// named by the setting it is held under and never by its value.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct CredentialGranted {
-    /// The plugin's service whose ask a connection carries it for; absent on a grant a
-    /// secret asks.
+    /// The plugin's service whose ask a connection carries it for, or which fills the
+    /// capability an operator's credential is handed for; absent on a grant a secret asks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub asks: Option<String>,
     /// When the operator approved it, where the record says.
@@ -322,8 +323,11 @@ pub struct CredentialGranted {
     /// The capability of the plugin's own it was granted to fill, or the capability the
     /// plugin's service asks for.
     pub r#for: String,
-    /// The service whose credential it is.
-    pub of: String,
+    /// The service whose credential it is; absent on the operator's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub of: Option<String>,
+    /// Whose credential it is: a service's, which `of` names, or the operator's own.
+    pub owner: super::GrantOwner,
     /// The plugin it is granted to.
     pub plugin: String,
     /// Whether it is granted, or waits for the operator to grant it.

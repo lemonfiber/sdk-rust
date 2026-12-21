@@ -18,6 +18,21 @@ pub struct GrabCap {
     pub window: u32,
 }
 
+/// Whose credential a grant carries, as every surface reads it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum GrantOwner {
+    /// Another service's, which `of` names.
+    #[serde(rename = "service")]
+    Service,
+    /// The operator's own, with no `of`.
+    #[serde(rename = "operator")]
+    Operator,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// A grant to play on a member's own account, the token the device plays with, and how
 /// long it lasts.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
