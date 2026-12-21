@@ -1,3 +1,18 @@
+/// How tightly the container is held.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum ServicePosture {
+    /// Six kernel capabilities, no privilege gained, a bounded process count.
+    #[serde(rename = "standard")]
+    Standard,
+    /// A read-only root and no kernel capability at all, besides.
+    #[serde(rename = "confined")]
+    Confined,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// Where one service comes from, as the stack declares it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ServiceProvenance {
@@ -258,6 +273,8 @@ pub struct SettingChange {
     pub agreement: String,
     /// Whether it was written.
     pub applied: bool,
+    /// Each proof owed a service it starts, with what asking it came to.
+    pub proved: Vec<super::PluginProving>,
     /// Every service whose entry the change regenerates.
     pub regenerates: Vec<String>,
     /// Every running service the change restarts.
@@ -267,9 +284,19 @@ pub struct SettingChange {
     /// Every service held back that the change starts, having given the last thing it
     /// waited for.
     pub starts: Vec<String>,
+    /// Every service it started that was stopped again because a proof owed it did not
+    /// hold.
+    pub stopped: Vec<String>,
+    /// Why the proofs owed the services it started could not be asked, or what they came to
+    /// could not be kept, where it could not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unasked: Option<String>,
     /// Why the services it restarts were not restarted, where they were not.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unrestarted: Option<String>,
+    /// Every service it started that a proof owed it did not hold for and that could not
+    /// be stopped again, each with why.
+    pub unstopped: Vec<super::Unstopped>,
     /// The services held back once the change is made, each with what it waits for.
     pub waiting: Vec<super::Waiting>,
 }
@@ -862,16 +889,4 @@ pub enum Signer {
 pub struct SignerShape1 {
     /// The key, PEM-armoured.
     pub pem: String,
-}
-
-/// A Sigstore keyless identity: the OIDC issuer, the certificate subject it issued
-/// to, and the source repository the certificate names the build as running in.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SignerShape2 {
-    /// The OIDC issuer.
-    pub issuer: String,
-    /// The source repository the certificate names, as it writes it.
-    pub repository: String,
-    /// The subject the certificate names.
-    pub subject: String,
 }

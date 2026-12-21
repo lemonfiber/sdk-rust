@@ -291,7 +291,7 @@ pub enum Action {
         /// The release's fingerprint.
         release: String,
         /// The curator's id for the title.
-        title: i64,
+        title: Box<super::CuratorId>,
     },
     /// Ask a curator to remove what a member asked it for, and take the ask the core
     /// keeps for it off the household list; nothing where the curator held some of it

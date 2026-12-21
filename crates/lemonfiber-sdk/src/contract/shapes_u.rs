@@ -358,6 +358,16 @@ pub struct Unreached {
     pub why: String,
 }
 
+/// A service an act started that a proof owed it did not hold for, left running because it
+/// could not be stopped again.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Unstopped {
+    /// Why it could not be stopped.
+    pub because: String,
+    /// The service.
+    pub service: String,
+}
+
 /// Something lemonfiber cannot act on, named rather than passed over.
 ///
 /// Written for a migration survey and read by two reports now. The second is the
