@@ -615,6 +615,9 @@ pub enum SetupAnswerBody {
     /// nothing.
     #[serde(rename = "credentials")]
     Credentials(Option<super::Indexer>),
+    /// Whether the indexer serves Usenet or torrents.
+    #[serde(rename = "indexer-protocol")]
+    IndexerProtocol(Box<super::IndexerProtocol>),
     /// The Usenet provider the operator settled on, or none where they entered
     /// nothing.
     #[serde(rename = "provider")]

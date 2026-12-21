@@ -84,6 +84,18 @@ pub struct IndexerCredential {
     pub name: String,
 }
 
+/// The protocol an indexer's releases are fetched over, which decides what the indexer
+/// search holds it as.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum IndexerProtocol {
+    /// Fetched as torrents: held as a Torznab indexer.
+    #[serde(rename = "torrent")]
+    Torrent,
+    /// Fetched from Usenet: held as a Newznab indexer.
+    #[serde(rename = "usenet")]
+    Usenet,
+}
+
 /// How this copy of lemonfiber got onto the machine.
 ///
 /// Nothing known is the default. Every other answer is a claim about somebody's

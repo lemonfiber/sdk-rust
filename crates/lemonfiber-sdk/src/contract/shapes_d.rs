@@ -88,6 +88,9 @@ pub enum DecisionKey {
     /// The `IndexerApikey` variant.
     #[serde(rename = "INDEXER_APIKEY")]
     IndexerApikey,
+    /// The `IndexerProtocol` variant.
+    #[serde(rename = "INDEXER_PROTOCOL")]
+    IndexerProtocol,
     /// The `UsenetHost` variant.
     #[serde(rename = "USENET_HOST")]
     UsenetHost,
