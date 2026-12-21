@@ -1,3 +1,15 @@
+/// A Sigstore keyless identity: the OIDC issuer, the certificate subject it issued
+/// to, and the source repository the certificate names the build as running in.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SignerShape2 {
+    /// The OIDC issuer.
+    pub issuer: String,
+    /// The source repository the certificate names, as it writes it.
+    pub repository: String,
+    /// The subject the certificate names.
+    pub subject: String,
+}
+
 /// Everything the dashboard shows at one moment.
 ///
 /// Each source's panel is filled or marked unavailable on its own, so one dead
@@ -847,47 +859,4 @@ pub struct Substitution {
     /// where nothing was said: nothing supplies a reason on the operator's behalf.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub why: Option<String>,
-}
-
-/// What substituting one service for another would come to.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SubstitutionReport {
-    /// What this reading names itself, so a choice answering it can say which reading
-    /// it answered.
-    ///
-    /// Named part by part — the choice itself, what fills the capability now, what asks
-    /// for it, and what the change would leave unfilled — so a choice refused because the
-    /// wiring moved is told which of those moved.
-    pub agreement: String,
-    /// Whether it was written, or only worked out.
-    ///
-    /// A run that only says what it would do writes nothing and reports the same
-    /// answer, so the two are told apart here rather than by the caller remembering
-    /// which flags it passed.
-    pub applied: bool,
-    /// Every grant to a third-party plugin of the credential of a service the change passes
-    /// over, ended by it or on a reading that it would end; each says the plugin may still
-    /// hold the credential.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ended: Option<Vec<super::CredentialGrantEnded>>,
-    /// Each of lemonfiber's own guards this act moved onto its plugin after its own
-    /// change, or on a reading would move, for good and with no yes of its own; one it
-    /// could not move stays on offer and says why.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub guards: Option<Vec<super::StackMoveTaken>>,
-    /// Whether this was a rehearsal: what would have happened, with none of it done.
-    ///
-    /// Said in a field of its own so that a rehearsal is never told from the real run by
-    /// its wording alone.
-    pub rehearsed: bool,
-    /// The change itself, and what it would leave with nothing filling it.
-    pub substitution: super::Substitution,
-    /// Each part the change was to stop or start and could not, and each service it
-    /// brought up that did not become healthy or answer, with why.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub unran: Option<Vec<super::SubstitutionUnran>>,
-    /// The operator's overlay and every service it changes, where there is one: merged
-    /// over the project this choice would write, and held to nothing lemonfiber vets.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub unvetted: Option<super::Unvetted>,
 }

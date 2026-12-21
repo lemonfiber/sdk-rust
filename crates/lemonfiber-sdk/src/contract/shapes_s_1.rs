@@ -241,15 +241,27 @@ pub type Secret = String;
 pub struct SecretEntered {
     /// Whether a value is held now: false only on a rehearsal, which keeps nothing.
     pub held: bool,
+    /// Each proof owed a service it starts, with what asking it came to.
+    pub proved: Vec<super::PluginProving>,
     /// Every running service that reads it, restarted to read it.
     pub restarts: Vec<String>,
     /// The secret, as the settings read names it.
     pub secret: String,
     /// Every service held back that it starts, having given the last thing it waited for.
     pub starts: Vec<String>,
+    /// Every service it started that was stopped again because a proof owed it did not
+    /// hold.
+    pub stopped: Vec<String>,
+    /// Why the proofs owed the services it started could not be asked, or what they came to
+    /// could not be kept, where it could not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unasked: Option<String>,
     /// Why the services it restarts or starts were not, where they were not.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unrestarted: Option<String>,
+    /// Every service it started that a proof owed it did not hold for and that could not
+    /// be stopped again, each with why.
+    pub unstopped: Vec<super::Unstopped>,
     /// Whose it is.
     pub whose: super::Owner,
 }
@@ -870,19 +882,4 @@ pub struct ServiceNetwork {
     /// The capability whose filler's network it runs inside.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub via: Option<String>,
-}
-
-/// How tightly the container is held.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum ServicePosture {
-    /// Six kernel capabilities, no privilege gained, a bounded process count.
-    #[serde(rename = "standard")]
-    Standard,
-    /// A read-only root and no kernel capability at all, besides.
-    #[serde(rename = "confined")]
-    Confined,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
 }

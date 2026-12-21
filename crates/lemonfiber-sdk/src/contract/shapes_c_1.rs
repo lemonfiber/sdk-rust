@@ -608,7 +608,7 @@ pub struct CleanupEvidence {
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct CleanupFile {
     /// The curator's id for it.
-    pub id: i64,
+    pub id: super::CuratorId,
     /// Where it is, as the curator holds it.
     pub path: String,
     /// How large it is, in bytes.
@@ -708,7 +708,7 @@ pub struct CleanupTitle {
     /// The curator filing it, by its service id.
     pub curator: String,
     /// The curator's id for it.
-    pub id: i64,
+    pub id: super::CuratorId,
     /// The kind of media it is.
     pub kind: super::MediaKind,
     /// What it is called, as the curator holds it.

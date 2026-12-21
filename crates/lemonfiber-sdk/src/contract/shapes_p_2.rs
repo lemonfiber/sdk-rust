@@ -477,6 +477,11 @@ pub struct PluginInstalled {
     /// a name is the author's, and one made up here would be lemonfiber's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    /// Each of its proofs, by its id, asked of a service held back until the operator gives
+    /// what it needs when it was installed or updated: asked by the act that gives the last
+    /// of that and starts it, and owed until one asks it and it holds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owed: Option<Vec<String>>,
     /// The plugin's id: the name it is installed and journalled under.
     pub plugin: String,
     /// Every core capability its services fill, as the install settled them, core names

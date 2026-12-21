@@ -1,3 +1,46 @@
+/// What substituting one service for another would come to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SubstitutionReport {
+    /// What this reading names itself, so a choice answering it can say which reading
+    /// it answered.
+    ///
+    /// Named part by part — the choice itself, what fills the capability now, what asks
+    /// for it, and what the change would leave unfilled — so a choice refused because the
+    /// wiring moved is told which of those moved.
+    pub agreement: String,
+    /// Whether it was written, or only worked out.
+    ///
+    /// A run that only says what it would do writes nothing and reports the same
+    /// answer, so the two are told apart here rather than by the caller remembering
+    /// which flags it passed.
+    pub applied: bool,
+    /// Every grant to a third-party plugin of the credential of a service the change passes
+    /// over, ended by it or on a reading that it would end; each says the plugin may still
+    /// hold the credential.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ended: Option<Vec<super::CredentialGrantEnded>>,
+    /// Each of lemonfiber's own guards this act moved onto its plugin after its own
+    /// change, or on a reading would move, for good and with no yes of its own; one it
+    /// could not move stays on offer and says why.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub guards: Option<Vec<super::StackMoveTaken>>,
+    /// Whether this was a rehearsal: what would have happened, with none of it done.
+    ///
+    /// Said in a field of its own so that a rehearsal is never told from the real run by
+    /// its wording alone.
+    pub rehearsed: bool,
+    /// The change itself, and what it would leave with nothing filling it.
+    pub substitution: super::Substitution,
+    /// Each part the change was to stop or start and could not, and each service it
+    /// brought up that did not become healthy or answer, with why.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unran: Option<Vec<super::SubstitutionUnran>>,
+    /// The operator's overlay and every service it changes, where there is one: merged
+    /// over the project this choice would write, and held to nothing lemonfiber vets.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unvetted: Option<super::Unvetted>,
+}
+
 /// A part a substitution was to stop or start and could not.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SubstitutionUnran {
@@ -130,10 +173,23 @@ pub struct SubtitledItem {
     /// The one episode of it meant, from minor 2; none for the whole title.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub episode: Option<super::EpisodeNumbers>,
-    /// The curator's own id for it.
-    pub id: i64,
+    /// The curator's own id for it, as text from minor 3.
+    pub id: super::SubtitledItemId,
     /// The kind of video it is filed as.
     pub which: super::MediaKind,
+}
+
+/// The curator's own id for it, as text from minor 3.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+#[non_exhaustive]
+pub enum SubtitledItemId {
+    /// The `Text` variant.
+    Text(String),
+    /// The `Integer` variant.
+    Integer(i64),
+    /// A value this client was not generated with, as it arrived.
+    Unrecognised(serde_json::Value),
 }
 
 /// The subtitle finder, and what a subtitles command did with it.

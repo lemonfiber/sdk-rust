@@ -632,3 +632,13 @@ pub enum CrossSeedState {
     #[serde(untagged)]
     Unrecognised(String),
 }
+
+/// The curator's own id for something it holds: text from minor 11, and the integer an adapter declaring a lower minor answers, asked back as it was answered.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum CuratorId {
+    /// The `Text` variant.
+    Text(String),
+    /// The `Integer` variant.
+    Integer(i64),
+}

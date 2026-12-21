@@ -476,6 +476,10 @@ pub struct TraceReport {
     /// Why it stopped, where it plainly has — or absent where it is progressing or done.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stall: Option<String>,
+    /// Each curator, by its name, whose library could not be read, so the item could not
+    /// be traced through it: an item none of the others holds may still be one of these.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub untraced: Option<Vec<String>>,
 }
 
 /// One stage a traced item reached, named as the operator would read it: the stage,

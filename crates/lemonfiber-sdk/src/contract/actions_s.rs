@@ -191,7 +191,7 @@ pub struct SubtitlesFetchAction {
     /// lists each item missing a language, filed as the media type beside it; every item
     /// missing a wanted language where absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub item_id: Option<i64>,
+    pub item_id: Option<super::CuratorId>,
     /// Whether to rehearse: write nothing, and answer with what the action would do.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dry_run: Option<bool>,

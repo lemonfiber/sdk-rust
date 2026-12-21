@@ -103,3 +103,12 @@ pub const SERVICE_UNEGRESSED: crate::RefusalCode = crate::RefusalCode {
     description:
         "Raised where a start names a service declaring egress no egress can be written for.",
 };
+
+/// `STACK-19`: Raised where a start or a restart names a service held back until a proof owed it holds.
+pub const SERVICE_OWED: crate::RefusalCode = crate::RefusalCode {
+    code: "STACK-19",
+    name: "SERVICE_OWED",
+    status: 409,
+    description:
+        "Raised where a start or a restart names a service held back until a proof owed it holds.",
+};
