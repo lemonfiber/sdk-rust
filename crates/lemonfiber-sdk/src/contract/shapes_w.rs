@@ -609,6 +609,11 @@ pub enum WizardStep {
     /// download protocol was chosen.
     #[serde(rename = "credentials")]
     Credentials,
+    /// Whether the indexer serves Usenet or torrents. Asked only where both were chosen
+    /// and an indexer was given, since a stack downloading over one alone has its
+    /// answer already.
+    #[serde(rename = "indexer-protocol")]
+    IndexerProtocol,
     /// The Usenet provider login, tested over NNTP. Asked only where Usenet was
     /// chosen.
     #[serde(rename = "provider")]
