@@ -12,6 +12,8 @@ const JSON: &str = "serde_json::Value";
 
 const DERIVES: &str = "#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]";
 
+const HOLDING: &str = "#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]";
+
 const OPEN: &str = "#[non_exhaustive]\n";
 
 const MOST_LINES: usize = 900;
@@ -227,11 +229,16 @@ fn shape_of(shape: &Shape, open: bool) -> String {
     );
     match &shape.body {
         Body::Struct(fields) => {
-            let _ = writeln!(text, "{DERIVES}\npub struct {} {{", shape.name);
+            let held = fields.iter().any(|field| field.secret);
+            let derives = if held { HOLDING } else { DERIVES };
+            let _ = writeln!(text, "{derives}\npub struct {} {{", shape.name);
             for field in fields {
                 text.push_str(&field_of(field, true));
             }
             text.push_str("}\n\n");
+            if held {
+                text.push_str(&debugged(&shape.name, fields));
+            }
         }
         Body::External(variants) => {
             let plain = variants
@@ -269,6 +276,23 @@ fn shape_of(shape: &Shape, open: bool) -> String {
             let _ = writeln!(text, "pub type {} = {};\n", shape.name, rust(ty));
         }
     }
+    text
+}
+
+fn debugged(name: &str, fields: &[Field]) -> String {
+    let mut text = format!(
+        "impl std::fmt::Debug for {name} {{\nfn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {{\nformatter.debug_struct({})\n",
+        literal(name)
+    );
+    for field in fields.iter().filter(|field| !field.secret) {
+        let _ = writeln!(
+            text,
+            ".field({}, &self.{})",
+            literal(field.ident.trim_start_matches("r#")),
+            field.ident
+        );
+    }
+    text.push_str(".finish_non_exhaustive()\n}\n}\n\n");
     text
 }
 
@@ -545,10 +569,12 @@ fn reads(artefact: &Artefact, shaped: &Shaped) -> Result<Groups, Refused> {
 fn actions(shaped: &Shaped) -> Groups {
     let mut groups = Groups::new();
     for action in &shaped.actions {
-        let derives = if action.defaulted {
-            "Debug, Clone, Default, PartialEq, serde::Serialize"
-        } else {
-            "Debug, Clone, PartialEq, serde::Serialize"
+        let held = action.fields.iter().any(|field| field.secret);
+        let derives = match (held, action.defaulted) {
+            (false, true) => "Debug, Clone, Default, PartialEq, serde::Serialize",
+            (false, false) => "Debug, Clone, PartialEq, serde::Serialize",
+            (true, true) => "Clone, Default, PartialEq, serde::Serialize",
+            (true, false) => "Clone, PartialEq, serde::Serialize",
         };
         let mut text = format!(
             "/// `POST /api/actions/{}`.\n#[derive({derives})]\npub struct {} {{\n",
@@ -566,6 +592,9 @@ fn actions(shaped: &Shaped) -> Groups {
             action.rehearsal,
             listed(&consent)
         );
+        if held {
+            text.push_str(&debugged(&action.ident, &action.fields));
+        }
         groups.entry(letter(&action.ident)).or_default().push(text);
     }
     groups

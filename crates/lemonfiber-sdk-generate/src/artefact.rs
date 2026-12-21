@@ -34,11 +34,16 @@ const ANNOTATIONS: &[&str] = &[
     "default",
     "examples",
     "$comment",
+    crate::schema::SECRET,
 ];
 
 const ACTION_FIELDS: &[&str] = &["action", "arguments", "consent", "rehearsal"];
 
+const ARGUMENT_FIELDS: &[&str] = &["name", "type"];
+
 const READ_FIELDS: &[&str] = &["path", "parameters", "kinds", "file"];
+
+const PARAMETER_FIELDS: &[&str] = &["name", "repeatable"];
 
 const CALLABLE_FIELDS: &[&str] = &["action", "disturbs", "rehearsal", "idempotent", "moved"];
 
@@ -261,6 +266,12 @@ pub(crate) fn unread(
     }
 }
 
+fn unread_in(node: &Value, known: &[&str], what: &str, problems: &mut Vec<String>) {
+    if let Some(fields) = node.as_object() {
+        unread(fields, known, what, problems);
+    }
+}
+
 fn file_of<'a>(node: Option<&'a Value>, what: &str, problems: &mut Vec<String>) -> Option<&'a str> {
     let named = node.and_then(Value::as_str);
     if named.is_none() {
@@ -418,6 +429,7 @@ fn read_kinds(
             ));
         }
         let envelope = reader.schema(file)?;
+        crate::keywords::secrets_beside_the_data_in(&envelope, file, problems);
         match envelope.pointer("/properties/data") {
             Some(data) => {
                 kinds.insert(kind.clone(), data.clone());
@@ -513,6 +525,12 @@ fn read_actions(
             .into_iter()
             .flatten()
         {
+            unread_in(
+                argument,
+                ARGUMENT_FIELDS,
+                &format!("{file}: an argument"),
+                problems,
+            );
             match (
                 argument.get("name").and_then(Value::as_str),
                 argument.get("type"),
@@ -687,6 +705,12 @@ fn read_reads(
             .into_iter()
             .flatten()
         {
+            unread_in(
+                parameter,
+                PARAMETER_FIELDS,
+                &format!("{what}: a parameter of {path}"),
+                problems,
+            );
             let name = parameter.get("name").and_then(Value::as_str);
             let repeatable = parameter.get("repeatable").and_then(Value::as_bool);
             match (name, repeatable) {

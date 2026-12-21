@@ -10,6 +10,7 @@ use crate::schema::shaped;
 use crate::{run, Refused, CONTRACT, GENERATED, STAMP};
 
 mod routes;
+mod secrets;
 
 pub(crate) type Outcome = Result<(), Box<dyn std::error::Error>>;
 
