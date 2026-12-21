@@ -314,7 +314,7 @@ pub struct DeviceKeyMetadataImported {
 }
 
 /// What a registration is asked with.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct DeviceKeysBody {
     /// The platform's attestation of where the key lives: a browser's is its `WebAuthn`
     /// registration, made with the challenge `POST /api/device-keys/challenge` issued.
@@ -331,13 +331,33 @@ pub struct DeviceKeysBody {
     pub public_key: Option<String>,
 }
 
+impl std::fmt::Debug for DeviceKeysBody {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("DeviceKeysBody")
+            .field("attestation", &self.attestation)
+            .field("name", &self.name)
+            .field("public_key", &self.public_key)
+            .finish_non_exhaustive()
+    }
+}
+
 /// What an import of authenticator metadata is asked with.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct DeviceKeysMetadataBody {
     /// The file the FIDO Alliance's Metadata Service publishes, as it was downloaded.
     pub metadata: String,
     /// The operator's password, given again.
     pub password: String,
+}
+
+impl std::fmt::Debug for DeviceKeysMetadataBody {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("DeviceKeysMetadataBody")
+            .field("metadata", &self.metadata)
+            .finish_non_exhaustive()
+    }
 }
 
 /// The body a revocation takes.

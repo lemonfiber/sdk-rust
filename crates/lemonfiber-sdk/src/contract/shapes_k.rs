@@ -13,7 +13,7 @@ pub struct Kept {
 }
 
 /// A key minted as a claim: the link that collects it, and no secret.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct KeyClaim {
     /// When the claim stops collecting the key.
     pub lapses: super::Instant,
@@ -26,6 +26,18 @@ pub struct KeyClaim {
     pub purpose: super::KeyPurpose,
     /// What it admits: `read`, `act` or `member:<name>`.
     pub scope: String,
+}
+
+impl std::fmt::Debug for KeyClaim {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("KeyClaim")
+            .field("lapses", &self.lapses)
+            .field("name", &self.name)
+            .field("purpose", &self.purpose)
+            .field("scope", &self.scope)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Every key this machine has minted, and what became of a revoke.
@@ -90,7 +102,7 @@ pub enum KeyState {
 }
 
 /// What a mint is asked with.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct KeysBody {
     /// From a browser, in place of `signature`: its `WebAuthn` assertion, made at the
     /// console with the SHA-256 of those same lines as the challenge the browser is
@@ -124,11 +136,35 @@ pub struct KeysBody {
     pub signature: Option<String>,
 }
 
+impl std::fmt::Debug for KeysBody {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("KeysBody")
+            .field("assertion", &self.assertion)
+            .field("challenge", &self.challenge)
+            .field("claim", &self.claim)
+            .field("device", &self.device)
+            .field("name", &self.name)
+            .field("purpose", &self.purpose)
+            .field("scope", &self.scope)
+            .field("signature", &self.signature)
+            .finish_non_exhaustive()
+    }
+}
+
 /// What a collection is asked with: the claim alone.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct KeysClaimBody {
     /// The claim the key link carried.
     pub claim: String,
+}
+
+impl std::fmt::Debug for KeysClaimBody {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("KeysClaimBody")
+            .finish_non_exhaustive()
+    }
 }
 
 /// The body a revocation takes.

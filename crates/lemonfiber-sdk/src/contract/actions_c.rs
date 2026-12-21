@@ -47,7 +47,7 @@ impl crate::Action for CleanupProveAction {
 }
 
 /// `POST /api/actions/companion-certificate`.
-#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+#[derive(Clone, Default, PartialEq, serde::Serialize)]
 pub struct CompanionCertificateAction {
     /// The operator password, given again with a yes that asks for it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -67,6 +67,16 @@ impl crate::Action for CompanionCertificateAction {
     const CONSENT: &[&str] = &["offer"];
 }
 
+impl std::fmt::Debug for CompanionCertificateAction {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("CompanionCertificateAction")
+            .field("offer", &self.offer)
+            .field("dry_run", &self.dry_run)
+            .finish_non_exhaustive()
+    }
+}
+
 /// `POST /api/actions/companion-pair`.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 pub struct CompanionPairAction {}
@@ -78,7 +88,7 @@ impl crate::Action for CompanionPairAction {
 }
 
 /// `POST /api/actions/config-set`.
-#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+#[derive(Clone, Default, PartialEq, serde::Serialize)]
 pub struct ConfigSetAction {
     /// Whether anything still downloading is let finish before the stop.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -102,6 +112,18 @@ impl crate::Action for ConfigSetAction {
     const NAME: &str = "config-set";
     const REHEARSAL: bool = true;
     const CONSENT: &[&str] = &["confirm"];
+}
+
+impl std::fmt::Debug for ConfigSetAction {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ConfigSetAction")
+            .field("wait", &self.wait)
+            .field("key", &self.key)
+            .field("confirm", &self.confirm)
+            .field("dry_run", &self.dry_run)
+            .finish_non_exhaustive()
+    }
 }
 
 /// `POST /api/actions/credentials-grant`.

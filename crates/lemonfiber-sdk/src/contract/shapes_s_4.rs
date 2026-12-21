@@ -1,3 +1,40 @@
+/// One service standing in for another, worked out before anything is written.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Substitution {
+    /// Every service that asks for it, so the reach of the change is visible.
+    pub asked_by: Vec<String>,
+    /// The capability whose filler changes.
+    pub capability: String,
+    /// Each kind of thing the part it stops holds that its replacement is not carried,
+    /// read from what each contract declares its filler holds.
+    pub leaves_behind: Vec<super::LeftBehind>,
+    /// What this would leave with nothing filling it, each naming what asked.
+    ///
+    /// The one thing an operator cannot find out afterwards. A service filling two
+    /// capabilities is replaced for one of them, and the other stops being filled —
+    /// which is a working stack becoming a broken one, on a change that reads as
+    /// swapping like for like.
+    pub leaves_unfilled: Vec<super::Unfilled>,
+    /// What would fill it.
+    pub now: String,
+    /// The setting the change writes.
+    pub setting: String,
+    /// Each part the change brings back to its form, started again.
+    pub starts: Vec<String>,
+    /// Each part the change takes out of its form, stopped with its configuration and
+    /// data kept where they are.
+    pub stops: Vec<String>,
+    /// What fills it now, where anything does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub was: Option<String>,
+    /// What the operator said about the choice, where they said anything.
+    ///
+    /// Read back as the choice's own `why` wherever the choice is read, and absent
+    /// where nothing was said: nothing supplies a reason on the operator's behalf.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
+}
+
 /// What substituting one service for another would come to.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SubstitutionReport {

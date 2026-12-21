@@ -573,7 +573,7 @@ pub struct Trouble {
 
 /// A channel's live stream opened for a member, where its bytes are served at the
 /// guarded front door, each on a pass for that live stream and that member.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct TunedReport {
     /// The channel, by the identifier the channels list gives it.
     pub channel: String,
@@ -601,4 +601,19 @@ pub struct TunedReport {
     /// Why nothing is located, where nothing is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unlocated: Option<super::Obstacle>,
+}
+
+impl std::fmt::Debug for TunedReport {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("TunedReport")
+            .field("channel", &self.channel)
+            .field("fingerprint", &self.fingerprint)
+            .field("lapses", &self.lapses)
+            .field("member", &self.member)
+            .field("rehearsed", &self.rehearsed)
+            .field("stream", &self.stream)
+            .field("unlocated", &self.unlocated)
+            .finish_non_exhaustive()
+    }
 }

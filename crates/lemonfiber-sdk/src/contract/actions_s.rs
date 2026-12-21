@@ -54,7 +54,7 @@ impl crate::Action for SettingsClearAction {
 }
 
 /// `POST /api/actions/settings-secret`.
-#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+#[derive(Clone, Default, PartialEq, serde::Serialize)]
 pub struct SettingsSecretAction {
     /// The secret a value is entered for, as the settings read and a service held back
     /// name it.
@@ -73,6 +73,16 @@ impl crate::Action for SettingsSecretAction {
     const NAME: &str = "settings-secret";
     const REHEARSAL: bool = true;
     const CONSENT: &[&str] = &[];
+}
+
+impl std::fmt::Debug for SettingsSecretAction {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SettingsSecretAction")
+            .field("secret", &self.secret)
+            .field("dry_run", &self.dry_run)
+            .finish_non_exhaustive()
+    }
 }
 
 /// `POST /api/actions/settings-set`.
