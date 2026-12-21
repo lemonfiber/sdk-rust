@@ -1,3 +1,23 @@
+/// One capability a placed service asks for.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PluginAsking {
+    /// The core capability asked for.
+    pub capability: String,
+    /// Whether every service that fills it is reached rather than one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub each: Option<bool>,
+    /// The medium the filler it reaches files, where it narrows the ask to one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub files: Option<String>,
+    /// The media it asks a filler of, where it narrows the ask to the fillers of those.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub media_types: Option<Vec<String>>,
+    /// The upstream's own API it talks in, or every API it talks in any of, which it
+    /// reaches in place of the adapter.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub native: Option<super::Apis>,
+}
+
 /// The upstream image a service's image is built on, and the release of it the build
 /// started from.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]

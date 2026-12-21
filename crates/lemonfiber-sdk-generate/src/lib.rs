@@ -3,6 +3,7 @@
 //! contract page, and vendors an artefact taken from a lemonfiber revision.
 
 mod artefact;
+mod concealed;
 mod emit;
 mod events;
 mod files;

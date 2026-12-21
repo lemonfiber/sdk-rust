@@ -35,7 +35,7 @@ pub enum GrantOwner {
 
 /// A grant to play on a member's own account, the token the device plays with, and how
 /// long it lasts.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct GrantReport {
     /// Whether a session was opened for the device. A rehearsal opens none.
     pub granted: bool,
@@ -51,6 +51,18 @@ pub struct GrantReport {
     /// core; absent where nothing was granted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub token: Option<String>,
+}
+
+impl std::fmt::Debug for GrantReport {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("GrantReport")
+            .field("granted", &self.granted)
+            .field("lasts_until", &self.lasts_until)
+            .field("member", &self.member)
+            .field("rehearsed", &self.rehearsed)
+            .finish_non_exhaustive()
+    }
 }
 
 /// The entries of one kind, under the name an operator reads them by.

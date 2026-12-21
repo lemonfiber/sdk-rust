@@ -698,7 +698,7 @@ pub type PlayOrigin = String;
 
 /// Where one title plays from in a member's browser, at the stack's front door, on a
 /// pass sealing a session on their own account.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PlayReport {
     /// The title or episode, by the identifier the shelf lists it under.
     pub id: String,
@@ -716,6 +716,19 @@ pub struct PlayReport {
     /// Why nothing is located, where nothing is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unlocated: Option<super::Obstacle>,
+}
+
+impl std::fmt::Debug for PlayReport {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PlayReport")
+            .field("id", &self.id)
+            .field("lapses", &self.lapses)
+            .field("member", &self.member)
+            .field("rehearsed", &self.rehearsed)
+            .field("unlocated", &self.unlocated)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Somebody watching something now, as the media server lists the session.
@@ -867,24 +880,4 @@ pub struct PlayingReport {
     /// Every session playing something, in the order the media server lists them. How
     /// many are playing is how many these are, rather than a count kept beside them.
     pub sessions: Vec<super::Playback>,
-}
-
-/// One capability a placed service asks for.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct PluginAsking {
-    /// The core capability asked for.
-    pub capability: String,
-    /// Whether every service that fills it is reached rather than one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub each: Option<bool>,
-    /// The medium the filler it reaches files, where it narrows the ask to one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub files: Option<String>,
-    /// The media it asks a filler of, where it narrows the ask to the fillers of those.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub media_types: Option<Vec<String>>,
-    /// The upstream's own API it talks in, or every API it talks in any of, which it
-    /// reaches in place of the adapter.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub native: Option<super::Apis>,
 }

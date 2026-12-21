@@ -1,5 +1,6 @@
 /// `POST /api/actions/device-approve`.
-#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+#[derive(Clone, Default, PartialEq, serde::Serialize)]
+#[cfg_attr(test, derive(serde::Deserialize))]
 pub struct DeviceApproveAction {
     /// The code another device's own app shows, which a member approves for their own
     /// account.
@@ -14,6 +15,15 @@ impl crate::Action for DeviceApproveAction {
     const NAME: &str = "device-approve";
     const REHEARSAL: bool = true;
     const CONSENT: &[&str] = &[];
+}
+
+impl std::fmt::Debug for DeviceApproveAction {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("DeviceApproveAction")
+            .field("dry_run", &self.dry_run)
+            .finish_non_exhaustive()
+    }
 }
 
 /// `POST /api/actions/diagnose`.

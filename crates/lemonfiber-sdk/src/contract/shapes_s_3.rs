@@ -1,3 +1,53 @@
+/// A code to sign in by, or the sign-in by a code still waiting.
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SignInCode {
+    /// Where the member approves the code, where one was just asked for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approve_at: Option<String>,
+    /// The code the member enters where they approve it, where one was just asked for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+    /// When the code lapses.
+    pub lapses_at: super::Instant,
+    /// The handle that finishes signing in by the code.
+    pub waiting: String,
+}
+
+impl std::fmt::Debug for SignInCode {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SignInCode")
+            .field("approve_at", &self.approve_at)
+            .field("lapses_at", &self.lapses_at)
+            .finish_non_exhaustive()
+    }
+}
+
+/// What signing out came to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SignedOut {
+    /// Whether a session this run held was ended.
+    pub ended: bool,
+}
+
+/// Who a plugin's images are named as signed by: a key or a keyless identity.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum Signer {
+    /// A P-256 public key, as SPKI PEM, checked by its signature alone.
+    Shape1(Box<super::SignerShape1>),
+    /// A Sigstore keyless identity: the OIDC issuer, the certificate subject it issued
+    /// to, and the source repository the certificate names the build as running in.
+    Shape2(Box<super::SignerShape2>),
+}
+
+/// A P-256 public key, as SPKI PEM, checked by its signature alone.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SignerShape1 {
+    /// The key, PEM-armoured.
+    pub pem: String,
+}
+
 /// A Sigstore keyless identity: the OIDC issuer, the certificate subject it issued
 /// to, and the source repository the certificate names the build as running in.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -822,41 +872,4 @@ pub struct StuckReport {
     pub incomplete: bool,
     /// The stuck items, each linkable to its trace.
     pub items: Vec<super::StuckEntry>,
-}
-
-/// One service standing in for another, worked out before anything is written.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Substitution {
-    /// Every service that asks for it, so the reach of the change is visible.
-    pub asked_by: Vec<String>,
-    /// The capability whose filler changes.
-    pub capability: String,
-    /// Each kind of thing the part it stops holds that its replacement is not carried,
-    /// read from what each contract declares its filler holds.
-    pub leaves_behind: Vec<super::LeftBehind>,
-    /// What this would leave with nothing filling it, each naming what asked.
-    ///
-    /// The one thing an operator cannot find out afterwards. A service filling two
-    /// capabilities is replaced for one of them, and the other stops being filled —
-    /// which is a working stack becoming a broken one, on a change that reads as
-    /// swapping like for like.
-    pub leaves_unfilled: Vec<super::Unfilled>,
-    /// What would fill it.
-    pub now: String,
-    /// The setting the change writes.
-    pub setting: String,
-    /// Each part the change brings back to its form, started again.
-    pub starts: Vec<String>,
-    /// Each part the change takes out of its form, stopped with its configuration and
-    /// data kept where they are.
-    pub stops: Vec<String>,
-    /// What fills it now, where anything does.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub was: Option<String>,
-    /// What the operator said about the choice, where they said anything.
-    ///
-    /// Read back as the choice's own `why` wherever the choice is read, and absent
-    /// where nothing was said: nothing supplies a reason on the operator's behalf.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub why: Option<String>,
 }
