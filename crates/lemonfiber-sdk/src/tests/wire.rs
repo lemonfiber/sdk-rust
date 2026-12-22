@@ -429,7 +429,10 @@ fn an_address_lemonfiber_does_not_print_is_refused() -> Outcome {
 fn the_system_resolver_finds_this_machine() {
     let found = crate::SystemResolver.resolve("localhost");
     assert!(!found.is_empty() && found.iter().all(IpAddr::is_loopback));
-    assert!(crate::SystemResolver.resolve("name.invalid").is_empty());
+    assert_eq!(
+        crate::SystemResolver.resolve("name.invalid"),
+        [] as [std::net::IpAddr; 0]
+    );
 }
 
 #[test]
