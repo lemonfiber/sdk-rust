@@ -33,6 +33,9 @@ pub enum Facing {
 /// A service none of whose recordings was written, and why.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Failed {
+    /// Each request each stand-in it reached was asked, oldest first, scrubbed, with every
+    /// credential it could carry withheld and nothing a terminal obeys.
+    pub asked: Vec<String>,
     /// The last lines its container wrote, scrubbed and with nothing a terminal obeys.
     pub log: Vec<String>,
     /// The service.
