@@ -2,13 +2,13 @@ use std::collections::{BTreeMap, VecDeque};
 use std::time::Duration;
 
 use futures_util::StreamExt;
+use lunarlight_sse::{Limits, Parser};
 use tokio::time::Instant;
 
 use crate::contract::Payload;
 use crate::envelope::raw;
 use crate::line::{Asked, failed};
 use crate::refusal::refusal_of;
-use crate::sse::{LARGEST, Parser};
 use crate::transport::{Chunks, Failure, Response};
 use crate::{Client, Envelope, Error};
 
@@ -42,8 +42,6 @@ pub enum Audience {
 const EVENTS: &str = "/api/events";
 
 const EVENT_STREAM: &str = "text/event-stream";
-
-const RESUME_HEADER: &str = "Last-Event-ID";
 
 const LONGEST_PAUSE: Duration = Duration::from_secs(30);
 
@@ -122,7 +120,6 @@ pub struct EventStream<'a> {
     pending: VecDeque<Arrival>,
     parser: Parser,
     body: Option<Chunks>,
-    last_id: Option<String>,
     last_heard: Instant,
     failures: u32,
     reopening: bool,
@@ -137,9 +134,8 @@ impl Client {
             following,
             held: BTreeMap::new(),
             pending: VecDeque::new(),
-            parser: Parser::new(LARGEST),
+            parser: Parser::new(Limits::new()),
             body: None,
-            last_id: None,
             last_heard: Instant::now(),
             failures: 0,
             reopening: false,
@@ -209,15 +205,15 @@ impl EventStream<'_> {
         self.reopening = true;
         let mut asked = Asked::read(EVENTS.to_owned());
         EVENT_STREAM.clone_into(&mut asked.accept);
-        if let Some(id) = &self.last_id {
-            asked.headers.push((RESUME_HEADER, id.clone()));
+        if let Some((name, id)) = self.parser.reconnect().header() {
+            asked.headers.push((name, id.to_owned()));
         }
         let line = &self.client.line;
         let request = line.request(asked, Some(self.client.credential.secret()));
         match tokio::time::timeout(line.wait, line.transport.stream(request)).await {
             Ok(Ok(opened)) if opened.status == 200 => {
                 self.body = Some(opened.body);
-                self.parser = Parser::new(LARGEST);
+                self.parser = Parser::resuming(Limits::new(), self.parser.reconnect());
                 self.last_heard = Instant::now();
                 Ok(())
             }
@@ -248,11 +244,12 @@ impl EventStream<'_> {
         self.last_heard = now;
         self.failures = 0;
         self.reopening = false;
-        for event in self.parser.push(chunk)? {
-            if event.id.is_some() {
-                self.last_id = event.id;
-            }
-            let envelope = match raw(event.data.as_bytes())?.payload() {
+        let mut events = Vec::new();
+        self.parser
+            .feed(chunk, &mut events)
+            .map_err(|refused| Error::Unreadable(refused.to_string()))?;
+        for event in events {
+            let envelope = match raw(event.data().as_bytes())?.payload() {
                 Err(Error::UnknownKind(kind)) => {
                     self.pending.push_back(Arrival::Unrecognised(kind));
                     continue;
