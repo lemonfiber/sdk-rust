@@ -46,6 +46,7 @@ pub const NAMES: &[&str] = &[
     "sickgear",
     "sonarr",
     "tdarr",
+    "trackarr",
     "traefik",
     "transmission",
     "unpackerr",
