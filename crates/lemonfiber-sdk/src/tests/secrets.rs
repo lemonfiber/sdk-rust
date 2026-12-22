@@ -1,12 +1,12 @@
 use std::fmt::Debug;
 use std::path::Path;
 
-use serde::de::DeserializeOwned;
 use serde::Serialize;
+use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use super::examples::contract;
 use super::Outcome;
+use super::examples::contract;
 use crate::contract::concealed::{ALL, MARKER};
 
 const SECRET: &str = "x-lemonfiber-secret";

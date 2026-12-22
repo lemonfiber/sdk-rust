@@ -1,8 +1,8 @@
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use crate::contract::{Payload, API_VERSION, KINDS};
 use crate::Error;
+use crate::contract::{API_VERSION, KINDS, Payload};
 
 /// One answer in the envelope every answer arrives in, its data typed.
 #[derive(Debug, Clone, PartialEq)]

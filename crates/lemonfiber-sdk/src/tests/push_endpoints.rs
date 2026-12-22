@@ -1,11 +1,11 @@
 use std::path::Path;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::{client, reply, Outcome, Scripted};
+use super::{Outcome, Scripted, client, reply};
 use crate::contract::PushEndpointsBody;
 use crate::transport::Method;
-use crate::{base64url, Error};
+use crate::{Error, base64url};
 
 const ADDRESS: &str = "https://push.example/send/a-phone";
 

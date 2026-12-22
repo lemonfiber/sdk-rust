@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use serde_json::json;
 
-use super::{enveloped, loopback, problem, reply, Outcome, Scripted};
+use super::{Outcome, Scripted, enveloped, loopback, problem, reply};
 use crate::contract::{KeysClaimBody, SessionBody};
 use crate::{Address, CertificatePin, Door, Error, KeyLink, RefusedBecause};
 
@@ -66,10 +66,12 @@ async fn a_password_is_exchanged_once_for_a_session() -> Outcome {
     ));
     let sent = door_script.sent();
     let first = sent.first().ok_or("nothing was sent")?;
-    assert!(first
-        .headers
-        .iter()
-        .all(|(name, _)| *name != "X-Lemonfiber-Token"));
+    assert!(
+        first
+            .headers
+            .iter()
+            .all(|(name, _)| *name != "X-Lemonfiber-Token")
+    );
     assert_eq!(first.url, "http://127.0.0.1:9000/api/session");
     Ok(())
 }

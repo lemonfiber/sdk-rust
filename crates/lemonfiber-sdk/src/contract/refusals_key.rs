@@ -43,8 +43,7 @@ pub const NOT_FOR_YOURSELF: crate::RefusalCode = crate::RefusalCode {
     code: "KEY-8",
     name: "NOT_FOR_YOURSELF",
     status: 400,
-    description:
-        "Raised when a household member asks for a key, or a revoke, that is not theirs alone.",
+    description: "Raised when a household member asks for a key, or a revoke, that is not theirs alone.",
 };
 
 /// `KEY-10`: Raised when no active key holds the name a revoke gave.
@@ -57,10 +56,10 @@ pub const NO_SUCH_KEY: crate::RefusalCode = crate::RefusalCode {
 
 /// `KEY-11`: Raised when a household member asks to mint a key and the operator has not allowed members to.
 pub const MEMBERS_MAY_NOT_MINT: crate::RefusalCode = crate::RefusalCode {
-code: "KEY-11",
-name: "MEMBERS_MAY_NOT_MINT",
-status: 409,
-description: "Raised when a household member asks to mint a key and the operator has not allowed members to.",
+    code: "KEY-11",
+    name: "MEMBERS_MAY_NOT_MINT",
+    status: 409,
+    description: "Raised when a household member asks to mint a key and the operator has not allowed members to.",
 };
 
 /// `KEY-12`: Raised when a key is asked to be collected with a claim that collects nothing.
@@ -73,8 +72,8 @@ pub const CLAIM_NOT_OPEN: crate::RefusalCode = crate::RefusalCode {
 
 /// `KEY-13`: Raised when a key is asked to be minted as a claim and no address another machine reaches can go in its link.
 pub const UNLINKABLE: crate::RefusalCode = crate::RefusalCode {
-code: "KEY-13",
-name: "UNLINKABLE",
-status: 409,
-description: "Raised when a key is asked to be minted as a claim and no address another machine reaches can go in its link.",
+    code: "KEY-13",
+    name: "UNLINKABLE",
+    status: 409,
+    description: "Raised when a key is asked to be minted as a claim and no address another machine reaches can go in its link.",
 };

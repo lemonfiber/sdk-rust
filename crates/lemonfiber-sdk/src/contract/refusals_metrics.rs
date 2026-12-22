@@ -11,6 +11,5 @@ pub const NO_SUCH_RANGE: crate::RefusalCode = crate::RefusalCode {
     code: "METRICS-2",
     name: "NO_SUCH_RANGE",
     status: 400,
-    description:
-        "Raised where a dashboard was asked to be drawn over a range outside what is kept.",
+    description: "Raised where a dashboard was asked to be drawn over a range outside what is kept.",
 };

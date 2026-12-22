@@ -7,7 +7,7 @@ use crate::events::{self, Events};
 use crate::files;
 use crate::household::{self, Words};
 use crate::names::is_type_name;
-use crate::{Refused, CONTRACT, STAMP};
+use crate::{CONTRACT, Refused, STAMP};
 
 pub const SPOKEN: u64 = 1;
 

@@ -14,7 +14,7 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
 use futures_util::stream as flowing;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::transport::{Failure, Method, Opened, Request, Response, Transport};
 use crate::{Address, Client, Credential};

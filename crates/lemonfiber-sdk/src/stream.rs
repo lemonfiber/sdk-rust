@@ -6,9 +6,9 @@ use tokio::time::Instant;
 
 use crate::contract::Payload;
 use crate::envelope::raw;
-use crate::line::{failed, Asked};
+use crate::line::{Asked, failed};
 use crate::refusal::refusal_of;
-use crate::sse::{Parser, LARGEST};
+use crate::sse::{LARGEST, Parser};
 use crate::transport::{Chunks, Failure, Response};
 use crate::{Client, Envelope, Error};
 

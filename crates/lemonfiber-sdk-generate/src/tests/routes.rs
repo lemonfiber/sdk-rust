@@ -1,10 +1,10 @@
 use std::collections::BTreeMap;
 use std::fs;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::{edited, laid_out, refuses, remove, set, tree, words, Outcome};
-use crate::{run, GENERATED};
+use super::{Outcome, edited, laid_out, refuses, remove, set, tree, words};
+use crate::{GENERATED, run};
 
 #[test]
 fn a_body_taken_at_a_route_with_a_name_in_it_is_written_for_the_routes_words() -> Outcome {
