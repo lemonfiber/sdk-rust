@@ -28,6 +28,9 @@ rcgen = { version = "0.14", default-features = false, features = ["crypto", "aws
 tempfile = "3.27.0"
 tokio-rustls = { version = "0.26.6", default-features = false, features = ["aws_lc_rs"] }
 
+# Lunarlight is taken at one full commit for every crate, until it publishes a release (ARCH-R964).
+lunarlight-sse = { git = "https://github.com/nightworksio/lunarlight", rev = "c0461419e49b7c99b2a6c4ca29c5d4f3cd245a31" }
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "deny"

@@ -23,7 +23,6 @@ mod push_endpoints;
 mod query;
 mod refusal;
 mod setup;
-mod sse;
 mod stream;
 mod transport;
 

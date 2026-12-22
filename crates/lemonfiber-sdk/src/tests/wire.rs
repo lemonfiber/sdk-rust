@@ -1,6 +1,7 @@
 use std::net::IpAddr;
 use std::time::Duration;
 
+use lunarlight_sse::{Error as StreamError, Event, Limits, Parser};
 use serde_json::json;
 
 use super::{Outcome, enveloped, problem};
@@ -12,7 +13,6 @@ use crate::error::{Refusal, RefusedBecause};
 use crate::open::kept;
 use crate::query::{located, segment};
 use crate::refusal::refusal_of;
-use crate::sse::{LARGEST, Parser};
 use crate::transport::{Failure, Method, Request, Response};
 use crate::{Address, CertificatePin, Credential, Error, File, Picture, RefusalCode, Resolve};
 
@@ -291,36 +291,46 @@ fn a_listed_code_is_found_and_another_is_not() {
 
 #[test]
 fn the_stream_is_read_whatever_way_its_lines_end_and_however_it_is_cut() -> Outcome {
-    let mut parser = Parser::new(64);
-    assert!(
-        parser
-            .push(b": heartbeat\r\n\r\nid: 1\revent: status\r")?
-            .is_empty()
-    );
-    let events = parser.push(b"\ndata: one\ndata:two\n\nid\n\n")?;
+    let fed = |limits: Limits, chunks: &[&str]| -> Result<Vec<Event>, StreamError> {
+        let mut parser = Parser::new(limits);
+        let mut events = Vec::new();
+        for chunk in chunks {
+            parser.feed(chunk.as_bytes(), &mut events)?;
+        }
+        Ok(events)
+    };
+    let small = Limits::new().line(64).event(64);
+    assert!(fed(small, &[": heartbeat\r\n\r\nid: 1\revent: status\r"])?.is_empty());
+    let events = fed(
+        small,
+        &[
+            ": heartbeat\r\n\r\nid: 1\revent: status\r",
+            "\ndata: one\ndata:two\n\nid\n\n",
+        ],
+    )?;
     assert_eq!(events.len(), 1);
     assert_eq!(
-        events
-            .first()
-            .map(|event| (event.id.as_deref(), event.data.as_str())),
+        events.first().map(|event| (event.id(), event.data())),
         Some((Some("1"), "one\ntwo"))
     );
-    let mut parser = Parser::new(8);
-    assert!(matches!(
-        parser.push(b"data: 123456789\n"),
-        Err(Error::Unreadable(_))
-    ));
-    let mut parser = Parser::new(12);
-    assert!(matches!(parser.push(b"data: 1234"), Ok(events) if events.is_empty()));
-    assert!(matches!(parser.push(b"56789"), Err(Error::Unreadable(_))));
-    assert_eq!(LARGEST, 16_777_216);
-    let mut parser = Parser::new(8);
-    assert!(matches!(parser.push(b"data: 12"), Ok(events) if events.is_empty()));
-    let events = parser.push(b"345678\n\n")?;
     assert_eq!(
-        events.first().map(|event| event.data.as_str()),
-        Some("12345678")
+        fed(Limits::new().event(8), &["data: 123456789\n"]),
+        Err(StreamError::EventTooLarge { limit: 8 })
     );
+    assert_eq!(
+        fed(Limits::new().line(12), &["data: 1234"]).map(|events| events.len()),
+        Ok(0)
+    );
+    assert_eq!(
+        fed(Limits::new().line(12), &["data: 1234", "56789"]),
+        Err(StreamError::LineTooLong { limit: 12 })
+    );
+    assert_eq!(
+        (Limits::new().most_line(), Limits::new().most_event()),
+        (16_777_216, 16_777_216)
+    );
+    let events = fed(Limits::new().event(8), &["data: 12", "345678\n\n"])?;
+    assert_eq!(events.first().map(|event| event.data()), Some("12345678"));
     Ok(())
 }
 

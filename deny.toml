@@ -63,8 +63,9 @@ deny = [
 
 [licenses]
 version = 2
-# Permissive licences we accept for dependencies. Our own crate is Hippocratic
-# (license-file), which does not constrain what deps may use.
+# The licences we accept for dependencies: permissive ones, and Lunarlight's,
+# LicenseRef-Hippocratic-3.0, which is this crate's own (ARCH-R975). Our own crate
+# is Hippocratic (license-file), which does not constrain what deps may use.
 # CDLA-Permissive-2.0 covers webpki-roots — Mozilla's CA root bundle that rustls
 # trusts by default. It is a permissive data licence for the certificate set, not
 # code we link, and carries no copyleft or attribution burden.
@@ -77,6 +78,7 @@ allow = [
   "Unicode-3.0",
   "Zlib",
   "CDLA-Permissive-2.0",
+  "LicenseRef-Hippocratic-3.0",
 ]
 confidence-threshold = 0.9
 # Our own workspace crates are Hippocratic (license-file); cargo-deny's
@@ -86,5 +88,6 @@ private = { ignore = true }
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
+allow-git = ["https://github.com/nightworksio/lunarlight"]
 # A git dependency is taken at a commit, never at a branch or a tag, which move (ARCH-R964).
 required-git-spec = "rev"
