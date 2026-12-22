@@ -1,3 +1,64 @@
+/// One proof that has to hold before a plugin is reported installed.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PluginProving {
+    /// What it asks, as the method and the path it is asked at.
+    pub asks: String,
+    /// What asking it came to, or nothing where it was not asked.
+    ///
+    /// Absent on a rehearsal, which asks nothing. That is a different fact from a
+    /// proof that was asked and established nothing, and the two must not read alike:
+    /// one is an account of what would happen, the other is a service that did not
+    /// answer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub came_to: Option<super::PluginVerdict>,
+    /// What it establishes, in one line.
+    pub establishes: String,
+    /// Which of the plugin's services it asks, where the manifest settles that.
+    ///
+    /// Nothing where it does not, which is a manifest the reader has already refused
+    /// — carried as an absence rather than as a guess, so that a report built from a
+    /// manifest nobody held to the reader says *this was not settled* instead of
+    /// naming whichever service came first.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub of: Option<String>,
+    /// The proof's id, which its verdict is reported against.
+    pub proof: String,
+    /// Why it is worth asserting.
+    pub why: String,
+}
+
+/// What an install puts at one path.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum PluginPuts {
+    /// A directory brought into being, which is where one service keeps its own
+    /// configuration.
+    #[serde(rename = "directory")]
+    Directory,
+    /// The project written again, holding the container lemonfiber derives for the
+    /// plugin.
+    #[serde(rename = "document")]
+    Document,
+    /// The key lemonfiber asks one of the plugin's adapters with, minted as it is
+    /// written and never shown.
+    #[serde(rename = "key")]
+    Key,
+    /// A service's own secrets file, readable by its owner alone, its values never shown.
+    #[serde(rename = "secrets")]
+    Secrets,
+    /// A file the plugin ships for one of its services, written where none is yet; one
+    /// naming a secret is readable by its owner alone and shown with its placeholders.
+    #[serde(rename = "starting")]
+    Starting,
+    /// The credentials an adapter reads its upstream's with, readable by its owner alone,
+    /// their values never shown.
+    #[serde(rename = "upstream")]
+    Upstream,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// How an installed service is reached, where it is reached at all.
 ///
 /// The tier is the arm, so the label a tier earns lives only in the arm entitled to
@@ -827,65 +888,4 @@ pub struct ProblemStep {
     pub recipe: String,
     /// The step's id within it.
     pub step: String,
-}
-
-/// Which of a quality profile's two limits a change is to.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum ProfileLimit {
-    /// The least total a release must score to be taken.
-    #[serde(rename = "minimum")]
-    Minimum,
-    /// The total past which nothing is upgraded.
-    #[serde(rename = "cutoff")]
-    Cutoff,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// A programme on a channel.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Programme {
-    /// Its certificate, as the server holds it, where it has one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub certificate: Option<String>,
-    /// When it ends, where the server knows.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ends: Option<super::Instant>,
-    /// What it is called.
-    pub title: String,
-}
-
-/// Whether an automation works, in the one shape every automation's read carries it.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Proof {
-    /// What it ran against, named.
-    pub against: String,
-    /// When it last ran, in whole Unix seconds; absent where it never has.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub checked: Option<u64>,
-    /// What the proof came to.
-    pub state: super::ProofState,
-    /// Why it is not working, in the operator's words; absent where it is.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub why: Option<String>,
-}
-
-/// What a proof came to.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum ProofState {
-    /// It held against real data.
-    #[serde(rename = "working")]
-    Working,
-    /// It has not held, or has not run.
-    #[serde(rename = "unproven")]
-    Unproven,
-    /// It could not be told.
-    #[serde(rename = "unknown")]
-    Unknown,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
 }

@@ -330,6 +330,9 @@ pub struct StackStanding {
     /// machine has nowhere to keep one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stack: Option<String>,
+    /// Each of a household member's own acts a service carrying a mark stalls, by the core
+    /// capability it fills, until the mark is cleared.
+    pub stalled: Vec<super::MemberAct>,
     /// Each setting a command is refused without that is off on this machine.
     pub switched_off: Vec<String>,
     /// Whether a way to be told is configured.
@@ -486,6 +489,16 @@ pub enum Stall {
     Unrecognised(String),
 }
 
+/// One of a household member's own acts not working right now, and what they are told.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct StalledAct {
+    /// The act.
+    pub act: super::MemberAct,
+    /// That it is not working right now and whoever runs the house has been told, with
+    /// what the member can do, in the household's words.
+    pub obstacle: super::Obstacle,
+}
+
 /// Where a proposed change stands once it has been read against what is in force.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -585,6 +598,13 @@ pub struct StatusReport {
     pub filtered: Vec<super::Filtered>,
     /// The forms asked about; empty means the whole stack was.
     pub forms: Vec<String>,
+    /// Each mark a proof owed a service that did not hold left on it, those left running
+    /// first: whether the service was stopped again or left running and why, with each
+    /// such proof and what it came to.
+    ///
+    /// Beside the services, as what waits is, because a service stopped again may have no
+    /// container to be listed by.
+    pub marked: Vec<super::PluginMark>,
     /// Each run-and-exit service, with how its last run ended.
     ///
     /// Apart from the services, which are kept running: one of these has a container

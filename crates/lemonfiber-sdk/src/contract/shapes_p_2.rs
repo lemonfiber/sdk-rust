@@ -501,15 +501,17 @@ pub struct PluginInstalled {
     /// The SHA-256 of the manifest it was installed from, in lower-case hexadecimal.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub manifest: Option<String>,
+    /// Each mark a proof owed one of its services that did not hold left on that service.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub marked: Option<Vec<super::PluginMark>>,
     /// What the plugin calls itself, for a person to read.
     ///
     /// Absent on a record written before it was kept, and never filled in from the id:
     /// a name is the author's, and one made up here would be lemonfiber's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    /// Each of its proofs, by its id, asked of a service held back until the operator gives
-    /// what it needs when it was installed or updated: asked by the act that gives the last
-    /// of that and starts it, and owed until one asks it and it holds.
+    /// Each of its proofs, by its id, asked of a service an install or an update held back:
+    /// owed until an act that starts that service asks it and it holds.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owed: Option<Vec<String>>,
     /// The plugin's id: the name it is installed and journalled under.
@@ -646,6 +648,65 @@ pub struct PluginInstalls {
     /// every other run's report would otherwise be as large as the one run that updates.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub update: Option<super::PluginUpdate>,
+}
+
+/// What a proof owed a service that did not hold left on it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PluginMark {
+    /// Each proof owed it that did not hold, with what asking it came to: at least one.
+    ///
+    /// The operator's alone, by the per-run token or the operator's session: absent to every
+    /// other credential, which is not that none failed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proofs: Option<Vec<super::PluginMarkedProof>>,
+    /// The service it is on.
+    pub service: String,
+    /// Whether it was stopped again, or left running and why.
+    pub stands: super::PluginMarkStands,
+}
+
+/// Where a marked service was left.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "is")]
+#[non_exhaustive]
+pub enum PluginMarkStands {
+    /// Stopped again.
+    #[serde(rename = "stopped")]
+    Stopped,
+    /// Still running, because it could not be stopped again.
+    #[serde(rename = "running")]
+    Running {
+        /// Why it could not be stopped.
+        ///
+        /// The operator's alone, as the proofs a mark names are: absent to every other
+        /// credential, which is not that there was no reason.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        because: Option<String>,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<PluginMarkStands, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for PluginMarkStands {
+    const TAG: Option<&str> = Some("is");
+    const KNOWN: &[&str] = &["stopped", "running"];
+}
+
+/// One proof a mark names, with what asking it came to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PluginMarkedProof {
+    /// What asking it came to.
+    pub came_to: super::PluginVerdict,
+    /// What it establishes, in one line.
+    pub establishes: String,
+    /// Which of the plugin's services it asks.
+    pub of: String,
+    /// The proof's id.
+    pub proof: String,
 }
 
 /// One answer a plugin's adapter gave outside a contract it speaks.
@@ -825,67 +886,6 @@ pub enum PluginPlaceholderForm {
     /// bcrypt of the value at cost 10 under a fresh salt, written `$2b$10$…`.
     #[serde(rename = "bcrypt")]
     Bcrypt,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// One proof that has to hold before a plugin is reported installed.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct PluginProving {
-    /// What it asks, as the method and the path it is asked at.
-    pub asks: String,
-    /// What asking it came to, or nothing where it was not asked.
-    ///
-    /// Absent on a rehearsal, which asks nothing. That is a different fact from a
-    /// proof that was asked and established nothing, and the two must not read alike:
-    /// one is an account of what would happen, the other is a service that did not
-    /// answer.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub came_to: Option<super::PluginVerdict>,
-    /// What it establishes, in one line.
-    pub establishes: String,
-    /// Which of the plugin's services it asks, where the manifest settles that.
-    ///
-    /// Nothing where it does not, which is a manifest the reader has already refused
-    /// — carried as an absence rather than as a guess, so that a report built from a
-    /// manifest nobody held to the reader says *this was not settled* instead of
-    /// naming whichever service came first.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub of: Option<String>,
-    /// The proof's id, which its verdict is reported against.
-    pub proof: String,
-    /// Why it is worth asserting.
-    pub why: String,
-}
-
-/// What an install puts at one path.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum PluginPuts {
-    /// A directory brought into being, which is where one service keeps its own
-    /// configuration.
-    #[serde(rename = "directory")]
-    Directory,
-    /// The project written again, holding the container lemonfiber derives for the
-    /// plugin.
-    #[serde(rename = "document")]
-    Document,
-    /// The key lemonfiber asks one of the plugin's adapters with, minted as it is
-    /// written and never shown.
-    #[serde(rename = "key")]
-    Key,
-    /// A service's own secrets file, readable by its owner alone, its values never shown.
-    #[serde(rename = "secrets")]
-    Secrets,
-    /// A file the plugin ships for one of its services, written where none is yet; one
-    /// naming a secret is readable by its owner alone and shown with its placeholders.
-    #[serde(rename = "starting")]
-    Starting,
-    /// The credentials an adapter reads its upstream's with, readable by its owner alone,
-    /// their values never shown.
-    #[serde(rename = "upstream")]
-    Upstream,
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),
