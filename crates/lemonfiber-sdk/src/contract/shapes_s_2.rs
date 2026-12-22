@@ -226,7 +226,7 @@ pub enum ServiceValue {
 }
 
 /// What a caller offers at the door.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SessionBody {
     /// The claim token an invitation's join link carries, where this is a claim.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -239,12 +239,29 @@ pub struct SessionBody {
     pub password: String,
 }
 
+impl std::fmt::Debug for SessionBody {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SessionBody")
+            .field("name", &self.name)
+            .finish_non_exhaustive()
+    }
+}
+
 /// What a caller sends to the door: nothing to ask for a code, the handle to finish one.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SessionCodeBody {
     /// The handle a code was answered with, where this finishes signing in by it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub waiting: Option<String>,
+}
+
+impl std::fmt::Debug for SessionCodeBody {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SessionCodeBody")
+            .finish_non_exhaustive()
+    }
 }
 
 /// Whether this stack is set up.
@@ -640,7 +657,7 @@ pub enum SetupAnswerBody {
 }
 
 /// The egress guard's settings and secrets, as setup's VPN step was answered with them.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SetupGuarded {
     /// Each of its secrets given, by the name the secret store holds it under, with its
     /// value.
@@ -649,6 +666,15 @@ pub struct SetupGuarded {
     /// Each of its settings given, by name, with its value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub settings: Option<std::collections::BTreeMap<String, String>>,
+}
+
+impl std::fmt::Debug for SetupGuarded {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SetupGuarded")
+            .field("settings", &self.settings)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Where the house is: the zone the stack runs in and the house's language and region.
@@ -852,44 +878,4 @@ pub enum Shown {
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),
-}
-
-/// A code to sign in by, or the sign-in by a code still waiting.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SignInCode {
-    /// Where the member approves the code, where one was just asked for.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub approve_at: Option<String>,
-    /// The code the member enters where they approve it, where one was just asked for.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub code: Option<String>,
-    /// When the code lapses.
-    pub lapses_at: super::Instant,
-    /// The handle that finishes signing in by the code.
-    pub waiting: String,
-}
-
-/// What signing out came to.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SignedOut {
-    /// Whether a session this run held was ended.
-    pub ended: bool,
-}
-
-/// Who a plugin's images are named as signed by: a key or a keyless identity.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[serde(untagged)]
-pub enum Signer {
-    /// A P-256 public key, as SPKI PEM, checked by its signature alone.
-    Shape1(Box<super::SignerShape1>),
-    /// A Sigstore keyless identity: the OIDC issuer, the certificate subject it issued
-    /// to, and the source repository the certificate names the build as running in.
-    Shape2(Box<super::SignerShape2>),
-}
-
-/// A P-256 public key, as SPKI PEM, checked by its signature alone.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct SignerShape1 {
-    /// The key, PEM-armoured.
-    pub pem: String,
 }

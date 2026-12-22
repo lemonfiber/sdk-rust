@@ -4,6 +4,7 @@ use std::io::Write as _;
 use std::process::{Command, Output, Stdio};
 
 use crate::artefact::{Artefact, Read, METHODS};
+use crate::concealed::{holding, shown};
 use crate::names::{answer_type, field, literal, pascal, read_type, screaming};
 use crate::schema::{Body, Field, Holds, Shape, Shaped, Ty, Variant, UNRECOGNISED};
 use crate::Refused;
@@ -51,6 +52,7 @@ pub fn files(artefact: &Artefact, shaped: &Shaped) -> Result<Vec<(String, String
         ("routes", routes(artefact)),
         ("events", event_kinds(artefact)),
         ("household_words", household_words(artefact)),
+        ("concealed", crate::concealed::module(shaped)),
     ];
     let mut written: Vec<(String, String)> = lists
         .into_iter()
@@ -229,7 +231,7 @@ fn shape_of(shape: &Shape, open: bool) -> String {
     );
     match &shape.body {
         Body::Struct(fields) => {
-            let held = fields.iter().any(|field| field.secret);
+            let held = holding(fields);
             let derives = if held { HOLDING } else { DERIVES };
             let _ = writeln!(text, "{derives}\npub struct {} {{", shape.name);
             for field in fields {
@@ -288,7 +290,7 @@ fn debugged(name: &str, fields: &[Field]) -> String {
         let _ = writeln!(
             text,
             ".field({}, &self.{})",
-            literal(field.ident.trim_start_matches("r#")),
+            literal(shown(field)),
             field.ident
         );
     }
@@ -369,7 +371,7 @@ fn root(artefact: &Artefact, shaped: &Shaped, modules: &Modules) -> String {
                     //! from the contract artefact taken from the lemonfiber revision [`REVISION`] names.\n\
                     //! `just generate` writes this module, and CI refuses it where it differs from\n\
                     //! what that writes.\n\n\
-                    mod action_names;\npub mod events;\npub mod household_words;\npub mod key_callable;\nmod refusal_list;\npub mod routes;\n"
+                    mod action_names;\npub mod events;\npub mod household_words;\npub mod key_callable;\nmod refusal_list;\npub mod routes;\n#[cfg(test)]\npub(crate) mod concealed;\n"
         .to_owned();
     text.push_str(&each(&modules.reads, "mod ", ";"));
     text.push_str(&each(&modules.actions, "mod ", ";"));
@@ -440,7 +442,7 @@ fn segments_of(read: &Read) -> Vec<&str> {
         .collect()
 }
 
-fn listed(words: &[&str]) -> String {
+pub fn listed(words: &[&str]) -> String {
     words
         .iter()
         .map(|word| literal(word))
@@ -569,15 +571,20 @@ fn reads(artefact: &Artefact, shaped: &Shaped) -> Result<Groups, Refused> {
 fn actions(shaped: &Shaped) -> Groups {
     let mut groups = Groups::new();
     for action in &shaped.actions {
-        let held = action.fields.iter().any(|field| field.secret);
+        let held = holding(&action.fields);
         let derives = match (held, action.defaulted) {
             (false, true) => "Debug, Clone, Default, PartialEq, serde::Serialize",
             (false, false) => "Debug, Clone, PartialEq, serde::Serialize",
             (true, true) => "Clone, Default, PartialEq, serde::Serialize",
             (true, false) => "Clone, PartialEq, serde::Serialize",
         };
+        let read = if held {
+            "#[cfg_attr(test, derive(serde::Deserialize))]\n"
+        } else {
+            ""
+        };
         let mut text = format!(
-            "/// `POST /api/actions/{}`.\n#[derive({derives})]\npub struct {} {{\n",
+            "/// `POST /api/actions/{}`.\n#[derive({derives})]\n{read}pub struct {} {{\n",
             action.name, action.ident
         );
         for field in &action.fields {

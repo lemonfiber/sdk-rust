@@ -22,6 +22,8 @@ mod actions_s;
 mod actions_t;
 mod actions_u;
 mod actions_w;
+#[cfg(test)]
+pub(crate) mod concealed;
 pub mod events;
 pub mod household_words;
 pub mod key_callable;
@@ -248,7 +250,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "feb52e25b6c3f769f311aab5fa530a1faeba9ca6";
+pub const REVISION: &str = "01a79a1b71d145d7681cbce5439282861bb855c1";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[

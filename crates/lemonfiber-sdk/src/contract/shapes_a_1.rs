@@ -460,7 +460,7 @@ pub struct Address {
 /// The ending is carried rather than left for a client to work out, because a client
 /// that guessed would be a second opinion about who is admitted — and the two would
 /// disagree on the day somebody's clock is wrong.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Admitted {
     /// The household member this session is for, where it is a member's.
     ///
@@ -476,6 +476,17 @@ pub struct Admitted {
     pub token: String,
     /// When it stops being one.
     pub until: super::Instant,
+}
+
+impl std::fmt::Debug for Admitted {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Admitted")
+            .field("member", &self.member)
+            .field("name", &self.name)
+            .field("until", &self.until)
+            .finish_non_exhaustive()
+    }
 }
 
 /// What adopting a setup already here came to, or would come to.

@@ -533,7 +533,7 @@ pub struct MigrationReport {
 ///
 /// The only document that ever carries the secret. Every surface that renders it does so
 /// once, and nothing here writes it down.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MintedKey {
     /// Where a client on another machine reaches the stack: the `https` address it was
     /// last served at on the network. Absent where it has never been served that way.
@@ -555,6 +555,20 @@ pub struct MintedKey {
     pub scope: String,
     /// The secret, sent in `X-Lemonfiber-Token`. It is not shown again.
     pub secret: super::Secret,
+}
+
+impl std::fmt::Debug for MintedKey {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("MintedKey")
+            .field("address", &self.address)
+            .field("caution", &self.caution)
+            .field("name", &self.name)
+            .field("pin", &self.pin)
+            .field("purpose", &self.purpose)
+            .field("scope", &self.scope)
+            .finish_non_exhaustive()
+    }
 }
 
 /// One tracked item that lacks a wanted language.

@@ -1,5 +1,6 @@
 /// `POST /api/actions/play`.
-#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+#[derive(Clone, Default, PartialEq, serde::Serialize)]
+#[cfg_attr(test, derive(serde::Deserialize))]
 pub struct PlayAction {
     /// The id a player keeps for the device it plays on, which a grant, a browser's play
     /// and a channel opened for a browser open a session for.
@@ -23,6 +24,17 @@ impl crate::Action for PlayAction {
     const NAME: &str = "play";
     const REHEARSAL: bool = true;
     const CONSENT: &[&str] = &[];
+}
+
+impl std::fmt::Debug for PlayAction {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PlayAction")
+            .field("device", &self.device)
+            .field("id", &self.id)
+            .field("dry_run", &self.dry_run)
+            .finish_non_exhaustive()
+    }
 }
 
 /// `POST /api/actions/playback-stats-backfill`.
@@ -54,7 +66,8 @@ impl crate::Action for PlaybackStatsProveAction {
 }
 
 /// `POST /api/actions/plugin-install`.
-#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+#[derive(Clone, Default, PartialEq, serde::Serialize)]
+#[cfg_attr(test, derive(serde::Deserialize))]
 pub struct PluginInstallAction {
     /// What was read before answering — the offer a repair's yes was read in, the
     /// listing a restore's was, what a replacement would stop — as it named itself.
@@ -94,6 +107,20 @@ impl crate::Action for PluginInstallAction {
     const NAME: &str = "plugin-install";
     const REHEARSAL: bool = true;
     const CONSENT: &[&str] = &["offer", "approved", "declined"];
+}
+
+impl std::fmt::Debug for PluginInstallAction {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PluginInstallAction")
+            .field("offer", &self.offer)
+            .field("source", &self.source)
+            .field("signers", &self.signers)
+            .field("approved", &self.approved)
+            .field("declined", &self.declined)
+            .field("dry_run", &self.dry_run)
+            .finish_non_exhaustive()
+    }
 }
 
 /// `POST /api/actions/plugin-prove`.
@@ -141,7 +168,8 @@ impl crate::Action for PluginRemoveAction {
 }
 
 /// `POST /api/actions/plugin-run`.
-#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+#[derive(Clone, Default, PartialEq, serde::Serialize)]
+#[cfg_attr(test, derive(serde::Deserialize))]
 pub struct PluginRunAction {
     /// What was read before answering — the offer a repair's yes was read in, the
     /// listing a restore's was, what a replacement would stop — as it named itself.
@@ -174,8 +202,22 @@ impl crate::Action for PluginRunAction {
     const CONSENT: &[&str] = &["offer", "approved"];
 }
 
+impl std::fmt::Debug for PluginRunAction {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PluginRunAction")
+            .field("offer", &self.offer)
+            .field("plugin", &self.plugin)
+            .field("recipe", &self.recipe)
+            .field("approved", &self.approved)
+            .field("dry_run", &self.dry_run)
+            .finish_non_exhaustive()
+    }
+}
+
 /// `POST /api/actions/plugin-update`.
-#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+#[derive(Clone, Default, PartialEq, serde::Serialize)]
+#[cfg_attr(test, derive(serde::Deserialize))]
 pub struct PluginUpdateAction {
     /// What was read before answering — the offer a repair's yes was read in, the
     /// listing a restore's was, what a replacement would stop — as it named itself.
@@ -219,6 +261,21 @@ impl crate::Action for PluginUpdateAction {
     const NAME: &str = "plugin-update";
     const REHEARSAL: bool = true;
     const CONSENT: &[&str] = &["offer", "approved", "declined"];
+}
+
+impl std::fmt::Debug for PluginUpdateAction {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PluginUpdateAction")
+            .field("offer", &self.offer)
+            .field("plugin", &self.plugin)
+            .field("source", &self.source)
+            .field("signers", &self.signers)
+            .field("approved", &self.approved)
+            .field("declined", &self.declined)
+            .field("dry_run", &self.dry_run)
+            .finish_non_exhaustive()
+    }
 }
 
 /// `POST /api/actions/pull`.

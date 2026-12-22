@@ -37,7 +37,7 @@ fn an_action_taking_a_secret_is_debugged_without_it() -> Outcome {
     let restart = fs::read_to_string(root.path().join(GENERATED).join("actions_r.rs"))?;
 
     assert!(restart.contains(
-        "#[derive(Clone, Default, PartialEq, serde::Serialize)]\npub struct RestartAction {"
+        "#[derive(Clone, Default, PartialEq, serde::Serialize)]\n#[cfg_attr(test, derive(serde::Deserialize))]\npub struct RestartAction {"
     ));
     assert!(restart.contains("impl std::fmt::Debug for RestartAction {"));
     assert!(restart.contains(".field(\"forms\", &self.forms)"));
@@ -55,8 +55,9 @@ fn an_action_that_must_be_given_a_secret_has_no_default_and_is_debugged_without_
     run(&words(&["generate"]), root.path())?;
     let restart = fs::read_to_string(root.path().join(GENERATED).join("actions_r.rs"))?;
 
-    assert!(restart
-        .contains("#[derive(Clone, PartialEq, serde::Serialize)]\npub struct RestartAction {"));
+    assert!(restart.contains(
+        "#[derive(Clone, PartialEq, serde::Serialize)]\n#[cfg_attr(test, derive(serde::Deserialize))]\npub struct RestartAction {"
+    ));
     assert!(restart.contains("impl std::fmt::Debug for RestartAction {"));
     assert!(!restart.contains("&self.offer"));
     Ok(())
@@ -72,6 +73,50 @@ fn a_shape_holding_no_secret_keeps_its_derived_debug() -> Outcome {
         "#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]\npub struct StatusOfThings {"
     ));
     assert!(!shapes.contains("impl std::fmt::Debug for"));
+    let concealed = fs::read_to_string(root.path().join(GENERATED).join("concealed.rs"))?;
+    assert!(concealed.contains("pub(crate) const ALL: &[crate::tests::secrets::Holding] = &[];"));
+    Ok(())
+}
+
+#[test]
+fn every_type_holding_a_secret_is_listed_with_a_value_whose_every_secret_is_the_marker() -> Outcome
+{
+    let root = edited(|files| {
+        set(
+            "defs/Status_of_Things.json",
+            "/properties/as/x-lemonfiber-secret",
+            json!(true),
+        )(files);
+        set(
+            "actions/restart.json",
+            "/arguments/1/type/x-lemonfiber-secret",
+            json!(true),
+        )(files);
+    })?;
+    run(&words(&["generate"]), root.path())?;
+    let generated = root.path().join(GENERATED);
+    let concealed = fs::read_to_string(generated.join("concealed.rs"))?;
+
+    assert!(fs::read_to_string(generated.join("mod.rs"))?
+        .contains("#[cfg(test)]\npub(crate) mod concealed;"));
+    assert!(concealed.contains("pub(crate) const MARKER: &str = \"a-secret-never-shown\";"));
+    assert_eq!(
+        concealed
+            .matches("crate::tests::secrets::Holding {")
+            .count(),
+        2
+    );
+    assert!(concealed.contains(
+        "        name: \"RestartAction\",\n        shown: &[\"forms\", \"level\", \"sides\", \"dry_run\"],\n        secrets: &[\"offer\"],\n        json: RESTART_ACTION,\n        read: crate::tests::secrets::read::<super::actions::RestartAction>,\n"
+    ));
+    assert!(concealed.contains(
+        "const RESTART_ACTION: &str = \"{\\\"dry_run\\\":null,\\\"forms\\\":null,\\\"level\\\":null,\\\"offer\\\":\\\"a-secret-never-shown\\\",\\\"sides\\\":null}\";"
+    ));
+    assert!(concealed.contains(
+        "        secrets: &[\"as\"],\n        json: STATUS_OF_THINGS,\n        read: crate::tests::secrets::read::<super::StatusOfThings>,\n"
+    ));
+    assert!(concealed.contains("\\\"as\\\":\\\"a-secret-never-shown\\\""));
+    assert_eq!(concealed.matches("a-secret-never-shown").count(), 3);
     Ok(())
 }
 

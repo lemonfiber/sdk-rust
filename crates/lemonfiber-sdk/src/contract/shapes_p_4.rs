@@ -53,7 +53,7 @@ pub struct ProvenanceReport {
 /// records that the live login took before it was kept, since setup keeps no other.
 /// One an earlier version kept unproven carries it off, and the credential inventory
 /// reports that one as kept without being proven.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Provider {
     /// The provider's hostname.
     pub host: String,
@@ -70,6 +70,19 @@ pub struct Provider {
     /// Defaulted when it is absent, for the same reason the indexer's is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub validated: Option<bool>,
+}
+
+impl std::fmt::Debug for Provider {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Provider")
+            .field("host", &self.host)
+            .field("port", &self.port)
+            .field("tls", &self.tls)
+            .field("user", &self.user)
+            .field("validated", &self.validated)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Whether a client is fetching at all, where a cap made it a question.
@@ -104,7 +117,7 @@ pub struct PushEndpointListing {
 }
 
 /// What a registration is asked with.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PushEndpointsBody {
     /// The phone's `WebPush` secret, in base64url.
     pub auth: String,
@@ -114,6 +127,17 @@ pub struct PushEndpointsBody {
     pub name: String,
     /// The phone's `WebPush` public key, in base64url.
     pub p256dh: String,
+}
+
+impl std::fmt::Debug for PushEndpointsBody {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PushEndpointsBody")
+            .field("endpoint", &self.endpoint)
+            .field("name", &self.name)
+            .field("p256dh", &self.p256dh)
+            .finish_non_exhaustive()
+    }
 }
 
 /// The body a revocation takes.

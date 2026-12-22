@@ -34,7 +34,7 @@ pub struct InFlightReport {
 /// `validated` records that the live test accepted the key before this was kept, since
 /// setup keeps no other. One an earlier version kept unproven carries it off, and the
 /// credential inventory reports that one as kept without being proven.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Indexer {
     /// The API key it authenticates with.
     pub key: String,
@@ -46,6 +46,16 @@ pub struct Indexer {
     /// what was entered; what a test decided is not a caller's to assert.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub validated: Option<bool>,
+}
+
+impl std::fmt::Debug for Indexer {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Indexer")
+            .field("url", &self.url)
+            .field("validated", &self.validated)
+            .finish_non_exhaustive()
+    }
 }
 
 /// How one indexer answered a pass.
@@ -202,7 +212,7 @@ pub struct Inventory {
 /// the address to sign in at, the link the app opens, the address that declines it, and
 /// how long it stands. The address is the media server's, where a first password is set
 /// in a browser; the link sets it through the core instead.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Invitation {
     /// The one address to send them.
     ///
@@ -277,6 +287,25 @@ pub struct Invitation {
     /// week and hears nothing would otherwise have no way to learn the account is
     /// gone. On a rehearsal these are the ones that *would* be removed.
     pub withdrawn: Vec<String>,
+}
+
+impl std::fmt::Debug for Invitation {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Invitation")
+            .field("address", &self.address)
+            .field("applied", &self.applied)
+            .field("caution", &self.caution)
+            .field("hours", &self.hours)
+            .field("linked", &self.linked)
+            .field("name", &self.name)
+            .field("rehearsed", &self.rehearsed)
+            .field("standing", &self.standing)
+            .field("suspended", &self.suspended)
+            .field("unjoinable", &self.unjoinable)
+            .field("withdrawn", &self.withdrawn)
+            .finish_non_exhaustive()
+    }
 }
 
 /// What an invitation wrote on the account, in the household's own words.

@@ -5,6 +5,7 @@ mod examples;
 mod http;
 mod keys;
 mod push_endpoints;
+pub(crate) mod secrets;
 mod stream;
 mod unions;
 mod wire;

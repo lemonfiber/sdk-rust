@@ -8,7 +8,7 @@ use crate::envelope::{raw, Raw};
 use crate::Envelope;
 
 /// The vendored contract, as the generator reads it.
-fn contract() -> std::path::PathBuf {
+pub(super) fn contract() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contract/web-api")
 }
 
