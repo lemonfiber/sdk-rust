@@ -70,20 +70,8 @@ impl Scripted {
             sent.push(request);
         }
     }
-}
 
-impl Transport for Scripted {
-    async fn send(&self, request: Request) -> Result<Response, Failure> {
-        self.record(request);
-        self.0
-            .answers
-            .lock()
-            .ok()
-            .and_then(|mut answers| answers.pop_front())
-            .unwrap_or_else(|| Err(Failure::Unreachable("nothing scripted".to_owned())))
-    }
-
-    async fn open(&self, request: Request) -> Result<Opened, Failure> {
+    fn opened(&self, request: Request) -> Result<Opened, Failure> {
         self.record(request);
         let opening = self
             .0
@@ -102,6 +90,24 @@ impl Transport for Scripted {
                 Box::pin(chunks)
             },
         })
+    }
+}
+
+impl Transport for Scripted {
+    fn send(&self, request: Request) -> impl Future<Output = Result<Response, Failure>> + Send {
+        self.record(request);
+        std::future::ready(
+            self.0
+                .answers
+                .lock()
+                .ok()
+                .and_then(|mut answers| answers.pop_front())
+                .unwrap_or_else(|| Err(Failure::Unreachable("nothing scripted".to_owned()))),
+        )
+    }
+
+    fn open(&self, request: Request) -> impl Future<Output = Result<Opened, Failure>> + Send {
+        std::future::ready(self.opened(request))
     }
 }
 

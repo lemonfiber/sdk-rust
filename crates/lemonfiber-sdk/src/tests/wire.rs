@@ -292,10 +292,9 @@ fn a_listed_code_is_found_and_another_is_not() {
 #[test]
 fn the_stream_is_read_whatever_way_its_lines_end_and_however_it_is_cut() -> Outcome {
     let mut parser = Parser::new(64);
-    assert!(
-        parser
-            .push(b": heartbeat\r\n\r\nid: 1\revent: status\r")?
-            .is_empty()
+    assert_eq!(
+        parser.push(b": heartbeat\r\n\r\nid: 1\revent: status\r")?,
+        [] as [crate::sse::Event; 0]
     );
     let events = parser.push(b"\ndata: one\ndata:two\n\nid\n\n")?;
     assert_eq!(events.len(), 1);
