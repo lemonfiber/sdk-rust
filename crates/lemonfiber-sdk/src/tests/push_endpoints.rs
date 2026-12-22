@@ -80,7 +80,7 @@ async fn a_push_endpoint_name_no_path_can_carry_is_refused_before_sending() -> O
         client.remove_push_endpoint("..").await,
         Err(Error::Unsendable(_))
     ));
-    assert!(script.sent().is_empty());
+    assert_eq!(script.sent(), [] as [crate::transport::Request; 0]);
     Ok(())
 }
 
