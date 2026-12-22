@@ -333,7 +333,7 @@ fn the_stream_is_read_whatever_way_its_lines_end_and_however_it_is_cut() -> Outc
         (16_777_216, 16_777_216)
     );
     let events = fed(Limits::new().event(8), &["data: 12", "345678\n\n"])?;
-    assert_eq!(events.first().map(|event| event.data()), Some("12345678"));
+    assert_eq!(events.first().map(Event::data), Some("12345678"));
     Ok(())
 }
 
