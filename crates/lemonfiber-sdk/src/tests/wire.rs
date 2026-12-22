@@ -300,7 +300,10 @@ fn the_stream_is_read_whatever_way_its_lines_end_and_however_it_is_cut() -> Outc
         Ok(events)
     };
     let small = Limits::new().line(64).event(64);
-    assert!(fed(small, &[": heartbeat\r\n\r\nid: 1\revent: status\r"])?.is_empty());
+    assert_eq!(
+        fed(small, &[": heartbeat\r\n\r\nid: 1\revent: status\r"])?,
+        [] as [Event; 0]
+    );
     let events = fed(
         small,
         &[
