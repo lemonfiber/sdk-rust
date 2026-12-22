@@ -494,17 +494,15 @@ fn read_struct(read: &Read, name: &str, segments: &[&str]) -> String {
 }
 
 fn read_answer(read: &Read, shaped: &Shaped, answered: &mut BTreeSet<String>) -> (String, String) {
-    if let [kind] = read.kinds.as_slice() {
-        if let Some(Ty::Named(data)) = shaped.kinds.get(kind) {
-            let text = if answered.insert(data.clone()) {
-                format!(
-                    "impl crate::Answer for super::{data} {{\nconst TAGGED: bool = false;\n}}\n\n"
-                )
-            } else {
-                String::new()
-            };
-            return (format!("super::{data}"), text);
-        }
+    if let [kind] = read.kinds.as_slice()
+        && let Some(Ty::Named(data)) = shaped.kinds.get(kind)
+    {
+        let text = if answered.insert(data.clone()) {
+            format!("impl crate::Answer for super::{data} {{\nconst TAGGED: bool = false;\n}}\n\n")
+        } else {
+            String::new()
+        };
+        return (format!("super::{data}"), text);
     }
     let answer = answer_type(&read.path);
     let mut text = format!(
