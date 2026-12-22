@@ -73,11 +73,11 @@ fn every_value_the_contract_marks_secret_is_held_and_never_debugged() -> Outcome
                 .ok_or_else(|| format!("{name} is given no `{hidden}`"))?;
             assert!(
                 value.to_string().contains(MARKER),
-                "{name}: `{hidden}` is given no marker"
+                "{name}: a value it conceals is given no marker"
             );
             assert!(
                 kept.get(hidden) == Some(value),
-                "{name} does not hold `{hidden}` as given"
+                "{name} does not hold a value it conceals as given"
             );
         }
         assert!(
