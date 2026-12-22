@@ -103,6 +103,11 @@ pub struct Capabilities {
     /// has nowhere to keep one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stack: Option<String>,
+    /// Each of a household member's own acts not working right now because a service it
+    /// needs carries a mark, told in the household's words; absent to every other
+    /// credential, and while no mark stalls an act this member may do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stalled: Option<Vec<super::StalledAct>>,
 }
 
 /// What one capability comes to for the credential that asked.

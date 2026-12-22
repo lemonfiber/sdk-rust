@@ -184,6 +184,27 @@ pub struct MemberAccess {
     pub unrated: super::Unrated,
 }
 
+/// One of a household member's own acts a service the stack runs can stall.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum MemberAct {
+    /// Playing what the house holds.
+    #[serde(rename = "play")]
+    Play,
+    /// Asking for something.
+    #[serde(rename = "ask")]
+    Ask,
+    /// Watching live TV.
+    #[serde(rename = "live-tv")]
+    LiveTv,
+    /// Signing in.
+    #[serde(rename = "sign-in")]
+    SignIn,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// What one member may ask for, where the request service could be asked.
 ///
 /// Both counts, because the service keeps them apart and folding them would report a

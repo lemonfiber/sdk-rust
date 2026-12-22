@@ -1,3 +1,64 @@
+/// Which of a quality profile's two limits a change is to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum ProfileLimit {
+    /// The least total a release must score to be taken.
+    #[serde(rename = "minimum")]
+    Minimum,
+    /// The total past which nothing is upgraded.
+    #[serde(rename = "cutoff")]
+    Cutoff,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// A programme on a channel.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Programme {
+    /// Its certificate, as the server holds it, where it has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub certificate: Option<String>,
+    /// When it ends, where the server knows.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ends: Option<super::Instant>,
+    /// What it is called.
+    pub title: String,
+}
+
+/// Whether an automation works, in the one shape every automation's read carries it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Proof {
+    /// What it ran against, named.
+    pub against: String,
+    /// When it last ran, in whole Unix seconds; absent where it never has.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checked: Option<u64>,
+    /// What the proof came to.
+    pub state: super::ProofState,
+    /// Why it is not working, in the operator's words; absent where it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
+}
+
+/// What a proof came to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum ProofState {
+    /// It held against real data.
+    #[serde(rename = "working")]
+    Working,
+    /// It has not held, or has not run.
+    #[serde(rename = "unproven")]
+    Unproven,
+    /// It could not be told.
+    #[serde(rename = "unknown")]
+    Unknown,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// One consumer, and how far the rotation reached it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Propagation {
