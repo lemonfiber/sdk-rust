@@ -290,6 +290,10 @@ pub struct SettingChange {
     pub agreement: String,
     /// Whether it was written.
     pub applied: bool,
+    /// Every service held back that the change releases while no running form holds it,
+    /// which the next start of a form holding it starts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deferred: Option<Vec<String>>,
     /// Each proof owed a service it starts, with what asking it came to.
     pub proved: Vec<super::PluginProving>,
     /// Every service whose entry the change regenerates.
