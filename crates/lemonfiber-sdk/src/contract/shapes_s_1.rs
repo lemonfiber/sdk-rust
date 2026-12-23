@@ -239,6 +239,10 @@ pub type Secret = String;
 /// A secret the operator entered for a service waiting for it, never with its value.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SecretEntered {
+    /// Every service held back that it releases while no running form holds it, which the
+    /// next start of a form holding it starts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deferred: Option<Vec<String>>,
     /// Whether a value is held now: false only on a rehearsal, which keeps nothing.
     pub held: bool,
     /// Each proof owed a service it starts, with what asking it came to.
