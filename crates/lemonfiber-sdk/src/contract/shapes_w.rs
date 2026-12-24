@@ -150,6 +150,13 @@ pub enum Wanted {
         /// That service.
         service: String,
     },
+    /// The service of its plugin it runs beside, which is held back itself: the one it is
+    /// declared `with`, or the first of those naming it in `joins`.
+    #[serde(rename = "beside")]
+    Beside {
+        /// That service.
+        service: String,
+    },
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged, deserialize_with = "crate::open::unrecognised::<Wanted, _>")]
     Unrecognised(serde_json::Value),
@@ -157,7 +164,7 @@ pub enum Wanted {
 
 impl crate::open::Tags for Wanted {
     const TAG: Option<&str> = Some("kind");
-    const KNOWN: &[&str] = &["setting", "secret", "service"];
+    const KNOWN: &[&str] = &["setting", "secret", "service", "beside"];
 }
 
 /// Which path an entry point's monitor watches.

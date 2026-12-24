@@ -375,6 +375,11 @@ pub struct StackUpdateReport {
     /// say that it is still down.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub halted: Option<String>,
+    /// Each service a change moves that the stack holds back, so the run moved none of
+    /// them: each stays a change the next update offers, and its first start runs it on
+    /// the release it is pinned to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub held: Option<Vec<String>>,
     /// What the download clients are still working on, named so an operator can
     /// tell whether the thing they have been waiting for is among them.
     pub in_flight: Vec<String>,
@@ -880,16 +885,4 @@ pub struct StuckEntry {
     pub stage: super::Stage,
     /// The item's title — the term a `trace` searches by.
     pub title: String,
-}
-
-/// The items whose downloads are stuck, across the curators — the landing point for "N
-/// items stuck" that queue health reports, each entry naming the item so the operator
-/// goes straight to its per-item trace rather than to a count to investigate.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StuckReport {
-    /// Whether a curator's queue could not be read, so the list may be short — reported
-    /// rather than read as "nothing stuck", the same honesty a trace keeps.
-    pub incomplete: bool,
-    /// The stuck items, each linkable to its trace.
-    pub items: Vec<super::StuckEntry>,
 }

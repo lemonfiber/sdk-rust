@@ -1,3 +1,15 @@
+/// The items whose downloads are stuck, across the curators — the landing point for "N
+/// items stuck" that queue health reports, each entry naming the item so the operator
+/// goes straight to its per-item trace rather than to a count to investigate.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct StuckReport {
+    /// Whether a curator's queue could not be read, so the list may be short — reported
+    /// rather than read as "nothing stuck", the same honesty a trace keeps.
+    pub incomplete: bool,
+    /// The stuck items, each linkable to its trace.
+    pub items: Vec<super::StuckEntry>,
+}
+
 /// One service standing in for another, worked out before anything is written.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Substitution {
