@@ -261,6 +261,7 @@ pub const ALL: &[crate::RefusalCode] = &[
     super::refusals::SERVICE_UNFENCED,
     super::refusals::SERVICE_UNEGRESSED,
     super::refusals::SERVICE_OWED,
+    super::refusals::SERVICE_WAITING,
     super::refusals::ROOT_REFUSED,
     super::refusals::MOVED_FOR_GOOD,
     super::refusals::UPDATE_MOVED,

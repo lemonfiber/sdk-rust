@@ -112,3 +112,11 @@ pub const SERVICE_OWED: crate::RefusalCode = crate::RefusalCode {
     description:
         "Raised where a start or a restart names a service held back until a proof owed it holds.",
 };
+
+/// `STACK-21`: Raised where a start or a restart names a service held back until the operator gives what it needs to start.
+pub const SERVICE_WAITING: crate::RefusalCode = crate::RefusalCode {
+code: "STACK-21",
+name: "SERVICE_WAITING",
+status: 409,
+description: "Raised where a start or a restart names a service held back until the operator gives what it needs to start.",
+};

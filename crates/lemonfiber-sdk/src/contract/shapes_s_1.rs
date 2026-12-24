@@ -829,6 +829,9 @@ pub struct ServiceFields {
     /// Who it runs as, where declared.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub user_mode: Option<super::ServiceUserModeWritten>,
+    /// The other service of its plugin it runs only beside.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub with: Option<String>,
 }
 
 /// The two variables an image reads the operator's uid and gid from.
