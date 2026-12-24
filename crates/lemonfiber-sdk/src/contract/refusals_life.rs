@@ -70,3 +70,11 @@ name: "PULL_THROTTLED",
 status: 503,
 description: "Raised when a registry went on refusing an image for its rate limit after every run again of the start, fetch or run that pulls it.",
 };
+
+/// `LIFE-17`: Raised when a start finds a directory of the stack's own on the way to a service's mount source that is another user's.
+pub const MOUNT_UNOWNED: crate::RefusalCode = crate::RefusalCode {
+code: "LIFE-17",
+name: "MOUNT_UNOWNED",
+status: 409,
+description: "Raised when a start finds a directory of the stack's own on the way to a service's mount source that is another user's.",
+};
