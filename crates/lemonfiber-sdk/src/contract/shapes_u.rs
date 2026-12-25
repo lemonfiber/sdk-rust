@@ -1,3 +1,31 @@
+/// A part lemonfiber's record says it holds that a start could not check, left running:
+/// its adapter could not be asked, did not answer, or did not say for certain who holds it
+/// within the start's patience.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Unchecked {
+    /// The service speaking `owner.claim` in front of it, which was asked who holds it.
+    pub adapter: String,
+    /// The service left running.
+    pub service: String,
+    /// Why who holds it could not be checked.
+    pub why: String,
+}
+
+/// A part a first start could not claim, stopped again unless `unstopped` names it still
+/// running.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Unclaimed {
+    /// The service speaking `owner.claim` in front of it, which was asked to claim it; none
+    /// where what is installed or what is held back could not be read to find it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub adapter: Option<String>,
+    /// The service nobody it trusts holds.
+    pub service: String,
+    /// Why it is not lemonfiber's: open still, a claim that failed, an adapter that did not
+    /// answer, or what would say so could not be read.
+    pub why: String,
+}
+
 /// What a monitor was asked to watch, what it watches instead, and why.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Unconfigured {

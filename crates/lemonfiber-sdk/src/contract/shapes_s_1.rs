@@ -239,6 +239,11 @@ pub type Secret = String;
 /// A secret the operator entered for a service waiting for it, never with its value.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SecretEntered {
+    /// Each claim the first start of a service it starts asked, as a seed reports one: a
+    /// part somebody else holds reads as refused and was left running. On a rehearsal, each
+    /// claim it would ask.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub claimed: Option<Vec<super::Wiring>>,
     /// Every service held back that it releases while no running form holds it, which the
     /// next start of a form holding it starts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -260,6 +265,10 @@ pub struct SecretEntered {
     /// could not be kept, where it could not.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unasked: Option<String>,
+    /// Each part lemonfiber's record says it holds that its start left running, since who
+    /// holds it could not be checked, with the adapter asked and why.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unchecked: Option<Vec<super::Unchecked>>,
     /// Why the services it restarts or starts were not, where they were not.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unrestarted: Option<String>,
@@ -864,29 +873,4 @@ pub struct ServiceMount {
     pub ro: Option<bool>,
     /// The absolute path inside the container.
     pub to: String,
-}
-
-/// The network a service runs inside instead of its own, its filler's, a fence's or the
-/// egress guard's it fronts, or the sibling it carries out of the machine.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct ServiceNetwork {
-    /// The service of its own plugin it carries out of the machine, holding nothing, where
-    /// it is that service's egress.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub egress_for: Option<String>,
-    /// Whether it fetches whatever address it is handed, and so runs inside a fence that
-    /// refuses every private address.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub fenced: Option<bool>,
-    /// Whether it runs inside the network of the egress guard it fronts, with none of its
-    /// own.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub fronted: Option<bool>,
-    /// Whether it is held inside the stack, behind a fence passing only what is inside its
-    /// own networks.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub internal: Option<bool>,
-    /// The capability whose filler's network it runs inside.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub via: Option<String>,
 }

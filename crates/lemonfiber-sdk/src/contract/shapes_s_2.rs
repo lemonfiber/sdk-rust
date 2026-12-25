@@ -1,3 +1,28 @@
+/// The network a service runs inside instead of its own, its filler's, a fence's or the
+/// egress guard's it fronts, or the sibling it carries out of the machine.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ServiceNetwork {
+    /// The service of its own plugin it carries out of the machine, holding nothing, where
+    /// it is that service's egress.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub egress_for: Option<String>,
+    /// Whether it fetches whatever address it is handed, and so runs inside a fence that
+    /// refuses every private address.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fenced: Option<bool>,
+    /// Whether it runs inside the network of the egress guard it fronts, with none of its
+    /// own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fronted: Option<bool>,
+    /// Whether it is held inside the stack, behind a fence passing only what is inside its
+    /// own networks.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub internal: Option<bool>,
+    /// The capability whose filler's network it runs inside.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub via: Option<String>,
+}
+
 /// How tightly the container is held.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
@@ -290,6 +315,11 @@ pub struct SettingChange {
     pub agreement: String,
     /// Whether it was written.
     pub applied: bool,
+    /// Each claim the first start of a service it starts asked, as a seed reports one: a
+    /// part somebody else holds reads as refused and was left running. On a rehearsal, each
+    /// claim it would ask.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub claimed: Option<Vec<super::Wiring>>,
     /// Every service held back that the change releases while no running form holds it,
     /// which the next start of a form holding it starts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -312,6 +342,10 @@ pub struct SettingChange {
     /// could not be kept, where it could not.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unasked: Option<String>,
+    /// Each part lemonfiber's record says it holds that its start left running, since who
+    /// holds it could not be checked, with the adapter asked and why.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unchecked: Option<Vec<super::Unchecked>>,
     /// Why the services it restarts were not restarted, where they were not.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unrestarted: Option<String>,
@@ -852,34 +886,4 @@ pub struct Sharing {
     /// The zone the clients read those hours in, where the stack says.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zone: Option<String>,
-}
-
-/// How far a claim has been shown.
-///
-/// The four the vocabulary's own states name. `Claimed` is not a weaker
-/// `Demonstrated`: it is what a declaration is before anything has asked the service,
-/// which is a fact about this moment rather than about the service.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum Shown {
-    /// A service declares it, and nothing has asked the service yet.
-    #[serde(rename = "claimed")]
-    Claimed,
-    /// The probes ran and passed against the evidence the report names.
-    ///
-    /// Which is not the same claim in each case, and the report is where the two are
-    /// told apart: a recording that answers is evidence about a moment somebody wrote
-    /// down, and a service that answers is evidence about the service. This word alone
-    /// does not distinguish them and must not be read as though it did.
-    #[serde(rename = "demonstrated")]
-    Demonstrated,
-    /// The probes could not be run. The claim stands unverified and is not met.
-    #[serde(rename = "unproven")]
-    Unproven,
-    /// The probes ran and failed. The claim is false.
-    #[serde(rename = "refuted")]
-    Refuted,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
 }
