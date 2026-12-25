@@ -1,11 +1,11 @@
 use std::path::Path;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::{client, reply, Outcome, Scripted};
+use super::{Outcome, Scripted, client, reply};
 use crate::contract::PushEndpointsBody;
 use crate::transport::Method;
-use crate::{base64url, Error};
+use crate::{Error, base64url};
 
 const ADDRESS: &str = "https://push.example/send/a-phone";
 
@@ -80,7 +80,7 @@ async fn a_push_endpoint_name_no_path_can_carry_is_refused_before_sending() -> O
         client.remove_push_endpoint("..").await,
         Err(Error::Unsendable(_))
     ));
-    assert!(script.sent().is_empty());
+    assert_eq!(script.sent(), [] as [crate::transport::Request; 0]);
     Ok(())
 }
 

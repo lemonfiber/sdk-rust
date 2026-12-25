@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use serde_json::json;
 
-use super::{client, enveloped, listing, loopback, problem, reply, started, Outcome, Scripted};
+use super::{Outcome, Scripted, client, enveloped, listing, loopback, problem, reply, started};
 use crate::contract::actions::{DiagnoseAction, RestartAction};
 use crate::contract::reads::{
     AskableIdPosterRead, BundleNameRead, ExplainAnswer, ExplainRead, HeldIdPosterRead, LogsRead,
@@ -13,7 +13,7 @@ use crate::contract::{CapabilityState, CredentialScope, Payload};
 use crate::transport::{Failure, Method, Response};
 use crate::{
     Acted, Action, Address, CapabilitySet, CertificatePin, Client, Credential, Error,
-    IdempotencyKey, JobStanding, Logged, Read, PICTURE_MOST, PICTURE_TYPES,
+    IdempotencyKey, JobStanding, Logged, PICTURE_MOST, PICTURE_TYPES, Read,
 };
 
 fn playing() -> Vec<u8> {
@@ -92,9 +92,11 @@ async fn a_read_is_asked_again_after_a_passing_failure_and_an_action_never_is() 
     ));
     let sent = client_script.sent();
     assert_eq!(sent.len(), 4);
-    assert!(sent.last().is_some_and(|action| action
-        .headers
-        .contains(&("Content-Type", "application/json".to_owned()))));
+    assert!(sent.last().is_some_and(|action| {
+        action
+            .headers
+            .contains(&("Content-Type", "application/json".to_owned()))
+    }));
     Ok(())
 }
 
@@ -293,9 +295,11 @@ async fn a_picture_is_a_raster_image_of_at_most_its_size() -> Outcome {
         sent.first().and_then(|request| request.most),
         Some(PICTURE_MOST)
     );
-    assert!(client_script.sent().first().is_some_and(|asked| asked
-        .headers
-        .contains(&("Accept", PICTURE_TYPES.join(", ")))));
+    assert!(client_script.sent().first().is_some_and(|asked| {
+        asked
+            .headers
+            .contains(&("Accept", PICTURE_TYPES.join(", ")))
+    }));
     Ok(())
 }
 

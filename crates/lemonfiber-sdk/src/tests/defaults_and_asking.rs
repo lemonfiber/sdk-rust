@@ -1,9 +1,9 @@
 use std::path::Path;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::unions::kept;
 use super::Outcome;
+use super::unions::kept;
 use crate::contract::{InvitationApplied, Policy, ReaderDefault, SettingDefault, SettingMove};
 use crate::open::Tags;
 
@@ -65,8 +65,8 @@ fn a_moved_settings_default_is_typed_by_every_tag_the_contract_gives_it_and_requ
 }
 
 #[test]
-fn a_moved_settings_default_reads_by_what_it_is_of_keeping_each_readers_own_and_its_absence(
-) -> Outcome {
+fn a_moved_settings_default_reads_by_what_it_is_of_keeping_each_readers_own_and_its_absence()
+-> Outcome {
     let moves = [
         json!({ "setting": "LEMONFIBER_BACKUP_LIMIT", "value": "4", "default": { "of": "core", "value": "off" } }),
         json!({ "setting": "sonarr:port", "was": "9000", "default": { "of": "declared", "value": "8989" } }),
@@ -101,8 +101,8 @@ fn a_moved_settings_default_reads_by_what_it_is_of_keeping_each_readers_own_and_
 }
 
 #[test]
-fn what_an_invitation_holds_their_asking_to_is_typed_as_the_households_policy_and_optional(
-) -> Outcome {
+fn what_an_invitation_holds_their_asking_to_is_typed_as_the_households_policy_and_optional()
+-> Outcome {
     let policies: Vec<Policy> = definition("Policy")?
         .pointer("/oneOf")
         .and_then(Value::as_array)
@@ -126,16 +126,18 @@ fn what_an_invitation_holds_their_asking_to_is_typed_as_the_households_policy_an
         ]
     );
     let applied = definition("InvitationApplied")?;
-    assert!(applied
-        .pointer("/properties/asking")
-        .is_some_and(Value::is_object));
+    assert!(
+        applied
+            .pointer("/properties/asking")
+            .is_some_and(Value::is_object)
+    );
     assert!(!required(&applied).contains(&"asking"));
     Ok(())
 }
 
 #[test]
-fn a_rehearsal_reads_the_policy_it_would_hold_their_asking_to_and_its_absence_as_no_policy(
-) -> Outcome {
+fn a_rehearsal_reads_the_policy_it_would_hold_their_asking_to_and_its_absence_as_no_policy()
+-> Outcome {
     let applied = json!({
         "filtering": "A limit hides what is rated above it; it is not a filter on what is unrated.",
         "libraries": ["Films"],

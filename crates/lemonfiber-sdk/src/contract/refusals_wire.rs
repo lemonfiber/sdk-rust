@@ -35,24 +35,23 @@ pub const WIRING_MOVED: crate::RefusalCode = crate::RefusalCode {
     code: "WIRE-5",
     name: "WIRING_MOVED",
     status: 400,
-    description:
-        "Raised when a choice answers an offer that was read against a wiring that has since moved.",
+    description: "Raised when a choice answers an offer that was read against a wiring that has since moved.",
 };
 
 /// `WIRE-6`: Raised when the reason given for a choice is longer than a reason may be, or holds a line break or another control character.
 pub const UNREASONABLE: crate::RefusalCode = crate::RefusalCode {
-code: "WIRE-6",
-name: "UNREASONABLE",
-status: 400,
-description: "Raised when the reason given for a choice is longer than a reason may be, or holds a line break or another control character.",
+    code: "WIRE-6",
+    name: "UNREASONABLE",
+    status: 400,
+    description: "Raised when the reason given for a choice is longer than a reason may be, or holds a line break or another control character.",
 };
 
 /// `WIRE-7`: Raised where the service chosen already fills the capability, so there is nothing to change.
 pub const ALREADY_FILLS: crate::RefusalCode = crate::RefusalCode {
-code: "WIRE-7",
-name: "ALREADY_FILLS",
-status: 400,
-description: "Raised where the service chosen already fills the capability, so there is nothing to change.",
+    code: "WIRE-7",
+    name: "ALREADY_FILLS",
+    status: 400,
+    description: "Raised where the service chosen already fills the capability, so there is nothing to change.",
 };
 
 /// `WIRE-8`: Raised where a choice names what fills the egress guard while torrents run without a VPN.
@@ -60,14 +59,13 @@ pub const VPN_DECLINED: crate::RefusalCode = crate::RefusalCode {
     code: "WIRE-8",
     name: "VPN_DECLINED",
     status: 409,
-    description:
-        "Raised where a choice names what fills the egress guard while torrents run without a VPN.",
+    description: "Raised where a choice names what fills the egress guard while torrents run without a VPN.",
 };
 
 /// `WIRE-9`: Raised where a curator is chosen while another curator files one of its media types and a media type it does not.
 pub const MEDIA_SHARED: crate::RefusalCode = crate::RefusalCode {
-code: "WIRE-9",
-name: "MEDIA_SHARED",
-status: 409,
-description: "Raised where a curator is chosen while another curator files one of its media types and a media type it does not.",
+    code: "WIRE-9",
+    name: "MEDIA_SHARED",
+    status: 409,
+    description: "Raised where a curator is chosen while another curator files one of its media types and a media type it does not.",
 };

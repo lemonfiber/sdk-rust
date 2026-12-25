@@ -1,13 +1,13 @@
 use std::time::{Duration, UNIX_EPOCH};
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::{client, enveloped, reply, Outcome, Scripted};
+use super::{Outcome, Scripted, client, enveloped, reply};
 use crate::contract::{
     DeviceKeyAttestation, DeviceKeysBody, DeviceKeysNameBody, KeysBody, KeysNameBody,
     PushEndpointsNameBody,
 };
-use crate::{base64url, signed_text, Error, KeyLink};
+use crate::{Error, KeyLink, base64url, signed_text};
 
 const FINGERPRINT: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
@@ -30,7 +30,9 @@ fn link(parameters: &str) -> String {
 }
 
 fn whole() -> String {
-    format!("address=https%3A%2F%2Fstack.example%3A8443&fingerprint={FINGERPRINT}&stack=stack-1&expires=4102444800&claim=c1")
+    format!(
+        "address=https%3A%2F%2Fstack.example%3A8443&fingerprint={FINGERPRINT}&stack=stack-1&expires=4102444800&claim=c1"
+    )
 }
 
 #[test]
@@ -68,8 +70,8 @@ fn a_device_key_signs_the_lines_of_one_mint_and_no_other() -> Outcome {
 }
 
 #[tokio::test]
-async fn a_listed_key_names_the_device_key_that_proved_its_mint_and_none_where_the_password_did(
-) -> Outcome {
+async fn a_listed_key_names_the_device_key_that_proved_its_mint_and_none_where_the_password_did()
+-> Outcome {
     let home = json!({ "member_minted": false, "minted": 1, "name": "home", "purpose": "home-assistant", "scope": "read", "state": "active" });
     let phone = json!({ "member_minted": false, "minted": 1, "name": "phone", "proved_by": "pixel", "purpose": "home-assistant", "scope": "read", "state": "active" });
     let listing = json!({ "keys": [phone, home], "purposes": "", "rehearsed": false });

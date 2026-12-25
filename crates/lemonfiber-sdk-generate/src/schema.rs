@@ -2,9 +2,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{Map, Value};
 
+use crate::Refused;
 use crate::artefact::Artefact;
 use crate::names::{action_type, answer_type, field, pascal, read_type, type_name};
-use crate::Refused;
 
 const WRITTEN: &[&str] = &["Payload"];
 

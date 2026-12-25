@@ -8,10 +8,10 @@ pub const NOTHING_MEASURED: crate::RefusalCode = crate::RefusalCode {
 
 /// `RATE-2`: Raised when a schedule is asked for and nothing says which zone the clients would read it in.
 pub const NO_ZONE: crate::RefusalCode = crate::RefusalCode {
-code: "RATE-2",
-name: "NO_ZONE",
-status: 400,
-description: "Raised when a schedule is asked for and nothing says which zone the clients would read it in.",
+    code: "RATE-2",
+    name: "NO_ZONE",
+    status: 400,
+    description: "Raised when a schedule is asked for and nothing says which zone the clients would read it in.",
 };
 
 /// `RATE-3`: Raised when what was asked for could not be read as a limit, a window or a cap.
@@ -40,8 +40,8 @@ pub const NOTHING_TO_PAUSE: crate::RefusalCode = crate::RefusalCode {
 
 /// `RATE-6`: Raised where pausing or resuming the download clients names an offer that is not the one a fresh look at them builds.
 pub const PAUSING_MOVED: crate::RefusalCode = crate::RefusalCode {
-code: "RATE-6",
-name: "PAUSING_MOVED",
-status: 400,
-description: "Raised where pausing or resuming the download clients names an offer that is not the one a fresh look at them builds.",
+    code: "RATE-6",
+    name: "PAUSING_MOVED",
+    status: 400,
+    description: "Raised where pausing or resuming the download clients names an offer that is not the one a fresh look at them builds.",
 };

@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use serde_json::json;
 
-use super::{client, enveloped, problem, stream_of, Opening, Outcome, Scripted};
+use super::{Opening, Outcome, Scripted, client, enveloped, problem, stream_of};
 use crate::stream::MOST_SAID;
 use crate::transport::Failure;
 use crate::{Arrival, Break, Error, Following};
@@ -55,13 +55,17 @@ async fn a_broken_stream_says_so_cools_what_it_held_and_resumes_from_the_last_ev
     let sent = client_script.sent();
     let resumed = sent.get(1).ok_or("the stream was not reopened")?;
     assert!(resumed.headers.contains(&("Last-Event-ID", "7".to_owned())));
-    assert!(resumed
-        .headers
-        .contains(&("Accept", "text/event-stream".to_owned())));
-    assert!(!sent.first().is_some_and(|first| first
-        .headers
-        .iter()
-        .any(|(name, _)| *name == "Last-Event-ID")));
+    assert!(
+        resumed
+            .headers
+            .contains(&("Accept", "text/event-stream".to_owned()))
+    );
+    assert!(!sent.first().is_some_and(|first| {
+        first
+            .headers
+            .iter()
+            .any(|(name, _)| *name == "Last-Event-ID")
+    }));
     Ok(())
 }
 

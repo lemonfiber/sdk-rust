@@ -1,11 +1,11 @@
 use std::time::{Duration, SystemTime};
 
 use crate::asking::ACTIONS;
-use crate::contract::{reads, Capabilities, LogLine, Payload, Started};
+use crate::contract::{Capabilities, LogLine, Payload, Started, reads};
 use crate::envelope::raw;
-use crate::files::{File, Picture, PICTURE_MOST, PICTURE_TYPES};
-use crate::jobs::{standing_of, JobStanding};
-use crate::line::{refused_pinned, succeeded, Asked, Line, DEFAULT_WAIT};
+use crate::files::{File, PICTURE_MOST, PICTURE_TYPES, Picture};
+use crate::jobs::{JobStanding, standing_of};
+use crate::line::{Asked, DEFAULT_WAIT, Line, refused_pinned, succeeded};
 use crate::query::{located, segment};
 use crate::refusal::refusal_of;
 use crate::transport::{Method, Transport};
@@ -378,7 +378,7 @@ impl Client {
                     return Err(Error::StillRunning {
                         job: job.to_owned(),
                         waited,
-                    })
+                    });
                 }
                 Some(within) => every.min(within.saturating_sub(waited)),
                 None => every,

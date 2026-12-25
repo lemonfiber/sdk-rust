@@ -1,7 +1,7 @@
 use std::fmt;
 
-use crate::contract::Admitted;
 use crate::Error;
+use crate::contract::Admitted;
 
 pub(crate) const HEADER: &str = "X-Lemonfiber-Token";
 

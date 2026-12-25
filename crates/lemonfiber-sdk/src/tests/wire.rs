@@ -3,16 +3,16 @@ use std::time::Duration;
 
 use serde_json::json;
 
-use super::{enveloped, problem, Outcome};
+use super::{Outcome, enveloped, problem};
 use crate::contract::reads::{HeldIdRead, HeldRead, ServicesRead};
-use crate::contract::refusals::{NOT_ADMITTED, NO_SUCH_JOB};
+use crate::contract::refusals::{NO_SUCH_JOB, NOT_ADMITTED};
 use crate::contract::{Appetite, CapabilityState, Chosen};
 use crate::envelope::raw;
 use crate::error::{Refusal, RefusedBecause};
 use crate::open::kept;
 use crate::query::{located, segment};
 use crate::refusal::refusal_of;
-use crate::sse::{Parser, LARGEST};
+use crate::sse::{LARGEST, Parser};
 use crate::transport::{Failure, Method, Request, Response};
 use crate::{Address, CertificatePin, Credential, Error, File, Picture, RefusalCode, Resolve};
 
@@ -97,11 +97,13 @@ fn a_kind_this_client_does_not_know_is_named_and_one_it_does_not_expect_is_refus
             received: "pull".to_owned()
         })
     );
-    assert!(refused
-        .err()
-        .map(|error| error.to_string())
-        .unwrap_or_default()
-        .contains("status or doctor"));
+    assert!(
+        refused
+            .err()
+            .map(|error| error.to_string())
+            .unwrap_or_default()
+            .contains("status or doctor")
+    );
     let wrong = enveloped("pull", &json!({ "not": "text" }));
     assert_eq!(
         raw(&wrong)?.payload(),
@@ -280,17 +282,20 @@ fn the_door_names_its_own_refusal_and_keeps_a_sentence_it_was_given() {
 fn a_listed_code_is_found_and_another_is_not() {
     assert_eq!(RefusalCode::listed(NO_SUCH_JOB.code), Some(&NO_SUCH_JOB));
     assert_eq!(RefusalCode::listed("NOPE-1"), None);
-    assert!(crate::contract::key_callable::ALL
-        .iter()
-        .any(|callable| callable.moved.is_some()));
+    assert!(
+        crate::contract::key_callable::ALL
+            .iter()
+            .any(|callable| callable.moved.is_some())
+    );
 }
 
 #[test]
 fn the_stream_is_read_whatever_way_its_lines_end_and_however_it_is_cut() -> Outcome {
     let mut parser = Parser::new(64);
-    assert!(parser
-        .push(b": heartbeat\r\n\r\nid: 1\revent: status\r")?
-        .is_empty());
+    assert_eq!(
+        parser.push(b": heartbeat\r\n\r\nid: 1\revent: status\r")?,
+        [] as [crate::sse::Event; 0]
+    );
     let events = parser.push(b"\ndata: one\ndata:two\n\nid\n\n")?;
     assert_eq!(events.len(), 1);
     assert_eq!(
@@ -413,7 +418,10 @@ fn an_address_lemonfiber_does_not_print_is_refused() -> Outcome {
 fn the_system_resolver_finds_this_machine() {
     let found = crate::SystemResolver.resolve("localhost");
     assert!(!found.is_empty() && found.iter().all(IpAddr::is_loopback));
-    assert!(crate::SystemResolver.resolve("name.invalid").is_empty());
+    assert_eq!(
+        crate::SystemResolver.resolve("name.invalid"),
+        [] as [std::net::IpAddr; 0]
+    );
 }
 
 #[test]

@@ -1,11 +1,11 @@
 use std::path::Path;
 
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 use super::Outcome;
-use crate::contract::API_VERSION;
-use crate::envelope::{raw, Raw};
 use crate::Envelope;
+use crate::contract::API_VERSION;
+use crate::envelope::{Raw, raw};
 
 /// The vendored contract, as the generator reads it.
 pub(super) fn contract() -> std::path::PathBuf {

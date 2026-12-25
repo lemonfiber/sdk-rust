@@ -7,7 +7,7 @@ use crate::events::{self, Events};
 use crate::files;
 use crate::household::{self, Words};
 use crate::names::is_type_name;
-use crate::{Refused, CONTRACT, STAMP};
+use crate::{CONTRACT, Refused, STAMP};
 
 pub const SPOKEN: u64 = 1;
 
@@ -884,12 +884,12 @@ fn read_key_callable(
                 "{what}: {action:?} is not an action the contract lists"
             ));
         }
-        if let Some(code) = &moved {
-            if !refusals.iter().any(|refusal| &refusal.code == code) {
-                problems.push(format!(
-                    "{what}: moved {code} is not a refusal the contract lists"
-                ));
-            }
+        if let Some(code) = &moved
+            && !refusals.iter().any(|refusal| &refusal.code == code)
+        {
+            problems.push(format!(
+                "{what}: moved {code} is not a refusal the contract lists"
+            ));
         }
         callable.push(KeyCallable {
             action: action.to_owned(),

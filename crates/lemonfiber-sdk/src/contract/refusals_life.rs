@@ -16,10 +16,10 @@ pub const REGISTRY_REFUSED: crate::RefusalCode = crate::RefusalCode {
 
 /// `LIFE-10`: Raised where a restart names an offer that is not the one a fresh look at the stack builds.
 pub const RESTART_MOVED: crate::RefusalCode = crate::RefusalCode {
-code: "LIFE-10",
-name: "RESTART_MOVED",
-status: 400,
-description: "Raised where a restart names an offer that is not the one a fresh look at the stack builds.",
+    code: "LIFE-10",
+    name: "RESTART_MOVED",
+    status: 400,
+    description: "Raised where a restart names an offer that is not the one a fresh look at the stack builds.",
 };
 
 /// `LIFE-11`: Raised when a start finds a service's mount source reached through a link.
@@ -32,10 +32,10 @@ pub const MOUNT_LINKED: crate::RefusalCode = crate::RefusalCode {
 
 /// `LIFE-12`: Raised where an `up` or a `switch` names an offer that is not the install a fresh look at the stack offers.
 pub const OFFLINE_INSTALL_MOVED: crate::RefusalCode = crate::RefusalCode {
-code: "LIFE-12",
-name: "OFFLINE_INSTALL_MOVED",
-status: 400,
-description: "Raised where an `up` or a `switch` names an offer that is not the install a fresh look at the stack offers.",
+    code: "LIFE-12",
+    name: "OFFLINE_INSTALL_MOVED",
+    status: 400,
+    description: "Raised where an `up` or a `switch` names an offer that is not the install a fresh look at the stack offers.",
 };
 
 /// `LIFE-13`: Raised where a start would install a part this build carries and nobody said yes.
@@ -43,8 +43,7 @@ pub const OFFLINE_INSTALL_UNANSWERED: crate::RefusalCode = crate::RefusalCode {
     code: "LIFE-13",
     name: "OFFLINE_INSTALL_UNANSWERED",
     status: 409,
-    description:
-        "Raised where a start would install a part this build carries and nobody said yes.",
+    description: "Raised where a start would install a part this build carries and nobody said yes.",
 };
 
 /// `LIFE-14`: Raised where an install a start was agreed to did not hold.
@@ -65,10 +64,10 @@ pub const OFFLINE_INSTALL_UNREAD: crate::RefusalCode = crate::RefusalCode {
 
 /// `LIFE-16`: Raised when a registry went on refusing an image for its rate limit after every run again of the start, fetch or run that pulls it.
 pub const PULL_THROTTLED: crate::RefusalCode = crate::RefusalCode {
-code: "LIFE-16",
-name: "PULL_THROTTLED",
-status: 503,
-description: "Raised when a registry went on refusing an image for its rate limit after every run again of the start, fetch or run that pulls it.",
+    code: "LIFE-16",
+    name: "PULL_THROTTLED",
+    status: 503,
+    description: "Raised when a registry went on refusing an image for its rate limit after every run again of the start, fetch or run that pulls it.",
 };
 
 /// `LIFE-17`: Raised when a start finds a directory of the stack's own on the way to a service's mount source that is another user's.

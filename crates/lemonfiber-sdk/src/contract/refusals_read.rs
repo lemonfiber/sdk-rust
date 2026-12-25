@@ -107,8 +107,7 @@ pub const NOT_A_LINE_COUNT: crate::RefusalCode = crate::RefusalCode {
     code: "READ-14",
     name: "NOT_A_LINE_COUNT",
     status: 400,
-    description:
-        "Raised where how many log lines to begin with is not a number within the ceiling.",
+    description: "Raised where how many log lines to begin with is not a number within the ceiling.",
 };
 
 /// `READ-15`: Raised where a parameter that takes a yes or a no is neither true nor false.
@@ -121,16 +120,16 @@ pub const NOT_A_CHOICE: crate::RefusalCode = crate::RefusalCode {
 
 /// `READ-16`: Raised where a household read named a member and asked for the household's defaults as well.
 pub const MEMBER_AND_DEFAULTS: crate::RefusalCode = crate::RefusalCode {
-code: "READ-16",
-name: "MEMBER_AND_DEFAULTS",
-status: 400,
-description: "Raised where a household read named a member and asked for the household's defaults as well.",
+    code: "READ-16",
+    name: "MEMBER_AND_DEFAULTS",
+    status: 400,
+    description: "Raised where a household read named a member and asked for the household's defaults as well.",
 };
 
 /// `READ-17`: Raised where a release's score was asked about without both the release and the media type that scores it, or with a media type that is neither tv nor movies.
 pub const NO_RELEASE_TO_EXPLAIN: crate::RefusalCode = crate::RefusalCode {
-code: "READ-17",
-name: "NO_RELEASE_TO_EXPLAIN",
-status: 400,
-description: "Raised where a release's score was asked about without both the release and the media type that scores it, or with a media type that is neither tv nor movies.",
+    code: "READ-17",
+    name: "NO_RELEASE_TO_EXPLAIN",
+    status: 400,
+    description: "Raised where a release's score was asked about without both the release and the media type that scores it, or with a media type that is neither tv nor movies.",
 };

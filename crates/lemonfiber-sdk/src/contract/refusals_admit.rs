@@ -59,8 +59,7 @@ pub const KEY_IN_THE_CLEAR: crate::RefusalCode = crate::RefusalCode {
     code: "ADMIT-11",
     name: "KEY_IN_THE_CLEAR",
     status: 403,
-    description:
-        "Raised when a key arrived from another machine over a connection its pin does not verify.",
+    description: "Raised when a key arrived from another machine over a connection its pin does not verify.",
 };
 
 /// `ADMIT-12`: Raised when a key asked for something its scope does not reach.
@@ -92,8 +91,7 @@ pub const CODE_NOT_WAITING: crate::RefusalCode = crate::RefusalCode {
     code: "ADMIT-15",
     name: "CODE_NOT_WAITING",
     status: 401,
-    description:
-        "Raised when a sign-in by a code names a handle that waits on nothing for this caller.",
+    description: "Raised when a sign-in by a code names a handle that waits on nothing for this caller.",
 };
 
 /// `ADMIT-16`: Raised when one source has asked for as many codes to sign in by as it may.
@@ -106,10 +104,10 @@ pub const TOO_MANY_CODES: crate::RefusalCode = crate::RefusalCode {
 
 /// `ADMIT-17`: Raised when a code to sign in by is asked of a household whose members sign in with a password.
 pub const SIGNS_IN_BY_PASSWORD: crate::RefusalCode = crate::RefusalCode {
-code: "ADMIT-17",
-name: "SIGNS_IN_BY_PASSWORD",
-status: 409,
-description: "Raised when a code to sign in by is asked of a household whose members sign in with a password.",
+    code: "ADMIT-17",
+    name: "SIGNS_IN_BY_PASSWORD",
+    status: 409,
+    description: "Raised when a code to sign in by is asked of a household whose members sign in with a password.",
 };
 
 /// `ADMIT-18`: Raised when what was sent to ask for or finish a sign-in by a code cannot be read.
@@ -117,8 +115,7 @@ pub const NOT_A_CODE_REQUEST: crate::RefusalCode = crate::RefusalCode {
     code: "ADMIT-18",
     name: "NOT_A_CODE_REQUEST",
     status: 400,
-    description:
-        "Raised when what was sent to ask for or finish a sign-in by a code cannot be read.",
+    description: "Raised when what was sent to ask for or finish a sign-in by a code cannot be read.",
 };
 
 /// `ADMIT-19`: Raised when this machine would not supply the bytes a session's secret is made of.
@@ -126,8 +123,7 @@ pub const NO_SESSION: crate::RefusalCode = crate::RefusalCode {
     code: "ADMIT-19",
     name: "NO_SESSION",
     status: 500,
-    description:
-        "Raised when this machine would not supply the bytes a session's secret is made of.",
+    description: "Raised when this machine would not supply the bytes a session's secret is made of.",
 };
 
 /// `ADMIT-20`: Raised when a wake is confirmed by the wake cookie without the surface's own header.
@@ -135,6 +131,5 @@ pub const WAKE_UNASKED: crate::RefusalCode = crate::RefusalCode {
     code: "ADMIT-20",
     name: "WAKE_UNASKED",
     status: 403,
-    description:
-        "Raised when a wake is confirmed by the wake cookie without the surface's own header.",
+    description: "Raised when a wake is confirmed by the wake cookie without the surface's own header.",
 };

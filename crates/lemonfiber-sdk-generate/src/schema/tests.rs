@@ -2,8 +2,8 @@ use std::fs;
 
 use serde_json::json;
 
-use crate::tests::{laid_out, refuses, set, tree, words, Outcome};
-use crate::{run, GENERATED};
+use crate::tests::{Outcome, laid_out, refuses, set, tree, words};
+use crate::{GENERATED, run};
 
 #[test]
 fn the_fields_beside_a_union_join_every_branch() -> Outcome {

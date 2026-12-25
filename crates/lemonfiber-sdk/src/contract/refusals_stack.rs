@@ -75,8 +75,7 @@ pub const PROJECT_EDITED: crate::RefusalCode = crate::RefusalCode {
     code: "STACK-11",
     name: "PROJECT_EDITED",
     status: 409,
-    description:
-        "Raised when a change would write over a generated project the operator has edited.",
+    description: "Raised when a change would write over a generated project the operator has edited.",
 };
 
 /// `STACK-13`: Raised where the offer a reset answers is not the one a reading of it makes now.
@@ -100,8 +99,7 @@ pub const SERVICE_UNEGRESSED: crate::RefusalCode = crate::RefusalCode {
     code: "STACK-18",
     name: "SERVICE_UNEGRESSED",
     status: 409,
-    description:
-        "Raised where a start names a service declaring egress no egress can be written for.",
+    description: "Raised where a start names a service declaring egress no egress can be written for.",
 };
 
 /// `STACK-19`: Raised where a start or a restart names a service held back until a proof owed it holds.
@@ -109,8 +107,7 @@ pub const SERVICE_OWED: crate::RefusalCode = crate::RefusalCode {
     code: "STACK-19",
     name: "SERVICE_OWED",
     status: 409,
-    description:
-        "Raised where a start or a restart names a service held back until a proof owed it holds.",
+    description: "Raised where a start or a restart names a service held back until a proof owed it holds.",
 };
 
 /// `STACK-21`: Raised where a start or a restart names a service held back until the operator gives what it needs to start.

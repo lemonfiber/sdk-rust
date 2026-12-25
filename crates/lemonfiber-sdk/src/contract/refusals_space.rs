@@ -35,6 +35,5 @@ pub const NOT_ON_OFFER: crate::RefusalCode = crate::RefusalCode {
     code: "SPACE-8",
     name: "NOT_ON_OFFER",
     status: 400,
-    description:
-        "Raised when an answer narrows to a category its offer does not hold as costing nothing.",
+    description: "Raised when an answer narrows to a category its offer does not hold as costing nothing.",
 };
