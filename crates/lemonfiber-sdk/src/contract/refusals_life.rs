@@ -78,3 +78,19 @@ name: "MOUNT_UNOWNED",
 status: 409,
 description: "Raised when a start finds a directory of the stack's own on the way to a service's mount source that is another user's.",
 };
+
+/// `LIFE-18`: Raised when the first start of a service the stack held back could not claim the part in front of it, and stopped it again.
+pub const UNCLAIMED_STOPPED: crate::RefusalCode = crate::RefusalCode {
+code: "LIFE-18",
+name: "UNCLAIMED_STOPPED",
+status: 409,
+description: "Raised when the first start of a service the stack held back could not claim the part in front of it, and stopped it again.",
+};
+
+/// `LIFE-19`: Raised when a part lemonfiber could not claim is still running because stopping it again failed too.
+pub const UNCLAIMED_RUNNING: crate::RefusalCode = crate::RefusalCode {
+code: "LIFE-19",
+name: "UNCLAIMED_RUNNING",
+status: 500,
+description: "Raised when a part lemonfiber could not claim is still running because stopping it again failed too.",
+};

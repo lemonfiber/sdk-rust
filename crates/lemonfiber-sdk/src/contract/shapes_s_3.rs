@@ -1,3 +1,33 @@
+/// How far a claim has been shown.
+///
+/// The four the vocabulary's own states name. `Claimed` is not a weaker
+/// `Demonstrated`: it is what a declaration is before anything has asked the service,
+/// which is a fact about this moment rather than about the service.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum Shown {
+    /// A service declares it, and nothing has asked the service yet.
+    #[serde(rename = "claimed")]
+    Claimed,
+    /// The probes ran and passed against the evidence the report names.
+    ///
+    /// Which is not the same claim in each case, and the report is where the two are
+    /// told apart: a recording that answers is evidence about a moment somebody wrote
+    /// down, and a service that answers is evidence about the service. This word alone
+    /// does not distinguish them and must not be read as though it did.
+    #[serde(rename = "demonstrated")]
+    Demonstrated,
+    /// The probes could not be run. The claim stands unverified and is not met.
+    #[serde(rename = "unproven")]
+    Unproven,
+    /// The probes ran and failed. The claim is false.
+    #[serde(rename = "refuted")]
+    Refuted,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// A code to sign in by, or the sign-in by a code still waiting.
 #[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SignInCode {
@@ -358,6 +388,10 @@ pub struct StackUpdateReport {
     pub changelog: super::Notes,
     /// What would move, and what taking each step means.
     pub changes: Vec<super::UpdateChange>,
+    /// Each claim it asked, as a seed reports one: a part somebody else holds reads as
+    /// refused and was left running. On a rehearsal, each claim it would ask.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub claimed: Option<Vec<super::Wiring>>,
     /// Whether the steps were agreed to, or only shown.
     pub confirmed: bool,
     /// Each of lemonfiber's own guards this run moved onto its plugin, or would move once
@@ -394,6 +428,10 @@ pub struct StackUpdateReport {
     /// the one it would move to, named so that an update carrying it back takes those
     /// steps or is refused.
     pub offer: String,
+    /// Each proof owed a service it started, with what asking it came to; on a rehearsal,
+    /// each it would ask, with nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proved: Option<Vec<super::PluginProving>>,
     /// Where the container engine keeps what the run pulled, as read before the pull:
     /// nothing for a run that pulled nothing.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -408,6 +446,25 @@ pub struct StackUpdateReport {
     pub stack_edits: Vec<super::StackEdit>,
     /// The one word the run comes to.
     pub state: super::UpdateState,
+    /// Every service it started that was stopped again because a proof owed it did not
+    /// hold.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stopped: Option<Vec<String>>,
+    /// Why the proofs owed the services it started could not be asked, or what they came
+    /// to could not be kept, where it could not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unasked: Option<String>,
+    /// Each part lemonfiber's record says it holds whose holder it could not check, left
+    /// running.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unchecked: Option<Vec<super::Unchecked>>,
+    /// Each part it could not claim, stopped again unless `unstopped` names it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unclaimed: Option<Vec<super::Unclaimed>>,
+    /// Every service it started that a claim or a proof did not hold for and that could
+    /// not be stopped again, each with why.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unstopped: Option<Vec<super::Unstopped>>,
     /// The operator's overlay and every service it changes, where there is one: merged
     /// over the project this run would start, and held to nothing lemonfiber vets.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -836,53 +893,4 @@ pub struct Straining {
     pub instead: String,
     /// The preset in force, under the name it was chosen by.
     pub preset: String,
-}
-
-/// Which stream a log line arrived on.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum Stream {
-    /// Standard output.
-    #[serde(rename = "stdout")]
-    Stdout,
-    /// Standard error.
-    #[serde(rename = "stderr")]
-    Stderr,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// One thing that is wrong, and why.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Stuck {
-    /// What the service said was blocking it, in its own words, where it said
-    /// anything. A permission denial from an import log is worth more than any
-    /// interpretation of it, and it is the difference between "stuck" and
-    /// something an operator can fix.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub blocking: Option<String>,
-    /// How long it has been that way, in seconds — what turns "stuck" into a
-    /// sentence an operator can weigh.
-    pub held_for: u64,
-    /// How many items this stands for. One in the ordinary case; more where they
-    /// share a cause and the cause is what is wrong — twenty downloads stopped by
-    /// a full disk are one thing to fix, and twenty alerts about it are how an
-    /// operator learns to mute the queue check.
-    pub items: u64,
-    /// Which item — or, where several share one cause, that cause.
-    pub name: String,
-    /// What is wrong with it.
-    pub stall: super::Stall,
-}
-
-/// One stuck item queue health found, named so it links straight to its own trace.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StuckEntry {
-    /// The curator whose queue is holding it.
-    pub service: String,
-    /// The stage its download is stuck at.
-    pub stage: super::Stage,
-    /// The item's title — the term a `trace` searches by.
-    pub title: String,
 }

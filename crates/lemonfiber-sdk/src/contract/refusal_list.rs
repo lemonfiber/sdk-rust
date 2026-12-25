@@ -97,6 +97,8 @@ pub const ALL: &[crate::RefusalCode] = &[
     super::refusals::OFFLINE_INSTALL_UNREAD,
     super::refusals::PULL_THROTTLED,
     super::refusals::MOUNT_UNOWNED,
+    super::refusals::UNCLAIMED_STOPPED,
+    super::refusals::UNCLAIMED_RUNNING,
     super::refusals::NO_SUCH_DASHBOARD,
     super::refusals::NO_SUCH_RANGE,
     super::refusals::OFFER_MOVED,

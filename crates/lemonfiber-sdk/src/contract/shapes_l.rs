@@ -133,6 +133,10 @@ pub struct LibraryPath {
 pub struct LifecycleReport {
     /// The Compose subcommand that was run.
     pub action: String,
+    /// Each claim it asked, as a seed reports one: a part somebody else holds reads as
+    /// refused and was left running. On a rehearsal, each claim it would ask.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub claimed: Option<Vec<super::Wiring>>,
     /// The exact command, so what happened is never a matter of trust.
     pub command: Vec<String>,
     /// What those services amount to, as one word.
@@ -214,6 +218,10 @@ pub struct LifecycleReport {
     /// operator meeting a bind failure knows who is holding the port.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub port_conflicts: Option<Vec<super::ConflictReport>>,
+    /// Each proof owed a service it started, with what asking it came to; on a rehearsal,
+    /// each it would ask, with nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proved: Option<Vec<super::PluginProving>>,
     /// Whether this was a rehearsal.
     pub rehearsed: bool,
     /// Why the group owning the render devices of the engine's host was not asked or not
@@ -241,6 +249,10 @@ pub struct LifecycleReport {
     /// The exit status, absent for a rehearsal or a signalled process.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub status: Option<i32>,
+    /// Every service it started that was stopped again because a proof owed it did not
+    /// hold.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stopped: Option<Vec<String>>,
     /// Every network the engine holds for the project that the project no longer
     /// declares, by the engine's name: disconnected and taken away before a start, or
     /// named and left by a rehearsal. Empty for every other action.
@@ -251,6 +263,17 @@ pub struct LifecycleReport {
     /// on purpose.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub switched: Option<super::Switched>,
+    /// Why the proofs owed the services it started could not be asked, or what they came
+    /// to could not be kept, where it could not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unasked: Option<String>,
+    /// Each part lemonfiber's record says it holds whose holder it could not check, left
+    /// running.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unchecked: Option<Vec<super::Unchecked>>,
+    /// Each part it could not claim, stopped again unless `unstopped` names it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unclaimed: Option<Vec<super::Unclaimed>>,
     /// Each service declaring egress a start holds back because no egress can be written
     /// for it, in words naming it and why. Empty for every other action.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -263,6 +286,10 @@ pub struct LifecycleReport {
     /// words naming it. Empty for every other action.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unrendered: Option<Vec<String>>,
+    /// Every service it started that a claim or a proof did not hold for and that could
+    /// not be stopped again, each with why.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unstopped: Option<Vec<super::Unstopped>>,
     /// The operator's overlay and every service it changes, where there is one: merged
     /// over the project this run starts, and held to nothing lemonfiber vets.
     #[serde(default, skip_serializing_if = "Option::is_none")]
