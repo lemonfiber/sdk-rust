@@ -329,6 +329,10 @@ pub struct SeedReport {
     /// states are reachable only here, and that the last line of the report is an
     /// instruction to run it for real rather than to run it again.
     pub rehearsed: bool,
+    /// Each service a stop of a part the seed could not claim left running, with why;
+    /// none where every such part was stopped.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unstopped: Option<Vec<super::Unstopped>>,
     /// Every connection attempted, and how each turned out.
     pub wirings: Vec<super::Wiring>,
 }
@@ -382,6 +386,10 @@ pub enum SeedState {
     /// answered.
     #[serde(rename = "restarted")]
     Restarted {
+        /// A service started with it that the one gate holds back, left as it was, and
+        /// why; absent where none was left.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        left: Option<String>,
         /// The service started again.
         service: String,
     },
