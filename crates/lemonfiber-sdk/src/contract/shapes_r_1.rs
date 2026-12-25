@@ -804,6 +804,12 @@ pub struct ResetReport {
     /// could not move stays on offer and says why.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub guards: Option<Vec<super::StackMoveTaken>>,
+    /// Each connection the reset could not put back, and how it stands: a part it could not
+    /// claim back, which a confirmed reset stops again with each service started with it, a
+    /// part whose adapter does not offer to say who holds it, and a service a claim started
+    /// again beside which a sibling the one gate holds was left as it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub not_put_back: Option<Vec<super::Wiring>>,
     /// The name of this reading, which the reset takes as its yes.
     pub offer: String,
     /// Whether this was a rehearsal: what would have happened, with none of it done.
@@ -817,6 +823,10 @@ pub struct ResetReport {
     /// The service connections whose drifted value was reverted to lemonfiber's — or,
     /// unconfirmed, would be — each named as it reads in a seed report.
     pub reverted_connections: Vec<String>,
+    /// Each service a stop of a part the reset could not claim back left running, with why;
+    /// none where every such part was stopped.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unstopped: Option<Vec<super::Unstopped>>,
 }
 
 /// What a limit comes to once it is weighed against a measured line.
