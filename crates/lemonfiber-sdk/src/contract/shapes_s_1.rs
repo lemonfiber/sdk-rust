@@ -781,6 +781,10 @@ pub struct ServiceEgressOpens {
 /// record already holds.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ServiceFields {
+    /// The other services of its plugin whose mount trees keep the accounts that decide who
+    /// holds it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accounts_in: Option<Vec<String>>,
     /// The arguments its image's own entrypoint is handed, in order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub args: Option<Vec<String>>,
