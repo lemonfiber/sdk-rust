@@ -94,3 +94,12 @@ name: "UNCLAIMED_RUNNING",
 status: 500,
 description: "Raised when a part lemonfiber could not claim is still running because stopping it again failed too.",
 };
+
+/// `LIFE-20`: Raised when a restart reaches a service waiting for one whose container was never created.
+pub const RESTART_UNMET: crate::RefusalCode = crate::RefusalCode {
+    code: "LIFE-20",
+    name: "RESTART_UNMET",
+    status: 409,
+    description:
+        "Raised when a restart reaches a service waiting for one whose container was never created.",
+};

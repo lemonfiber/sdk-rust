@@ -811,6 +811,9 @@ pub struct PluginPlaced {
     /// comes to in each service that asks for what it provides; none in an older record.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub media_types: Option<Vec<String>>,
+    /// The memory it expects to need, in MiB, where its manifest declares it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_mib: Option<u32>,
     /// What it is called, for a reader, which is what its dashboard entry is listed as;
     /// a record written before this was kept lists it by its id.
     #[serde(default, skip_serializing_if = "Option::is_none")]

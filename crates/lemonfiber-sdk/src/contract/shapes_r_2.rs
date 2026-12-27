@@ -1,3 +1,36 @@
+/// Where a respite stands against the clock.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "standing")]
+#[non_exhaustive]
+pub enum RespiteStanding {
+    /// None was asked for.
+    #[serde(rename = "none")]
+    None,
+    /// In force, with this long left.
+    #[serde(rename = "in-force")]
+    InForce {
+        /// The `seconds` field.
+        seconds: u64,
+    },
+    /// It ran out, this long ago. Said once, then cleared.
+    #[serde(rename = "expired")]
+    Expired {
+        /// The `seconds` field.
+        seconds: u64,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<RespiteStanding, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for RespiteStanding {
+    const TAG: Option<&str> = Some("standing");
+    const KNOWN: &[&str] = &["none", "in-force", "expired"];
+}
+
 /// What a restore said: what it would overwrite, and whether it did.
 ///
 /// The listing is present either way, and that is the point of the shape. It is not
