@@ -825,6 +825,9 @@ pub struct ServiceFields {
     /// The network it runs inside.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub network: Option<super::ServiceNetwork>,
+    /// Where inside its container the pictures its page shows are mounted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pictures: Option<String>,
     /// How tightly it is held.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub posture: Option<super::ServicePosture>,
