@@ -123,8 +123,8 @@ pub struct Reader {
     pub needs: std::collections::BTreeMap<String, Vec<String>>,
     /// The service.
     pub service: String,
-    /// The variable it is read into, or `schedule` where the setting names when the
-    /// service runs.
+    /// The variable it is read into, `schedule` where the setting names when the service
+    /// runs, or `egress` where it opens hosts outside the machine to the service.
     pub variable: String,
 }
 

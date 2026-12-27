@@ -30,10 +30,10 @@ pub const NOBODY: crate::RefusalCode = crate::RefusalCode {
     description: "Raised where nobody in the household goes by the name that was given.",
 };
 
-/// `QUOTA-7`: Raised where the request service holds no account for somebody who has one here.
+/// `QUOTA-7`: Raised where the request service holds no account for somebody who has one here, and made none when it was asked to.
 pub const NEVER_HERE: crate::RefusalCode = crate::RefusalCode {
-    code: "QUOTA-7",
-    name: "NEVER_HERE",
-    status: 404,
-    description: "Raised where the request service holds no account for somebody who has one here.",
+code: "QUOTA-7",
+name: "NEVER_HERE",
+status: 404,
+description: "Raised where the request service holds no account for somebody who has one here, and made none when it was asked to.",
 };
