@@ -120,3 +120,20 @@ name: "SERVICE_WAITING",
 status: 409,
 description: "Raised where a start or a restart names a service held back until the operator gives what it needs to start.",
 };
+
+/// `STACK-22`: Raised where a start would run services behind a fence and the engine was not shown to hold its rules.
+pub const FENCE_UNHELD: crate::RefusalCode = crate::RefusalCode {
+code: "STACK-22",
+name: "FENCE_UNHELD",
+status: 409,
+description: "Raised where a start would run services behind a fence and the engine was not shown to hold its rules.",
+};
+
+/// `STACK-23`: Raised where the project lemonfiber would write for Docker is none Compose reads.
+pub const PROJECT_UNREADABLE: crate::RefusalCode = crate::RefusalCode {
+    code: "STACK-23",
+    name: "PROJECT_UNREADABLE",
+    status: 500,
+    description:
+        "Raised where the project lemonfiber would write for Docker is none Compose reads.",
+};

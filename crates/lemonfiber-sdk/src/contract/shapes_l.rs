@@ -139,11 +139,16 @@ pub struct LifecycleReport {
     pub claimed: Option<Vec<super::Wiring>>,
     /// The exact command, so what happened is never a matter of trust.
     pub command: Vec<String>,
+    /// The last lines Compose wrote where the command it ran did not succeed, each value the
+    /// secret store holds withheld. Absent where it succeeded, said nothing or did not run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compose_said: Option<String>,
     /// What those services amount to, as one word.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub condition: Option<super::Condition>,
     /// Why the addresses of the engine's host were not asked or not kept for a fence, where
-    /// a service is fenced and they were not. Absent for every other action.
+    /// a service is fenced and they were not; on a rehearsal, that a start asks the engine
+    /// first. Absent for every other action.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fencing: Option<String>,
     /// The VPN's forwarded port before the start and after it, and whether every client

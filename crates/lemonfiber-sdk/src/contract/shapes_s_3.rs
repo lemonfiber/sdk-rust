@@ -446,6 +446,11 @@ pub struct StackUpdateReport {
     pub stack_edits: Vec<super::StackEdit>,
     /// The one word the run comes to.
     pub state: super::UpdateState,
+    /// Each service the run stopped for the backup that its last start did not bring back,
+    /// since the stack holds it back, with why: what it waits for, a proof owed it that did
+    /// not hold, or that no fence or no egress can be written for it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stayed_down: Option<Vec<super::SubstitutionUnran>>,
     /// Every service it started that was stopped again because a proof owed it did not
     /// hold.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -876,21 +881,4 @@ pub enum StoredRemoval {
 impl crate::open::Tags for StoredRemoval {
     const TAG: Option<&str> = Some("state");
     const KNOWN: &[&str] = &["not-asked", "unconfirmed", "done"];
-}
-
-/// Why playback here is likely to struggle, whatever app the household installs.
-///
-/// Present only where the preset in force asks for transcoding this platform cannot
-/// do in hardware. It belongs to the guidance rather than to any one device: the
-/// preset and the platform decide it between them, and every device in the table
-/// meets it.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Straining {
-    /// What that preset asks of this machine, and what playback does where this
-    /// machine cannot give it.
-    pub caution: String,
-    /// What makes it stop.
-    pub instead: String,
-    /// The preset in force, under the name it was chosen by.
-    pub preset: String,
 }

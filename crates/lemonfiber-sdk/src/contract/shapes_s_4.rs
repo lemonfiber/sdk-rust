@@ -1,3 +1,20 @@
+/// Why playback here is likely to struggle, whatever app the household installs.
+///
+/// Present only where the preset in force asks for transcoding this platform cannot
+/// do in hardware. It belongs to the guidance rather than to any one device: the
+/// preset and the platform decide it between them, and every device in the table
+/// meets it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Straining {
+    /// What that preset asks of this machine, and what playback does where this
+    /// machine cannot give it.
+    pub caution: String,
+    /// What makes it stop.
+    pub instead: String,
+    /// The preset in force, under the name it was chosen by.
+    pub preset: String,
+}
+
 /// Which stream a log line arrived on.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]

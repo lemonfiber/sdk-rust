@@ -411,6 +411,10 @@ pub struct Release {
     pub delivers: Option<String>,
     /// The changes, gathered by what kind of change each is.
     pub groups: Vec<super::Group>,
+    /// What somebody has to do or avoid because of it, a paragraph each, in the order its
+    /// commits were made.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notices: Option<Vec<String>>,
     /// The version this one patched, where it is a patch.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub patches: Option<String>,
@@ -861,37 +865,4 @@ pub enum Resolved {
 impl crate::open::Tags for Resolved {
     const TAG: Option<&str> = Some("is");
     const KNOWN: &[&str] = &["unlimited", "at", "unmeasured"];
-}
-
-/// Where a respite stands against the clock.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[serde(tag = "standing")]
-#[non_exhaustive]
-pub enum RespiteStanding {
-    /// None was asked for.
-    #[serde(rename = "none")]
-    None,
-    /// In force, with this long left.
-    #[serde(rename = "in-force")]
-    InForce {
-        /// The `seconds` field.
-        seconds: u64,
-    },
-    /// It ran out, this long ago. Said once, then cleared.
-    #[serde(rename = "expired")]
-    Expired {
-        /// The `seconds` field.
-        seconds: u64,
-    },
-    /// A value this client was not generated with, as it arrived.
-    #[serde(
-        untagged,
-        deserialize_with = "crate::open::unrecognised::<RespiteStanding, _>"
-    )]
-    Unrecognised(serde_json::Value),
-}
-
-impl crate::open::Tags for RespiteStanding {
-    const TAG: Option<&str> = Some("standing");
-    const KNOWN: &[&str] = &["none", "in-force", "expired"];
 }
