@@ -1,3 +1,12 @@
+/// Which kinds a member may ask for now.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AskableKindsReport {
+    /// Each kind they may ask for now, series first.
+    pub kinds: Vec<super::AskableKind>,
+    /// The member asked about, by the name they are known by.
+    pub member: String,
+}
+
 /// One page of what a member's search found, under their limits.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AskableReport {

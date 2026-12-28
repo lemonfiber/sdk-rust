@@ -663,28 +663,45 @@ pub enum MonitorKind {
     Unrecognised(String),
 }
 
-/// A move in place the bundle offers: the plugin and the stack's own service of its id it
-/// would take the place of.
+/// What an update of the stack brings to the copy this build pins: a part taking the place
+/// of the stack's own service of its id, or, where [`Self::from`] says so, a plugin
+/// installed at another copy.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MoveOffered {
     /// Every approval its install's reading lists, each given apart from the offer, where
     /// an update read its install.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approvals: Option<Vec<String>>,
+    /// Each service the update moves to another version of what it runs, with what taking
+    /// that step means, where an update read it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub changes: Option<Vec<super::UpdateChange>>,
     /// The part's adapter that writes the configuration the service reads, where one does:
     /// it runs only once the move is taken, so until then the service starts without what
     /// that configuration holds, the credentials it reaches other services with included.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub configured_by: Option<String>,
+    /// The version installed, where the plugin is installed at another copy than the one
+    /// this build pins and is updated rather than moved in place.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
     /// The plugin the bundle installs.
     pub plugin: String,
     /// The stack's own service it would take the place of, under the same container name,
-    /// configuration directory, data and names.
+    /// configuration directory, data and names; for a plugin installed already, its first
+    /// service.
     pub service: String,
+    /// The lemonfiber release the installed copy came with, where one pinned it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shipped_in: Option<String>,
     /// Every service its install has take a privileged shape, with what the shape gives,
     /// where an update read its install.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub taking: Option<Vec<super::PluginTaking>>,
+    /// Why the installed copy is not trusted any more, where it was withdrawn: it is handed
+    /// no credential until it is updated.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub withdrawn: Option<String>,
 }
 
 /// Where one service would listen to run beside what is already here.

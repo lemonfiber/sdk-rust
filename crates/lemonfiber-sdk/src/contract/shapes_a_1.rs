@@ -502,6 +502,9 @@ pub struct AdoptReport {
     /// because an operator told a backup was taken is owed the path to it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub backed_up: Option<String>,
+    /// The host paths of those the capture does not hold, because no file was there to
+    /// copy.
+    pub not_backed_up: Vec<String>,
     /// The project lemonfiber would manage, where exactly one could be adopted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub project: Option<String>,
@@ -886,13 +889,4 @@ pub struct AskableKind {
     pub kind: super::TitleKind,
     /// The units a title of it is asked for in, none for series and films.
     pub units: Vec<super::TitleUnit>,
-}
-
-/// Which kinds a member may ask for now.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct AskableKindsReport {
-    /// Each kind they may ask for now, series first.
-    pub kinds: Vec<super::AskableKind>,
-    /// The member asked about, by the name they are known by.
-    pub member: String,
 }

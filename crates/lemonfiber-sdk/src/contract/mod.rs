@@ -52,6 +52,7 @@ mod refusals_admit;
 mod refusals_announce;
 mod refusals_ask;
 mod refusals_automation;
+mod refusals_backup;
 mod refusals_bundle;
 mod refusals_cleanup;
 mod refusals_cred;
@@ -209,6 +210,7 @@ pub mod refusals {
     pub use super::refusals_announce::*;
     pub use super::refusals_ask::*;
     pub use super::refusals_automation::*;
+    pub use super::refusals_backup::*;
     pub use super::refusals_bundle::*;
     pub use super::refusals_cleanup::*;
     pub use super::refusals_cred::*;
@@ -250,7 +252,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "0d2d116cb14d36f1cb57654cf572f077e48c7a9f";
+pub const REVISION: &str = "e0aa8f189afa2364a10b9d17ada3425b57330748";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[
