@@ -130,6 +130,15 @@ fn routed(request: &Request) -> bool {
     })
 }
 
+/// The contract's example envelope of `kind`.
+fn example(kind: &str) -> Result<Vec<u8>, std::io::Error> {
+    std::fs::read(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../contract/web-api/examples/kinds")
+            .join(format!("{kind}.json")),
+    )
+}
+
 fn enveloped(kind: &str, data: &Value) -> Vec<u8> {
     json!({ "api_version": 1, "kind": kind, "data": data })
         .to_string()

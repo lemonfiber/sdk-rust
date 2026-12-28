@@ -157,8 +157,10 @@ let restart = RestartAction {
 if let Acted::Started(started) = client.act(&restart).await? {
     let job = started.job.unwrap_or_default();
     let standing = client.follow(&job, Duration::from_secs(2), None).await?;
-    if let JobStanding::Finished(answer) = standing {
-        println!("{:?}", answer.data);
+    match standing {
+        JobStanding::Finished(answer) => println!("{:?}", answer.data),
+        JobStanding::Ended(answer) => println!("did not finish: {:?}", answer.data.ended),
+        JobStanding::Running(_) => {}
     }
 }
 ```
@@ -167,8 +169,10 @@ if let Acted::Started(started) = client.act(&restart).await? {
 written, and `Acted::Started` a name for the work that goes on after it. `Client::job`
 asks where it stands, `Client::release` lets the name go, ending the work, and
 `Client::forget` lets the name go and leaves the work running; after that the name is
-`Error::NoSuchJob`, as a name another credential started is. `Client::follow` asks every `every` until it is finished or ended; given `within`, it
-is `Error::StillRunning` once that has passed. A failure is an `Error` rather than a
+`Error::NoSuchJob`, as a name another credential started is. `Client::follow` asks every
+`every` until it is finished or ended; given `within`, it is `Error::StillRunning` once
+that has passed. Work that ended did not finish: `JobStanding::Ended` says why in
+`answer.data.ended`, a `contract::JobEnding`. A failure is an `Error` rather than a
 standing.
 
 An action that takes `dry_run` can be rehearsed first: it says what it would do and
