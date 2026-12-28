@@ -344,6 +344,13 @@ pub enum ChangeReversal {
 /// What one run of this command did to the machine.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Changed {
+    /// The forms the guard on the data location guards from now on; none for every other
+    /// command, and where it was taken back.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub forms: Option<Vec<String>>,
+    /// The forms it guarded before, where it was installed already.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub forms_before: Option<Vec<String>>,
     /// Whether it installed it, rather than took it back.
     pub installed: bool,
     /// The command it acted on.
@@ -880,17 +887,4 @@ pub struct ConflictReport {
     pub port: u16,
     /// The lemonfiber service that would publish it.
     pub wanted_by: String,
-}
-
-/// What a plugin's recordings say about the contracts its adapters speak.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Conformed {
-    /// Every case of every contract an adapter speaks, as its recording answered it.
-    pub cases: Vec<super::Judged>,
-    /// Whether nothing is refused and every case passed.
-    pub conforms: bool,
-    /// The plugin's id.
-    pub id: String,
-    /// Everything the manifest is refused for, which no recording can make up for.
-    pub refusals: Vec<super::Violation>,
 }

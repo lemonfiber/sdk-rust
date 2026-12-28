@@ -20,6 +20,24 @@ pub struct WakeReport {
     pub title: String,
 }
 
+/// Whether a hosted command wakes on time.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum WakesState {
+    /// It completed a wake, or started, no longer ago than its rhythm and its grace.
+    #[serde(rename = "on-time")]
+    OnTime,
+    /// This machine has been awake for longer than that since either.
+    #[serde(rename = "late")]
+    Late,
+    /// It cannot be told.
+    #[serde(rename = "unknown")]
+    Unknown,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// What a first-content walkthrough did — the whole of it, narrated line by line as it
 /// happened and gathered here so the ending can be rendered, serialised and exited on.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]

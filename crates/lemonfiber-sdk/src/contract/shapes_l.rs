@@ -257,6 +257,10 @@ pub struct LifecycleReport {
     /// kept, where a service takes `render` and it was not. Absent for every other action.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rendering: Option<String>,
+    /// Each running service of another part that a start taking every install in
+    /// [`Self::installing`] stops and starts again, by its id: counted in [`Self::offer`].
+    /// Empty where nothing is offered, and on a first start, where nothing runs yet.
+    pub restarts: Vec<String>,
     /// What asking the egress guard to hold its control server to the credential its
     /// adapter was handed came to, where it was more than held at once: the guard
     /// restarted to take it up, or why it did not. Absent where it held it at once or no

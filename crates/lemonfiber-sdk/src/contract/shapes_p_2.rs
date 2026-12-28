@@ -416,6 +416,10 @@ pub struct PluginInstall {
     pub recipes_ran: Vec<super::PluginRecipeRan>,
     /// Whether it was written down. A rehearsal leaves this false.
     pub recorded: bool,
+    /// Each running service that is not one of the plugin's own and that the act stops and
+    /// starts again, by its id: part of the offer. What is downloading in one is read from
+    /// the downloads in flight.
+    pub restarts: Vec<String>,
     /// What putting the install back came to, where something failed and it was.
     ///
     /// The rollback layer's own report rather than a shape of this verb's: what went
