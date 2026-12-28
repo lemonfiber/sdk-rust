@@ -2,14 +2,16 @@ use std::time::Duration;
 
 use serde_json::json;
 
-use super::{client, enveloped, listing, loopback, problem, reply, started, Outcome, Scripted};
+use super::{
+    client, enveloped, example, listing, loopback, problem, reply, started, Outcome, Scripted,
+};
 use crate::contract::actions::{DiagnoseAction, RestartAction};
 use crate::contract::reads::{
     AskableIdPosterRead, BundleNameRead, ExplainAnswer, ExplainRead, HeldIdPosterRead, LogsRead,
     PlayingRead,
 };
 use crate::contract::refusals::NO_SUCH_JOB;
-use crate::contract::{CapabilityState, CredentialScope, Payload};
+use crate::contract::{CapabilityState, CredentialScope, JobEnding, Payload};
 use crate::transport::{Failure, Method, Response};
 use crate::{
     Acted, Action, Address, CapabilitySet, CertificatePin, Client, Credential, Error,
@@ -116,7 +118,7 @@ async fn a_second_attempt_waits_twice_as_long_as_the_first() -> Outcome {
 async fn asking_where_work_stands_is_asked_again_and_letting_it_go_never_is() -> Outcome {
     let (client, client_script) = client(Scripted::answering(vec![
         Ok(reply(503, Vec::new())),
-        Ok(reply(200, started("job-1"))),
+        Ok(reply(202, started("job-1"))),
         Ok(reply(503, Vec::new())),
     ]))?;
     client.job("job-1").await?;
@@ -427,8 +429,8 @@ async fn what_a_stack_can_do_is_read_for_the_credential_that_asked() -> Outcome 
 async fn work_is_read_as_running_finished_or_ended_by_its_status_and_kind() -> Outcome {
     let (client, client_script) = client(Scripted::answering(vec![
         Ok(reply(202, started("job-1"))),
-        Ok(reply(200, enveloped("pull", &json!("Done")))),
-        Ok(reply(200, started("job-1"))),
+        Ok(reply(200, example("repair")?)),
+        Ok(reply(200, example("ended")?)),
         Ok(reply(
             404,
             problem(NO_SUCH_JOB.code, "No work by that name."),
@@ -447,7 +449,7 @@ async fn work_is_read_as_running_finished_or_ended_by_its_status_and_kind() -> O
     ));
     assert!(matches!(
         client.release("job-1").await?,
-        JobStanding::Ended(_)
+        JobStanding::Ended(answer) if answer.data.ended == JobEnding::Released
     ));
     assert_eq!(
         client.job("old").await,
@@ -475,16 +477,44 @@ async fn work_is_read_as_running_finished_or_ended_by_its_status_and_kind() -> O
     Ok(())
 }
 
+#[tokio::test]
+async fn an_answer_no_work_is_told_with_is_refused() -> Outcome {
+    let unexplained = json!({ "action": "up", "job": "job-1" });
+    let answers = [
+        (200, started("job-1")),
+        (202, example("ended")?),
+        (202, example("repair")?),
+        (200, example("status")?),
+        (200, enveloped("ended", &unexplained)),
+    ];
+    for (status, body) in answers {
+        let said = String::from_utf8_lossy(&body).into_owned();
+        let (client, _) = client(Scripted::answering(vec![Ok(reply(status, body))]))?;
+        let standing = client.job("job-1").await;
+        assert!(
+            matches!(standing, Err(Error::Unreadable(_))),
+            "{status} {said}: {standing:?}"
+        );
+    }
+    let newer = enveloped("something-newer", &json!({}));
+    let (client, _) = client(Scripted::answering(vec![Ok(reply(200, newer))]))?;
+    assert_eq!(
+        client.job("job-1").await,
+        Err(Error::UnknownKind("something-newer".to_owned()))
+    );
+    Ok(())
+}
+
 #[tokio::test(start_paused = true)]
 async fn work_is_followed_until_it_is_no_longer_going_or_the_wait_is_up() -> Outcome {
     let (client, _) = client(Scripted::answering(vec![
         Ok(reply(202, started("job-1"))),
-        Ok(reply(200, enveloped("pull", &json!("Done")))),
+        Ok(reply(200, example("repair")?)),
         Ok(reply(202, started("job-2"))),
         Ok(reply(202, started("job-2"))),
         Ok(reply(202, started("job-2"))),
         Ok(reply(202, started("job-3"))),
-        Ok(reply(200, started("job-3"))),
+        Ok(reply(200, example("ended")?)),
     ]))?;
     let every = Duration::from_secs(1);
     assert!(matches!(

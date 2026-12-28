@@ -1,21 +1,11 @@
-use std::path::Path;
-
 use serde_json::{json, Value};
 
-use super::{client, reply, Outcome, Scripted};
+use super::{client, example, reply, Outcome, Scripted};
 use crate::contract::PushEndpointsBody;
 use crate::transport::Method;
 use crate::{base64url, Error};
 
 const ADDRESS: &str = "https://push.example/send/a-phone";
-
-fn example(kind: &str) -> Result<Vec<u8>, std::io::Error> {
-    std::fs::read(
-        Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../contract/web-api/examples/kinds")
-            .join(format!("{kind}.json")),
-    )
-}
 
 #[tokio::test]
 async fn push_endpoints_are_registered_listed_and_removed_as_the_contract_examples_say() -> Outcome
