@@ -171,6 +171,9 @@ fn field_of(field: &Field, public: bool) -> String {
         field.doc.as_deref(),
         &format!("The `{}` field.", field.json),
     );
+    if field.deprecated {
+        text.push_str("#[deprecated(note = \"this field is going away\")]\n");
+    }
     if field.ident.trim_start_matches("r#") != field.json {
         let _ = writeln!(text, "#[serde(rename = {})]", literal(&field.json));
     }

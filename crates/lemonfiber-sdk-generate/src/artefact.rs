@@ -34,6 +34,7 @@ const ANNOTATIONS: &[&str] = &[
     "default",
     "examples",
     "$comment",
+    crate::schema::DEPRECATED,
     crate::schema::SECRET,
 ];
 

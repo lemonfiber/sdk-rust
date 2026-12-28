@@ -1,7 +1,7 @@
 use serde_json::{Map, Value};
 
 use crate::artefact::Artefact;
-use crate::schema::SECRET;
+use crate::schema::{DEPRECATED, SECRET};
 
 const READ: &[&str] = &[
     "$comment",
@@ -33,6 +33,7 @@ const READ: &[&str] = &[
     "title",
     "type",
     "uniqueItems",
+    DEPRECATED,
     SECRET,
 ];
 

@@ -10,6 +10,7 @@ fn field(json: &str, ty: Ty, secret: bool) -> Field {
         doc: None,
         ty,
         secret,
+        deprecated: false,
     }
 }
 

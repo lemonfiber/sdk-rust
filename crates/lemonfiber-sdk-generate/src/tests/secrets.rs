@@ -288,3 +288,21 @@ fn a_secret_beside_a_reference_or_a_union_is_read_as_the_field_s() -> Outcome {
     }
     Ok(())
 }
+
+#[test]
+fn a_field_that_goes_away_is_written_as_deprecated_and_no_other_is() -> Outcome {
+    let root = edited(set(
+        "defs/Status_of_Things.json",
+        "/properties/as",
+        json!({ "type": "string", "deprecated": true, SECRET: true }),
+    ))?;
+    run(&words(&["generate"]), root.path())?;
+    let shapes = fs::read_to_string(root.path().join(GENERATED).join("shapes_s.rs"))?;
+
+    let marked = "#[deprecated(note = \"this field is going away\")]";
+    assert_eq!(shapes.matches(marked).count(), 1);
+    assert!(shapes
+        .split_once(marked)
+        .is_some_and(|(_, after)| after.lines().take(3).any(|line| line.contains("r#as"))));
+    Ok(())
+}

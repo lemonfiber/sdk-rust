@@ -14,6 +14,8 @@ pub const UNRECOGNISED: &str = "Unrecognised";
 
 pub const SECRET: &str = "x-lemonfiber-secret";
 
+pub const DEPRECATED: &str = "deprecated";
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Ty {
     Str,
@@ -37,6 +39,7 @@ pub struct Field {
     pub doc: Option<String>,
     pub ty: Ty,
     pub secret: bool,
+    pub deprecated: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -97,6 +100,10 @@ struct Shaper {
 
 fn secret_of(schema: &Value) -> bool {
     schema.get(SECRET) == Some(&Value::Bool(true))
+}
+
+fn deprecated_of(schema: &Value) -> bool {
+    schema.get(DEPRECATED) == Some(&Value::Bool(true))
 }
 
 fn doc_of(schema: &Value) -> Option<String> {
@@ -304,6 +311,7 @@ impl Shaper {
                 doc: doc_of(schema),
                 ty,
                 secret: secret_of(schema),
+                deprecated: deprecated_of(schema),
             });
         }
         written
@@ -683,6 +691,7 @@ pub fn shaped(artefact: &Artefact) -> Result<Shaped, Refused> {
                     held
                 },
                 secret: secret_of(schema),
+                deprecated: deprecated_of(schema),
             });
         }
         if action.rehearsal && !action.arguments.iter().any(|(name, _)| name == "dry_run") {
@@ -695,6 +704,7 @@ pub fn shaped(artefact: &Artefact) -> Result<Shaped, Refused> {
                 ),
                 ty: Ty::Opt(Box::new(Ty::Bool)),
                 secret: false,
+                deprecated: false,
             });
         }
         actions.push(ShapedAction {
