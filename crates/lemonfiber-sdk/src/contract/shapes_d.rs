@@ -54,6 +54,15 @@ impl crate::open::Tags for DashboardReading {
     const KNOWN: &[&str] = &["known", "stale", "unknown"];
 }
 
+/// The data location restored settings name.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DataLocation {
+    /// Where it is.
+    pub path: String,
+    /// Whether it is there on this machine now.
+    pub there: bool,
+}
+
 /// The setting an answer setup writes is held in.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]

@@ -82,6 +82,9 @@ pub struct UpdateAction {
     /// Whether anything still downloading is let finish before the stop.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wait: Option<bool>,
+    /// Whether anything still downloading is interrupted, which an update asks to be told.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interrupt: Option<bool>,
     /// The one service to act on instead of the whole stack.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub service: Option<String>,

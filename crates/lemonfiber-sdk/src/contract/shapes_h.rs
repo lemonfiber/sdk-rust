@@ -445,6 +445,10 @@ pub struct HostedCommand {
     /// The service definition installed for it, where there is one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub definition: Option<String>,
+    /// The forms the installed guard on the data location guards; none for every other
+    /// command, and where the guard is not installed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub forms: Option<Vec<String>>,
     /// What it does for as long as it runs, in one sentence.
     pub guarantees: String,
     /// The program the definition names, where nothing is there any more.
@@ -460,6 +464,33 @@ pub struct HostedCommand {
     pub runs: Option<String>,
     /// What stands between it and the machine.
     pub standing: super::Hosting,
+    /// Whether it is installed with the forms it is to watch over, whether or not it is
+    /// installed now.
+    pub takes_forms: bool,
+    /// How it wakes, for an installed command that wakes on a rhythm.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wakes: Option<super::HostedWakes>,
+}
+
+/// How an installed command that wakes on a rhythm has been waking.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct HostedWakes {
+    /// The seconds between its wakes.
+    pub every_s: u64,
+    /// The seconds past them this machine is awake before it is late.
+    pub grace_s: u64,
+    /// When it last completed a wake, in seconds since the Unix epoch and to within five
+    /// minutes, where it ever has.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_completed: Option<super::Instant>,
+    /// Its last wake that came to nothing, where none completed since.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub missed: Option<super::MissedWake>,
+    /// When the run going on now began, in seconds since the Unix epoch, where it kept that.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub started: Option<super::Instant>,
+    /// Whether it wakes on time.
+    pub state: super::WakesState,
 }
 
 /// What stands between one long-running command and the machine.
@@ -534,10 +565,10 @@ pub struct HouseholdMember {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub asking: Option<super::MemberAsking>,
     /// Whether somebody has set a password on the account. False is an invitation
-    /// nobody has taken up rather than a member who is not here.
+    /// nobody has taken up, or an account lemonfiber did not offer, told apart by
+    /// `standing`.
     pub claimed: bool,
-    /// When the media server last saw them. Absent where nobody has ever signed in,
-    /// which is exactly the unclaimed invitations.
+    /// When the media server last saw them. Absent where nobody has ever signed in.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_seen: Option<super::Instant>,
     /// The member, by the name their account is held under.

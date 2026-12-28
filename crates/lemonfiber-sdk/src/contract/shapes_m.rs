@@ -333,7 +333,7 @@ pub enum MemberStanding {
     /// back as run out.
     #[serde(rename = "declined")]
     Declined,
-    /// Claimed, and able to sign in.
+    /// A member, or an account nobody has claimed that is no invitation of lemonfiber's.
     #[serde(rename = "active")]
     Active,
     /// Switched off — by the operator, or by the media server after too many wrong
@@ -592,6 +592,15 @@ impl std::fmt::Debug for MintedKey {
     }
 }
 
+/// A wake that came to nothing.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MissedWake {
+    /// When it did, in seconds since the Unix epoch.
+    pub at: super::Instant,
+    /// Why, in the stack's words.
+    pub why: String,
+}
+
 /// One tracked item that lacks a wanted language.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MissingSubtitles {
@@ -685,6 +694,10 @@ pub struct MoveOffered {
     /// this build pins and is updated rather than moved in place.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<String>,
+    /// Each service of its own that taking it stops, running or not: after an update's backup,
+    /// once more until the new copy runs. Empty where an update did not read it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interrupts: Option<Vec<String>>,
     /// The plugin the bundle installs.
     pub plugin: String,
     /// The stack's own service it would take the place of, under the same container name,

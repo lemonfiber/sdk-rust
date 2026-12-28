@@ -121,6 +121,10 @@ pub struct ServiceSetting {
     /// The values its service accepts, where it says.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub one_of: Option<Vec<super::SettingChoice>>,
+    /// Whether the variable holds the addresses its service answers at, which lemonfiber
+    /// fills in with those the household reaches it at, the operator's value beside them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reached_at: Option<bool>,
     /// What a recording gives the service in the operator's place, where only the
     /// operator holds the value and the service needs one to start.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -471,6 +475,10 @@ pub struct SettingRead {
     pub environment: Option<String>,
     /// Its name.
     pub name: String,
+    /// What the value recorded has its readers do, where that is worth saying: answer at any
+    /// address, or leave out an entry they cannot read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
     /// Each service that reads it.
     pub readers: Vec<super::Reader>,
     /// The operator's value, where one is recorded.

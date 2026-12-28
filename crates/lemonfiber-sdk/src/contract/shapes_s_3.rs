@@ -380,6 +380,9 @@ pub struct StackStanding {
 pub struct StackUpdateReport {
     /// What became of each service the run reached, in the order it reached them.
     pub applied: Vec<super::UpdateApplied>,
+    /// Whether the update makes a backup before anything moves, or would once confirmed:
+    /// everything running stops for as long as that takes.
+    pub backs_up: bool,
     /// Where the backup taken before anything moved was written.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub backup: Option<String>,
@@ -421,6 +424,15 @@ pub struct StackUpdateReport {
     /// What the download clients are still working on, named so an operator can
     /// tell whether the thing they have been waiting for is among them.
     pub in_flight: Vec<String>,
+    /// Each download the run interrupted, as it was asked to, named as `in_flight` names
+    /// one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interrupted: Option<Vec<String>>,
+    /// Each running service the update stops and starts again, counted in [`Self::offer`]: every
+    /// one while its backup is made, the updated ones among them, and where it makes none each a
+    /// move in place takes the place of.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interrupts: Option<Vec<String>>,
     /// Each service the run had to start and stopped again, since it did not run before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub left_stopped: Option<Vec<String>>,
@@ -435,13 +447,17 @@ pub struct StackUpdateReport {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub moves: Option<Vec<super::MoveOffered>>,
     /// The offer this answers: every step, from the release each service stands on to
-    /// the one it would move to, named so that an update carrying it back takes those
-    /// steps or is refused.
+    /// the one it would move to, and each service the update stops, named so that an update
+    /// carrying it back takes those steps and stops those services or is refused.
     pub offer: String,
     /// Each proof owed a service it started, with what asking it came to; on a rehearsal,
     /// each it would ask, with nothing.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub proved: Option<Vec<super::PluginProving>>,
+    /// The one of [`Self::interrupts`] that answers at the household's names, where one does:
+    /// none of them answers while it is stopped.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proxy: Option<String>,
     /// Where the container engine keeps what the run pulled, as read before the pull:
     /// nothing for a run that pulled nothing.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -828,10 +844,15 @@ impl crate::open::Tags for StorageFinding {
 /// Everything lemonfiber keeps on this machine, and what became of it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Stored {
+    /// That a removal makes no backup, and how to keep what it takes.
+    pub backup: String,
     /// What is on this machine that is not lemonfiber's to keep or remove.
     pub beside: Vec<super::StoredBeside>,
     /// Each thing kept, configuration first and then what can be made again.
     pub kept: Vec<super::Kept>,
+    /// The backups, where they are all that is left of what lemonfiber keeps here.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub only_backups: Option<super::UninstallBackups>,
     /// Whether this was a rehearsal: what would have happened, with none of it done.
     ///
     /// Said in a field of its own so that a rehearsal is never told from the real run by
@@ -841,6 +862,12 @@ pub struct Stored {
     pub removal: super::StoredRemoval,
     /// The two directories all of it lives under.
     pub roots: Vec<super::Root>,
+    /// Each service still running, by its id, which a removal is refused for. Nothing where
+    /// the container engine did not say.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub running: Option<Vec<String>>,
+    /// Each service whose own files lie in those directories, and so go with them.
+    pub services: Vec<super::StoredService>,
 }
 
 /// Something on this machine that lemonfiber neither keeps nor removes.
@@ -859,36 +886,4 @@ pub struct StoredLeft {
     pub at: String,
     /// What the machine said about it, so it can be finished by hand.
     pub why: String,
-}
-
-/// Whether anything was removed on this run, and what became of it.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[serde(tag = "state")]
-#[non_exhaustive]
-pub enum StoredRemoval {
-    /// Nobody asked. This is a listing.
-    #[serde(rename = "not-asked")]
-    NotAsked,
-    /// Asked for without the agreement it takes, so nothing was touched.
-    #[serde(rename = "unconfirmed")]
-    Unconfirmed,
-    /// Carried out.
-    #[serde(rename = "done")]
-    Done {
-        /// The directories that are gone.
-        gone: Vec<String>,
-        /// What could not be removed, each with the reason.
-        left: Vec<super::StoredLeft>,
-    },
-    /// A value this client was not generated with, as it arrived.
-    #[serde(
-        untagged,
-        deserialize_with = "crate::open::unrecognised::<StoredRemoval, _>"
-    )]
-    Unrecognised(serde_json::Value),
-}
-
-impl crate::open::Tags for StoredRemoval {
-    const TAG: Option<&str> = Some("state");
-    const KNOWN: &[&str] = &["not-asked", "unconfirmed", "done"];
 }

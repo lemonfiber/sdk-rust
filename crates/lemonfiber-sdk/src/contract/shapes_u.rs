@@ -191,6 +191,30 @@ pub struct Uninstall {
     pub removal: super::UninstallRemoval,
 }
 
+/// The directory the backups lie in, which a removal leaves with everything in it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct UninstallBackups {
+    /// Whether they were all that was left of what lemonfiber keeps on this machine when
+    /// this was read.
+    pub alone: bool,
+    /// How many archives it holds.
+    pub archives: u64,
+    /// Where it is.
+    pub at: String,
+    /// How to remove the directory for good, by hand.
+    pub by_hand: String,
+    /// What everything in it occupies.
+    pub bytes: u64,
+    /// Each archive a new install leaves when it prunes its own, by name.
+    pub marked: Vec<super::UninstallMarked>,
+    /// The archive made last, where there is one: what a new install is given back from.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub newest: Option<String>,
+    /// When that one was made.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub newest_made: Option<super::Instant>,
+}
+
 /// How much of a manifest was read and how much stood in for what could not be.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct UninstallConfidence {
@@ -222,6 +246,10 @@ pub struct UninstallManifest {
     /// Whether a backup was offered before configuration is destroyed, and how.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub backup: Option<String>,
+    /// The backups that stay on this machine, where this removal would otherwise take the
+    /// directory they lie in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backups: Option<super::UninstallBackups>,
     /// What the lines that are going occupy, where that is knowable.
     pub bytes: u64,
     /// What is still coming down, which stopping would interrupt.
@@ -251,6 +279,15 @@ pub struct UninstallManifest {
     pub volume: Option<String>,
 }
 
+/// An archive a new install leaves when it prunes its own.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct UninstallMarked {
+    /// When it was made.
+    pub made: super::Instant,
+    /// What it is called.
+    pub name: String,
+}
+
 /// Whether anything was removed on this run, and what became of it.
 ///
 /// Four states rather than the five a removal passes through. `removing` is the
@@ -272,6 +309,9 @@ pub enum UninstallRemoval {
     /// Everything the manifest named as going is gone.
     #[serde(rename = "complete")]
     Complete {
+        /// The backups left on this machine, the one just made among them.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        backups: Option<super::UninstallBackups>,
         /// The credentials this destroyed, said rather than left to be inferred.
         credentials: Vec<String>,
         /// What went, by the name the manifest gave it.
@@ -284,6 +324,9 @@ pub enum UninstallRemoval {
     /// finish it by hand.
     #[serde(rename = "partial")]
     Partial {
+        /// The backups left on this machine, the one just made among them.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        backups: Option<super::UninstallBackups>,
         /// The credentials this destroyed.
         credentials: Vec<String>,
         /// What went, by the name the manifest gave it.

@@ -670,6 +670,10 @@ pub struct Plan {
     pub offer: Option<String>,
     /// The profiles to activate, sorted so the command is reproducible.
     pub profiles: Vec<String>,
+    /// Each running service of another part a start taking [`Self::installing`] starts again,
+    /// counted in [`Self::offer`]. Empty on every plan but a preview's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub restarts: Option<Vec<String>>,
     /// Which of [`Self::services`] are already running, where a form's introspection
     /// asked the engine.
     ///

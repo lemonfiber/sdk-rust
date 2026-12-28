@@ -39,6 +39,10 @@ impl crate::open::Tags for RespiteStanding {
 /// answer that overwrote nothing is one whose `done` is absent.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Restoration {
+    /// The data location the restored settings name, and whether it is there. Absent where
+    /// the archive holds no settings or names none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub data_location: Option<super::DataLocation>,
     /// What was put back, or nothing where nothing was.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub done: Option<super::RestoreReport>,

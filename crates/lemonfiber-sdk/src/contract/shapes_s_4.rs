@@ -1,3 +1,45 @@
+/// Whether anything was removed on this run, and what became of it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "state")]
+#[non_exhaustive]
+pub enum StoredRemoval {
+    /// Nobody asked. This is a listing.
+    #[serde(rename = "not-asked")]
+    NotAsked,
+    /// Asked for without the agreement it takes, so nothing was touched.
+    #[serde(rename = "unconfirmed")]
+    Unconfirmed,
+    /// Carried out.
+    #[serde(rename = "done")]
+    Done {
+        /// The directories that are gone.
+        gone: Vec<String>,
+        /// What could not be removed, each with the reason.
+        left: Vec<super::StoredLeft>,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<StoredRemoval, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for StoredRemoval {
+    const TAG: Option<&str> = Some("state");
+    const KNOWN: &[&str] = &["not-asked", "unconfirmed", "done"];
+}
+
+/// A service's own files among what is kept: what it wrote itself, which nothing can make
+/// again.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct StoredService {
+    /// Each directory of its own there is.
+    pub at: Vec<String>,
+    /// The service, by its id.
+    pub service: String,
+}
+
 /// Why playback here is likely to struggle, whatever app the household installs.
 ///
 /// Present only where the preset in force asks for transcoding this platform cannot
