@@ -40,6 +40,20 @@ pub struct LeftBehind {
     pub said: String,
 }
 
+/// A container the engine holds for the project of a service neither the project nor the
+/// operator's overlay declares.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct LeftOver {
+    /// Whether a start takes away the network it runs on, because a network of the project
+    /// needs its addresses.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cut_off: Option<bool>,
+    /// The command that removes it.
+    pub remove: String,
+    /// The service the engine reports it under.
+    pub service: String,
+}
+
 /// One completed download, what letting it go would cost, and what became of it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Letting {
@@ -161,8 +175,8 @@ pub struct LifecycleReport {
     /// moved, or could not be.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub forwarding: Option<String>,
-    /// Each of lemonfiber's own guards this act moved onto its plugin, or on a rehearsal
-    /// would move, for good and with no yes of its own; one it could not move stays on
+    /// Each of lemonfiber's own guards this act moved onto its plugin or brought to this
+    /// release's copy of it, or on a rehearsal would, for good and with no yes of its own; one it could not move stays on
     /// offer and says why.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub guards: Option<Vec<super::StackMoveTaken>>,
@@ -183,8 +197,13 @@ pub struct LifecycleReport {
     /// written or started; answered by [`Self::offer`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub installing: Option<Vec<super::UpInstallOffered>>,
+    /// Each container of the project whose service neither the project nor the operator's
+    /// overlay declares, which lemonfiber leaves alone. Empty for every action but a start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub left_over: Option<Vec<super::LeftOver>>,
     /// Each part this release installs as a plugin that the stack still runs as its own
-    /// service: a move in place on offer, named by every start and taken by none.
+    /// service, a move in place on offer, and each plugin installed at another copy than
+    /// this release's, an update of it on offer: named by every start and taken by none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub moves: Option<Vec<super::MoveOffered>>,
     /// Every network of the project the engine held none of, by the engine's name: created
@@ -202,6 +221,11 @@ pub struct LifecycleReport {
     /// Absent for every other action.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub offer: Option<String>,
+    /// Each running service the project places behind a fence that this act left running
+    /// outside it, since it does not reach the service or holds it back. Empty for every
+    /// action but a start and a restart, and on a rehearsal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub outside_fence: Option<Vec<String>>,
     /// Why the pass service is left out of the project a start writes, where the stream
     /// guard is filled and it is. Absent for every other action.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -299,6 +323,11 @@ pub struct LifecycleReport {
     /// over the project this run starts, and held to nothing lemonfiber vets.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unvetted: Option<super::Unvetted>,
+    /// What it means for the household that this start takes the pass service's container
+    /// away, or on a rehearsal would, because the project no longer runs one: in words, with
+    /// why. Absent for every other action.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unwatched: Option<String>,
     /// Each service a start holds back until the operator gives what it needs to start, and
     /// each held back with one, with everything it waits for and never a value: neither
     /// started nor waited on, and not among the services. Empty for every other action.

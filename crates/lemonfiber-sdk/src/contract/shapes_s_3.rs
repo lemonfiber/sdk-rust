@@ -272,11 +272,15 @@ pub struct StackException {
 /// A move in place this run took, or tried to take and could not.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct StackMoveTaken {
+    /// The version it was installed at, where it is updated to this build's copy rather than
+    /// moved in place.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
     /// The plugin the bundle installs.
     pub plugin: String,
     /// The stack's own service it took, or would have taken, the place of.
     pub service: String,
-    /// Whether the plugin now runs in the service's place.
+    /// Whether the plugin now runs in the service's place, at this build's copy.
     pub taken: bool,
     /// Why it was not taken, where it was not.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -394,8 +398,8 @@ pub struct StackUpdateReport {
     pub claimed: Option<Vec<super::Wiring>>,
     /// Whether the steps were agreed to, or only shown.
     pub confirmed: bool,
-    /// Each of lemonfiber's own guards this run moved onto its plugin, or would move once
-    /// confirmed, for good and with no yes of its own; one it could not move stays on
+    /// Each of lemonfiber's own guards this run moved onto its plugin or brought to this
+    /// release's copy of it, or would once confirmed, for good and with no yes of its own; one it could not move stays on
     /// offer and says why.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub guards: Option<Vec<super::StackMoveTaken>>,
@@ -417,11 +421,17 @@ pub struct StackUpdateReport {
     /// What the download clients are still working on, named so an operator can
     /// tell whether the thing they have been waiting for is among them.
     pub in_flight: Vec<String>,
-    /// Each move in place this run took, or tried to take and could not, with why.
+    /// Each service the run had to start and stopped again, since it did not run before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub left_stopped: Option<Vec<String>>,
+    /// Each move in place and each update of a plugin this run took, or tried to take and
+    /// could not, with why.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub moved: Option<Vec<super::StackMoveTaken>>,
     /// Each part this release installs as a plugin that the stack still runs as its own
-    /// service after this run: a move in place on offer, which a confirmed update takes.
+    /// service after this run, a move in place on offer, and each plugin still installed at
+    /// another copy than this release's, an update of it on offer: a confirmed update takes
+    /// both.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub moves: Option<Vec<super::MoveOffered>>,
     /// The offer this answers: every step, from the release each service stands on to

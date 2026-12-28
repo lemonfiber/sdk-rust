@@ -25,6 +25,10 @@ pub struct BackupManifest {
 /// What a capture produced.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct BackupReport {
+    /// What the backup does not hold because no file of it was there to copy, each part as
+    /// a listing names it. For a setup taken over, each is the host path it was looked for
+    /// at.
+    pub missing: Vec<String>,
     /// What the capture moved, against what a capture is meant to stay inside.
     ///
     /// Read off the room check that already ran, so saying it costs nothing: the trees

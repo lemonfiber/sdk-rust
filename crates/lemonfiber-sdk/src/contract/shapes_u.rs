@@ -276,6 +276,9 @@ pub enum UninstallRemoval {
         credentials: Vec<String>,
         /// What went, by the name the manifest gave it.
         gone: Vec<String>,
+        /// Whether no backup was made of the configuration this destroyed, because no file
+        /// of it was there to copy.
+        not_backed_up: bool,
     },
     /// Some of it could not be removed, and each of those is named with how to
     /// finish it by hand.
@@ -287,6 +290,9 @@ pub enum UninstallRemoval {
         gone: Vec<String>,
         /// What is still there, and how to remove it.
         left: Vec<super::UninstallLeft>,
+        /// Whether no backup was made of the configuration this destroyed, because no file
+        /// of it was there to copy.
+        not_backed_up: bool,
     },
     /// A value this client was not generated with, as it arrived.
     #[serde(
@@ -580,19 +586,21 @@ pub enum UpdateReversal {
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
 pub enum UpdateState {
-    /// Every service is standing on the version pinned for it.
+    /// Every service is standing on the version pinned for it, and no plugin has an update
+    /// or a move on offer.
     #[serde(rename = "current")]
     Current,
-    /// Newer versions are pinned than what is running, and nothing has been applied.
+    /// Newer versions are pinned than what is running, of a service or a plugin, and
+    /// nothing has been applied.
     #[serde(rename = "updates-available")]
     UpdatesAvailable,
     /// Everything that had an update took it.
     #[serde(rename = "updated")]
     Updated,
-    /// Some were updated and one was not; the run stopped there.
+    /// Some were updated and one was not; a service that was not stopped the run there.
     #[serde(rename = "partial")]
     Partial,
-    /// Nothing was updated, and the run stopped where it did.
+    /// Nothing was updated of what was asked for.
     #[serde(rename = "failed")]
     Failed,
     /// A value this client was not generated with, as it arrived.
