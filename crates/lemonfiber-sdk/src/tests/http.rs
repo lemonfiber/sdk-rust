@@ -1,5 +1,8 @@
+use std::io::{Read, Write};
 use std::net::SocketAddr;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::time::Duration;
 
 use futures_util::StreamExt;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
@@ -68,6 +71,50 @@ async fn tls(
         }
     });
     Ok((at, CertificatePin::of(der.as_ref())))
+}
+
+/// How long the server keeps a connection open once it has answered over it.
+const KEPT_OPEN: Duration = Duration::from_secs(1);
+
+/// How long a caller stands still, by when both ends have let an idle connection go.
+const STOOD_STILL: Duration = Duration::from_secs(6);
+
+/// A stack answering on threads of its own, so it goes on while the caller's runtime stands
+/// still. It answers the first request of each connection, and closes the connection
+/// [`KEPT_OPEN`] later or, having read a second one, without answering that. The count is of
+/// the requests it read.
+fn keeping_alive() -> std::io::Result<(SocketAddr, Arc<AtomicUsize>)> {
+    let listener = std::net::TcpListener::bind(("127.0.0.1", 0))?;
+    let at = listener.local_addr()?;
+    let count = Arc::new(AtomicUsize::new(0));
+    let counted = Arc::clone(&count);
+    std::thread::spawn(move || {
+        for stream in listener.incoming().flatten() {
+            let counted = Arc::clone(&counted);
+            std::thread::spawn(move || held_open(stream, &counted));
+        }
+    });
+    Ok((at, count))
+}
+
+fn held_open(mut stream: std::net::TcpStream, counted: &AtomicUsize) -> std::io::Result<()> {
+    let mut buffer = [0u8; 4096];
+    if stream.read(&mut buffer)? > 0 {
+        counted.fetch_add(1, Ordering::SeqCst);
+        stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}")?;
+    }
+    stream.set_read_timeout(Some(KEPT_OPEN))?;
+    if stream.read(&mut buffer)? > 0 {
+        counted.fetch_add(1, Ordering::SeqCst);
+    }
+    Ok(())
+}
+
+fn act(url: String) -> Request {
+    Request {
+        method: Method::Post,
+        ..get(url, None)
+    }
 }
 
 const TLS12_ONLY: &[&SupportedProtocolVersion] = &[&rustls::version::TLS12];
@@ -147,6 +194,35 @@ async fn a_stream_is_handed_back_as_it_arrives() -> Outcome {
     }
     assert_eq!(said, b"data: x\n\n");
     assert!(format!("{opened:?}").starts_with("Opened(200"));
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_act_after_the_runtime_stood_still_does_not_go_out_on_a_closed_connection() -> Outcome {
+    let (at, count) = keeping_alive()?;
+    let address = Address::new(&format!("http://{at}"), None)?;
+    let http = Http::for_address(&address)?;
+    assert_eq!(http.send(act(address.url("/"))).await?.status, 200);
+
+    std::thread::sleep(STOOD_STILL);
+
+    assert_eq!(http.send(act(address.url("/"))).await?.status, 200);
+    assert_eq!(count.load(Ordering::SeqCst), 2);
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_act_the_stack_read_and_left_unanswered_is_not_sent_again() -> Outcome {
+    let (at, count) = keeping_alive()?;
+    let address = Address::new(&format!("http://{at}"), None)?;
+    let http = Http::for_address(&address)?;
+    assert_eq!(http.send(act(address.url("/"))).await?.status, 200);
+
+    assert!(matches!(
+        http.send(act(address.url("/"))).await,
+        Err(Failure::Unreachable(_))
+    ));
+    assert_eq!(count.load(Ordering::SeqCst), 2);
     Ok(())
 }
 

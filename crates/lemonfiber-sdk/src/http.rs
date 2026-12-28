@@ -1,6 +1,7 @@
 use std::error::Error as _;
 use std::net::SocketAddr;
 use std::sync::Arc;
+use std::time::Duration;
 
 use futures_util::StreamExt;
 use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
@@ -13,12 +14,18 @@ use crate::{Address, CertificatePin, Error};
 
 const SET_UP: &str = "The connection to the stack could not be set up.";
 
+/// How long a connection stays open for the next request while nothing goes over it: well
+/// under the ten seconds after which the web surface closes one. A caller whose runtime
+/// stands still does not notice that close, and what it sent next would be lost.
+const IDLE_AT_MOST: Duration = Duration::from_secs(5);
+
 /// The transport this crate reaches a stack through: `reqwest` over `rustls` with the
 /// `aws-lc-rs` provider, preferring a post-quantum key exchange where the server offers
 /// one. A pinned address is reached over https alone and accepts only the
 /// certificate it is pinned to, checked during the handshake; any other address is
 /// reached at the loopback addresses it was found at. It follows no redirect and takes no
-/// proxy from the environment.
+/// proxy from the environment. It lets an idle connection go after five seconds, before the
+/// stack closes it, and sends no request again once any of it may have reached the stack.
 #[derive(Debug, Clone)]
 pub struct Http {
     client: reqwest::Client,
@@ -143,7 +150,8 @@ fn configured(address: &Address) -> Option<reqwest::Client> {
         .tls_backend_preconfigured(config)
         .https_only(address.pin().is_some())
         .redirect(reqwest::redirect::Policy::none())
-        .no_proxy();
+        .no_proxy()
+        .pool_idle_timeout(IDLE_AT_MOST);
     if !reached.is_empty() {
         builder = builder.resolve_to_addrs(address.host(), &reached);
     }
