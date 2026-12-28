@@ -197,16 +197,20 @@ async fn a_stream_is_handed_back_as_it_arrives() -> Outcome {
     Ok(())
 }
 
-#[tokio::test]
-async fn an_act_after_the_runtime_stood_still_does_not_go_out_on_a_closed_connection() -> Outcome {
+#[test]
+fn an_act_after_the_runtime_stood_still_does_not_go_out_on_a_closed_connection() -> Outcome {
     let (at, count) = keeping_alive()?;
     let address = Address::new(&format!("http://{at}"), None)?;
     let http = Http::for_address(&address)?;
-    assert_eq!(http.send(act(address.url("/"))).await?.status, 200);
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    let sent = || runtime.block_on(http.send(act(address.url("/"))));
+    assert_eq!(sent()?.status, 200);
 
     std::thread::sleep(STOOD_STILL);
 
-    assert_eq!(http.send(act(address.url("/"))).await?.status, 200);
+    assert_eq!(sent()?.status, 200);
     assert_eq!(count.load(Ordering::SeqCst), 2);
     Ok(())
 }
