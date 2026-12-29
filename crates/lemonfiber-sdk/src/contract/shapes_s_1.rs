@@ -269,7 +269,8 @@ pub struct SecretEntered {
     /// holds it could not be checked, with the adapter asked and why.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unchecked: Option<Vec<super::Unchecked>>,
-    /// Why the services it restarts or starts were not, where they were not.
+    /// Why the services it restarts or starts were not, or could not be on a reading that
+    /// writes nothing, where that is so.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unrestarted: Option<String>,
     /// Every service it started that a proof owed it did not hold for and that could not

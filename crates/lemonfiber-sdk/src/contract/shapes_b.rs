@@ -316,6 +316,11 @@ pub struct BootVerification {
     pub said: Option<String>,
     /// Whether the tunnel came back with the stack.
     pub tunnel: super::BootTunnel,
+    /// Each step after the start that did not come through, with why and what to do about it.
+    /// The start held all the same. Absent where every such step came through and where the
+    /// start owed none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unsettled: Option<Vec<super::Unsettled>>,
 }
 
 /// What a support request said: what a bundle holds, and where it is if it exists.

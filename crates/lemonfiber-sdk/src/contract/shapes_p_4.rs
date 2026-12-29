@@ -1,3 +1,17 @@
+/// What one step of a run that stopped part-way came to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ProblemStep {
+    /// What it came to.
+    pub came: super::StepCame,
+    /// Whether it reached somewhere other than the plugin's own services, which going
+    /// back cannot undo.
+    pub landed: bool,
+    /// The recipe the step belongs to.
+    pub recipe: String,
+    /// The step's id within it.
+    pub step: String,
+}
+
 /// Which of a quality profile's two limits a change is to.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]

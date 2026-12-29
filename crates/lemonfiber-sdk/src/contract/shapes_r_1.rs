@@ -827,6 +827,11 @@ pub struct ResetReport {
     /// The service connections whose drifted value was reverted to lemonfiber's — or,
     /// unconfirmed, would be — each named as it reads in a seed report.
     pub reverted_connections: Vec<String>,
+    /// Each step after the act that did not come through, with why and what to do about it. The
+    /// act held and is not undone for it. Absent where every such step came through, where the
+    /// act owed none, and on a rehearsal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unsettled: Option<Vec<super::Unsettled>>,
     /// Each service a stop of a part the reset could not claim back left running, with why;
     /// none where every such part was stopped.
     #[serde(default, skip_serializing_if = "Option::is_none")]

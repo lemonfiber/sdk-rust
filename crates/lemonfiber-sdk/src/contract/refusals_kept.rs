@@ -5,3 +5,12 @@ pub const IN_USE: crate::RefusalCode = crate::RefusalCode {
     status: 409,
     description: "Raised when everything kept was to be removed while a service still runs.",
 };
+
+/// `KEPT-3`: Raised when everything kept was to be removed while a job would not come off this machine.
+pub const JOB_STAYS: crate::RefusalCode = crate::RefusalCode {
+    code: "KEPT-3",
+    name: "JOB_STAYS",
+    status: 409,
+    description:
+        "Raised when everything kept was to be removed while a job would not come off this machine.",
+};

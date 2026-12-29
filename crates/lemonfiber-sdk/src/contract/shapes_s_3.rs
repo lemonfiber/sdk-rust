@@ -1,3 +1,58 @@
+/// How the line is shared, and what that costs.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Sharing {
+    /// What a spent cap is doing to the figures above, where one is spent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acting: Option<String>,
+    /// Whether this run wrote the limits to the clients or only read them.
+    pub applied: bool,
+    /// The monthly cap, where one was declared.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cap: Option<super::Cap>,
+    /// What the line was measured to carry.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub capacity: Option<super::Capacity>,
+    /// What is worth knowing about that reading before trusting it.
+    pub cautions: Vec<String>,
+    /// What each download client was asked and what it is doing about it.
+    pub clients: Vec<super::Holding>,
+    /// The download limit.
+    pub down: super::BandwidthReading,
+    /// What that means for the household.
+    pub means: String,
+    /// What the stack itself moved this month.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metered: Option<super::Metered>,
+    /// What throttling the upload costs, where an upload limit is in force.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ratio: Option<String>,
+    /// Where the month stands against it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reached: Option<super::Reached>,
+    /// Whether this was a rehearsal: what would have happened, with none of it done.
+    ///
+    /// Said in a field of its own so that a rehearsal is never told from the real run by
+    /// its wording alone.
+    pub rehearsed: bool,
+    /// The override, where one is running or has just run out.
+    pub respite: super::RespiteStanding,
+    /// What the override amounts to, in words.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub respite_says: Option<String>,
+    /// Where the line stands.
+    pub restraint: super::Restraint,
+    /// The household's hours, where any were declared.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rhythm: Option<super::Rhythm>,
+    /// What is outside every limit here.
+    pub untouched: Vec<String>,
+    /// The upload limit, which is declared apart and defaults lower.
+    pub up: super::BandwidthReading,
+    /// The zone the clients read those hours in, where the stack says.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone: Option<String>,
+}
+
 /// How far a claim has been shown.
 ///
 /// The four the vocabulary's own states name. `Claimed` is not a weaker
@@ -163,6 +218,9 @@ pub enum Sort {
     /// A directory or file on this machine.
     #[serde(rename = "path")]
     Path,
+    /// A job this machine keeps running for lemonfiber.
+    #[serde(rename = "job")]
+    Job,
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),
@@ -492,6 +550,11 @@ pub struct StackUpdateReport {
     /// Each part it could not claim, stopped again unless `unstopped` names it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unclaimed: Option<Vec<super::Unclaimed>>,
+    /// Each step after the act that did not come through, with why and what to do about it. The
+    /// act held and is not undone for it. Absent where every such step came through, where the
+    /// act owed none, and on a rehearsal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unsettled: Option<Vec<super::Unsettled>>,
     /// Every service it started that a claim or a proof did not hold for and that could
     /// not be stopped again, each with why.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -766,6 +829,15 @@ pub enum StepCame {
     Unrecognised(String),
 }
 
+/// A run of a service on its schedule that went on after a stop, which does not reach it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct StillGoing {
+    /// The service it is a run of.
+    pub service: String,
+    /// The command that ends it before it ends by itself.
+    pub stop: String,
+}
+
 /// A walkthrough that stopped: where, why, what the services were saying, and what to do.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Stopped {
@@ -797,93 +869,4 @@ pub struct Storage {
     pub free: super::DashboardReading,
     /// Whether imports are linking or copying.
     pub hardlink: super::Hardlink,
-}
-
-/// What testing a data location for hardlinks found.
-///
-/// Tested on the location itself where it exists, and otherwise on the deepest parent
-/// that does, which is named so that a result read off a parent is never shown as the
-/// location's own.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[serde(tag = "found")]
-#[non_exhaustive]
-pub enum StorageFinding {
-    /// It hardlinks, so imports are instant and cost no extra disk.
-    #[serde(rename = "links")]
-    Links {
-        /// The parent the test ran on, where the location did not exist yet.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        inferred_from: Option<String>,
-    },
-    /// It works but cannot hardlink, so every import is a copy.
-    #[serde(rename = "copy-only")]
-    CopyOnly {
-        /// The filesystem's reason, where it has one that can be named.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        limitation: Option<String>,
-    },
-    /// It could not be tested, with the platform's words for why.
-    #[serde(rename = "untested")]
-    Untested {
-        /// Why the test could not run.
-        reason: String,
-    },
-    /// A value this client was not generated with, as it arrived.
-    #[serde(
-        untagged,
-        deserialize_with = "crate::open::unrecognised::<StorageFinding, _>"
-    )]
-    Unrecognised(serde_json::Value),
-}
-
-impl crate::open::Tags for StorageFinding {
-    const TAG: Option<&str> = Some("found");
-    const KNOWN: &[&str] = &["links", "copy-only", "untested"];
-}
-
-/// Everything lemonfiber keeps on this machine, and what became of it.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Stored {
-    /// That a removal makes no backup, and how to keep what it takes.
-    pub backup: String,
-    /// What is on this machine that is not lemonfiber's to keep or remove.
-    pub beside: Vec<super::StoredBeside>,
-    /// Each thing kept, configuration first and then what can be made again.
-    pub kept: Vec<super::Kept>,
-    /// The backups, where they are all that is left of what lemonfiber keeps here.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub only_backups: Option<super::UninstallBackups>,
-    /// Whether this was a rehearsal: what would have happened, with none of it done.
-    ///
-    /// Said in a field of its own so that a rehearsal is never told from the real run by
-    /// its wording alone.
-    pub rehearsed: bool,
-    /// Whether this run removed any of it.
-    pub removal: super::StoredRemoval,
-    /// The two directories all of it lives under.
-    pub roots: Vec<super::Root>,
-    /// Each service still running, by its id, which a removal is refused for. Nothing where
-    /// the container engine did not say.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub running: Option<Vec<String>>,
-    /// Each service whose own files lie in those directories, and so go with them.
-    pub services: Vec<super::StoredService>,
-}
-
-/// Something on this machine that lemonfiber neither keeps nor removes.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StoredBeside {
-    /// What it is.
-    pub what: String,
-    /// Whose it is, and why it is not lemonfiber's to take away.
-    pub why: String,
-}
-
-/// Something a removal could not take away.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StoredLeft {
-    /// The path that is still there.
-    pub at: String,
-    /// What the machine said about it, so it can be finished by hand.
-    pub why: String,
 }

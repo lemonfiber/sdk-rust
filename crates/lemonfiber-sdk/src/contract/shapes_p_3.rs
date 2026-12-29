@@ -1,3 +1,22 @@
+/// The form a placeholder asks its secret to be written in.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum PluginPlaceholderForm {
+    /// The value itself.
+    #[serde(rename = "plain")]
+    Plain,
+    /// PBKDF2-HMAC-SHA512 of the value under a fresh salt, as a service keeping only a
+    /// hash of its password reads it.
+    #[serde(rename = "pbkdf2")]
+    Pbkdf2,
+    /// bcrypt of the value at cost 10 under a fresh salt, written `$2b$10$…`.
+    #[serde(rename = "bcrypt")]
+    Bcrypt,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// One proof that has to hold before a plugin is reported installed.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PluginProving {
@@ -874,18 +893,4 @@ pub enum ProblemState {
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),
-}
-
-/// What one step of a run that stopped part-way came to.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct ProblemStep {
-    /// What it came to.
-    pub came: super::StepCame,
-    /// Whether it reached somewhere other than the plugin's own services, which going
-    /// back cannot undo.
-    pub landed: bool,
-    /// The recipe the step belongs to.
-    pub recipe: String,
-    /// The step's id within it.
-    pub step: String,
 }

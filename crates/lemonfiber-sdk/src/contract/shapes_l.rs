@@ -282,6 +282,11 @@ pub struct LifecycleReport {
     /// The exit status, absent for a rehearsal or a signalled process.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub status: Option<i32>,
+    /// Each run of a service on its schedule that went on after this stopped what it reaches:
+    /// it ends by itself, so it is no failure of the stop, and not everything is stopped
+    /// until it does. Empty for an action that stops nothing, and on a rehearsal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub still_going: Option<Vec<super::StillGoing>>,
     /// Every service it started that was stopped again because a proof owed it did not
     /// hold.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -319,6 +324,11 @@ pub struct LifecycleReport {
     /// words naming it. Empty for every other action.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unrendered: Option<Vec<String>>,
+    /// Each step after the act that did not come through, with why and what to do about it. The
+    /// act held and is not undone for it. Absent where every such step came through, where the
+    /// act owed none, and on a rehearsal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unsettled: Option<Vec<super::Unsettled>>,
     /// Every service it started that a claim or a proof did not hold for and that could
     /// not be stopped again, each with why.
     #[serde(default, skip_serializing_if = "Option::is_none")]

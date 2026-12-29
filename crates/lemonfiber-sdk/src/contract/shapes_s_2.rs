@@ -350,7 +350,8 @@ pub struct SettingChange {
     /// holds it could not be checked, with the adapter asked and why.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unchecked: Option<Vec<super::Unchecked>>,
-    /// Why the services it restarts were not restarted, where they were not.
+    /// Why the services it restarts were not restarted, or could not be on a reading that
+    /// writes nothing, where that is so.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unrestarted: Option<String>,
     /// Every service it started that a proof owed it did not hold for and that could not
@@ -535,6 +536,11 @@ pub struct SettingsReport {
     pub secrets: Vec<super::SecretRead>,
     /// Every setting, in name order.
     pub settings: Vec<super::SettingRead>,
+    /// Each step after the act that did not come through, with why and what to do about it. The
+    /// act held and is not undone for it. Absent where every such step came through, where the
+    /// act owed none, and on a rehearsal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unsettled: Option<Vec<super::Unsettled>>,
     /// The operator's overlay and every service it changes, where there is one: merged
     /// over the project this run would start, and held to nothing lemonfiber vets.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -839,59 +845,4 @@ pub enum Shape {
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),
-}
-
-/// How the line is shared, and what that costs.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Sharing {
-    /// What a spent cap is doing to the figures above, where one is spent.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub acting: Option<String>,
-    /// Whether this run wrote the limits to the clients or only read them.
-    pub applied: bool,
-    /// The monthly cap, where one was declared.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub cap: Option<super::Cap>,
-    /// What the line was measured to carry.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub capacity: Option<super::Capacity>,
-    /// What is worth knowing about that reading before trusting it.
-    pub cautions: Vec<String>,
-    /// What each download client was asked and what it is doing about it.
-    pub clients: Vec<super::Holding>,
-    /// The download limit.
-    pub down: super::BandwidthReading,
-    /// What that means for the household.
-    pub means: String,
-    /// What the stack itself moved this month.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub metered: Option<super::Metered>,
-    /// What throttling the upload costs, where an upload limit is in force.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ratio: Option<String>,
-    /// Where the month stands against it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reached: Option<super::Reached>,
-    /// Whether this was a rehearsal: what would have happened, with none of it done.
-    ///
-    /// Said in a field of its own so that a rehearsal is never told from the real run by
-    /// its wording alone.
-    pub rehearsed: bool,
-    /// The override, where one is running or has just run out.
-    pub respite: super::RespiteStanding,
-    /// What the override amounts to, in words.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub respite_says: Option<String>,
-    /// Where the line stands.
-    pub restraint: super::Restraint,
-    /// The household's hours, where any were declared.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub rhythm: Option<super::Rhythm>,
-    /// What is outside every limit here.
-    pub untouched: Vec<String>,
-    /// The upload limit, which is declared apart and defaults lower.
-    pub up: super::BandwidthReading,
-    /// The zone the clients read those hours in, where the stack says.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub zone: Option<String>,
 }
