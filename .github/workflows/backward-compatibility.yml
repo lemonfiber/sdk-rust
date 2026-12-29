@@ -1,0 +1,55 @@
+# A library's promise to its consumer, checked against the commit the core pins. It needs
+# the whole history, to load that commit, and what breaks is what the head breaks and the
+# main it was merged onto does not. A title declaring a break with `!` allows it, and the
+# squashed commit carries the title, so `edited` runs this check again when only the title
+# changed, and no other gate with it.
+name: backward-compatibility
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+# A pull request pushed again or retitled cancels the run on its old state,
+# which nobody will read and which holds runners the org shares (Q-R75).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  backward-compatibility:
+    name: backward compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The surface is compared where a file that can carry it moved. A diff that cannot
+      # be read counts as moved.
+      - id: surface
+        run: |
+          moved=true
+          if git diff --quiet HEAD^1 HEAD -- . ':(exclude)docs' ':(exclude)*.md' ':(exclude)LICENSE' ':(exclude).github' \
+            && git diff --quiet HEAD^1 HEAD -- .github/workflows/backward-compatibility.yml; then
+            moved=false
+            echo "Nothing moved but documentation and other workflows, so the surface is the base's."
+          fi
+          echo "moved=${moved}" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+        if: steps.surface.outputs.moved == 'true'
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: steps.surface.outputs.moved == 'true'
+      - uses: taiki-e/install-action@75a348306ce8f67c0b06fc62c32a8546140ba955 # cargo-semver-checks
+        if: steps.surface.outputs.moved == 'true'
+        with:
+          tool: cargo-semver-checks@0.51.0
+      - name: Compare against the commit the core pins
+        if: steps.surface.outputs.moved == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: scripts/backward_compat.sh HEAD^1 "${TITLE}"
