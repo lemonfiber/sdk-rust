@@ -639,6 +639,11 @@ pub struct PluginInstalls {
     /// alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unproxied: Option<bool>,
+    /// Each step after the act that did not come through, with why and what to do about it. The
+    /// act held and is not undone for it. Absent where every such step came through, where the
+    /// act owed none, and on a rehearsal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unsettled: Option<Vec<super::Unsettled>>,
     /// The operator's overlay and every service it changes, where there is one: merged
     /// over the project this run would start, and held to nothing lemonfiber vets.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -877,23 +882,4 @@ pub struct PluginPlaceholder {
     pub form: super::PluginPlaceholderForm,
     /// The secret it names, by its id.
     pub secret: String,
-}
-
-/// The form a placeholder asks its secret to be written in.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum PluginPlaceholderForm {
-    /// The value itself.
-    #[serde(rename = "plain")]
-    Plain,
-    /// PBKDF2-HMAC-SHA512 of the value under a fresh salt, as a service keeping only a
-    /// hash of its password reads it.
-    #[serde(rename = "pbkdf2")]
-    Pbkdf2,
-    /// bcrypt of the value at cost 10 under a fresh salt, written `$2b$10$…`.
-    #[serde(rename = "bcrypt")]
-    Bcrypt,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
 }

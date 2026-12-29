@@ -189,6 +189,10 @@ pub struct Uninstall {
     pub rehearsed: bool,
     /// Whether anything was removed on this run.
     pub removal: super::UninstallRemoval,
+    /// Each run of a service on its schedule that went on after the services were stopped: it
+    /// ends by itself, so it is nothing the removal could not take.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub still_going: Option<Vec<super::StillGoing>>,
 }
 
 /// The directory the backups lie in, which a removal leaves with everything in it.
@@ -432,6 +436,17 @@ pub struct Unreached {
     /// The service, by its id.
     pub service: String,
     /// Why, in words.
+    pub why: String,
+}
+
+/// A step that follows an act and did not come through, while the act itself held.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Unsettled {
+    /// What to do about it.
+    pub remedy: super::Remedy,
+    /// The step, by what it holds in step with the act.
+    pub step: String,
+    /// Why it did not come through.
     pub why: String,
 }
 

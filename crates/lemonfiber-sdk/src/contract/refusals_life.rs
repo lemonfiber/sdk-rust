@@ -103,3 +103,11 @@ pub const RESTART_UNMET: crate::RefusalCode = crate::RefusalCode {
     description:
         "Raised when a restart reaches a service waiting for one whose container was never created.",
 };
+
+/// `LIFE-22`: Raised when a service that runs on a schedule was still running once an operation that stops the stack for its files had waited for it.
+pub const RUN_STILL_GOING: crate::RefusalCode = crate::RefusalCode {
+code: "LIFE-22",
+name: "RUN_STILL_GOING",
+status: 409,
+description: "Raised when a service that runs on a schedule was still running once an operation that stops the stack for its files had waited for it.",
+};
