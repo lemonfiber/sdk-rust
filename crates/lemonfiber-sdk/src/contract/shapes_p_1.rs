@@ -517,6 +517,15 @@ pub struct Passed {
     pub to: Vec<String>,
 }
 
+/// When and where somebody chose their password.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PasswordChosen {
+    /// When.
+    pub at: super::Instant,
+    /// Where.
+    pub by: super::ChosenAt,
+}
+
 /// What setting the password came to.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PasswordReport {

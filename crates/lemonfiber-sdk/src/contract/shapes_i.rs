@@ -231,6 +231,9 @@ pub struct Invitation {
     /// invitation because that is the copy somebody keeps.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub caution: Option<String>,
+    /// The one-time code, answered only to the act that asked for one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
     /// Where they can decline it instead, where the stack runs the decline service.
     ///
     /// A page on the household's own network that refuses this invitation and nothing
@@ -238,8 +241,13 @@ pub struct Invitation {
     /// alone: offering the same person again mints a new one, and the old address stops
     /// declining anything. Absent on a rehearsal, for somebody already in the household,
     /// and where the stack runs no decline service.
+    /// The page behind `link` declines it too, and takes the place of this.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decline: Option<String>,
+    /// Whether what is typed on the link's page is encrypted on its way. Absent where there
+    /// is no link.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub encrypted: Option<bool>,
     /// How many hours it stands before it is withdrawn.
     ///
     /// Counted from when it was *offered*, which for an account whose password was
@@ -253,6 +261,13 @@ pub struct Invitation {
     /// an account to claim. Absent on a rehearsal, and where `unjoinable` says why.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub join: Option<String>,
+    /// The personal link: a page where they choose their password or decline. Whoever holds
+    /// it can. Absent on a rehearsal, and for somebody already in the household.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link: Option<String>,
+    /// When the link stops being good. Absent where there is none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link_until: Option<super::Instant>,
     /// Whether the request service knows about the household yet.
     ///
     /// Separate from `standing`, which is about the media-server account alone. The
@@ -267,6 +282,8 @@ pub struct Invitation {
     /// the one asked for, the address is the stack's, and what has run out has just
     /// been read — so the only thing separating it from the real run is this.
     pub rehearsed: bool,
+    /// After a reset, where the person was signed out and where not. Empty otherwise.
+    pub signed_out: Vec<super::ResetSignedOut>,
     /// What was found where this was going.
     pub standing: super::InvitationStanding,
     /// Accounts somebody had been in, reset and not claimed again in time, switched off
@@ -281,6 +298,8 @@ pub struct Invitation {
     /// one, and on a rehearsal.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unjoinable: Option<String>,
+    /// Whether a one-time code was asked for.
+    pub with_code: bool,
     /// Invitations nobody claimed in time, removed on the way past.
     ///
     /// Reported rather than done quietly: an operator who invited somebody last
@@ -296,13 +315,17 @@ impl std::fmt::Debug for Invitation {
             .field("address", &self.address)
             .field("applied", &self.applied)
             .field("caution", &self.caution)
+            .field("encrypted", &self.encrypted)
             .field("hours", &self.hours)
+            .field("link_until", &self.link_until)
             .field("linked", &self.linked)
             .field("name", &self.name)
             .field("rehearsed", &self.rehearsed)
+            .field("signed_out", &self.signed_out)
             .field("standing", &self.standing)
             .field("suspended", &self.suspended)
             .field("unjoinable", &self.unjoinable)
+            .field("with_code", &self.with_code)
             .field("withdrawn", &self.withdrawn)
             .finish_non_exhaustive()
     }

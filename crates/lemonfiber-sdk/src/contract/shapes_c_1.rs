@@ -485,6 +485,24 @@ impl crate::open::Tags for Chosen {
     const KNOWN: &[&str] = &["derived", "named", "refused"];
 }
 
+/// Where somebody chose their password.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum ChosenAt {
+    /// On the page their personal link opened.
+    #[serde(rename = "page")]
+    Page,
+    /// In the app.
+    #[serde(rename = "app")]
+    App,
+    /// At the media server.
+    #[serde(rename = "media-server")]
+    MediaServer,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// Everything a plugin's source says, and what this build makes of it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Claimed {
@@ -876,15 +894,4 @@ pub struct ConfigReport {
     pub unmanaged: Vec<super::UnmanagedReport>,
     /// How many declared areas `unmanaged` leaves out for being too many.
     pub unmanaged_more: u64,
-}
-
-/// A port lemonfiber wants for a service that something else already answers on.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct ConflictReport {
-    /// The project already holding it.
-    pub held_by: String,
-    /// The host port both want.
-    pub port: u16,
-    /// The lemonfiber service that would publish it.
-    pub wanted_by: String,
 }

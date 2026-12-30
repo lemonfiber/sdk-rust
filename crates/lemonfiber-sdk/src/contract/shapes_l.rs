@@ -583,6 +583,24 @@ impl crate::open::Tags for Location {
     const KNOWN: &[&str] = &["at", "unread", "none"];
 }
 
+/// How the lock on somebody's account stands.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum LockedHow {
+    /// No password opens the account until the lock is over.
+    #[serde(rename = "held")]
+    Held,
+    /// Somebody switched the account off while it was locked, so it stays off.
+    #[serde(rename = "left-off")]
+    LeftOff,
+    /// The account stays off, because who switched it off could not be told.
+    #[serde(rename = "not-told")]
+    NotTold,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// How bad a line says it is.
 ///
 /// Ordered, so a filter can ask for "warnings and worse" without a table of which

@@ -47,16 +47,20 @@ pub(crate) const ALL: &[crate::tests::secrets::Holding] = &[
             "address",
             "applied",
             "caution",
+            "encrypted",
             "hours",
+            "link_until",
             "linked",
             "name",
             "rehearsed",
+            "signed_out",
             "standing",
             "suspended",
             "unjoinable",
+            "with_code",
             "withdrawn",
         ],
-        secrets: &["decline", "join"],
+        secrets: &["code", "decline", "join", "link"],
         json: INVITATION,
         read: crate::tests::secrets::read::<super::Invitation>,
     },
@@ -235,7 +239,7 @@ const GRANT_REPORT: &str = "{\"granted\":false,\"lasts_until\":\"shown\",\"membe
 
 const INDEXER: &str = "{\"key\":\"a-secret-never-shown\",\"url\":\"shown\",\"validated\":null}";
 
-const INVITATION: &str = "{\"address\":\"shown\",\"applied\":null,\"caution\":null,\"decline\":\"a-secret-never-shown\",\"hours\":0,\"join\":\"a-secret-never-shown\",\"linked\":\"made\",\"name\":\"shown\",\"rehearsed\":false,\"standing\":\"made\",\"suspended\":[],\"unjoinable\":null,\"withdrawn\":[]}";
+const INVITATION: &str = "{\"address\":\"shown\",\"applied\":null,\"caution\":null,\"code\":\"a-secret-never-shown\",\"decline\":\"a-secret-never-shown\",\"encrypted\":null,\"hours\":0,\"join\":\"a-secret-never-shown\",\"link\":\"a-secret-never-shown\",\"link_until\":null,\"linked\":\"made\",\"name\":\"shown\",\"rehearsed\":false,\"signed_out\":[],\"standing\":\"made\",\"suspended\":[],\"unjoinable\":null,\"with_code\":false,\"withdrawn\":[]}";
 
 const KEY_CLAIM: &str = "{\"lapses\":0,\"link\":\"a-secret-never-shown\",\"name\":\"shown\",\"purpose\":\"home-assistant\",\"scope\":\"shown\"}";
 

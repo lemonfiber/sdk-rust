@@ -1,3 +1,14 @@
+/// A port lemonfiber wants for a service that something else already answers on.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ConflictReport {
+    /// The project already holding it.
+    pub held_by: String,
+    /// The host port both want.
+    pub port: u16,
+    /// The lemonfiber service that would publish it.
+    pub wanted_by: String,
+}
+
 /// What a plugin's recordings say about the contracts its adapters speak.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Conformed {

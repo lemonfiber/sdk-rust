@@ -313,6 +313,30 @@ pub struct WatcherReport {
     pub watcher: Option<String>,
 }
 
+/// How somebody gets in to their account.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum WayIn {
+    /// Nobody got in yet.
+    #[serde(rename = "invited")]
+    Invited,
+    /// With a password of their own.
+    #[serde(rename = "password")]
+    Password,
+    /// With a one-time code, no password being chosen.
+    #[serde(rename = "code")]
+    Code,
+    /// With the name alone: the account opens without a password.
+    #[serde(rename = "open")]
+    Open,
+    /// It could not be told.
+    #[serde(rename = "not-known")]
+    NotKnown,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// Why a download is unhealthy.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[non_exhaustive]
