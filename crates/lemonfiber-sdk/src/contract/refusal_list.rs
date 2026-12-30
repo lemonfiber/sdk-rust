@@ -78,6 +78,7 @@ pub const ALL: &[crate::RefusalCode] = &[
     super::refusals::FORMS_CONFLICT,
     super::refusals::ANOTHER_READING,
     super::refusals::NOT_SCHEDULED,
+    super::refusals::SIGNS_IN_ITSELF,
     super::refusals::IN_USE,
     super::refusals::JOB_STAYS,
     super::refusals::BAD_NAME,

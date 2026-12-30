@@ -151,6 +151,9 @@ pub struct Terms {
     pub filenames: super::Filenames,
     /// The settings the operator asked to have shown as they are.
     pub revealed: Vec<String>,
+    /// What can still be in the bundle, as every surface says it before one is made and once
+    /// it is.
+    pub unreplaced: String,
     /// How much of the logs was taken, said as it would be said aloud.
     pub window: String,
 }

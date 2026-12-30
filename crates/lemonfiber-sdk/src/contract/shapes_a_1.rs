@@ -551,7 +551,7 @@ pub struct Affected {
     /// the check names the same moment and a restart does not make an old fault new.
     pub onset: super::Instant,
     /// What to do about it, most likely first.
-    pub remedies: Vec<String>,
+    pub remedies: Vec<super::Remedy>,
     /// How bad it is.
     pub severity: super::ProblemSeverity,
     /// What is wrong, in one line.
@@ -610,7 +610,7 @@ pub struct Alert {
     pub notification: Option<super::AlertNotification>,
     /// What to do about it, most likely first. An alert that says what happened
     /// and not what to do is a notification, which is a different and worse thing.
-    pub remedies: Vec<String>,
+    pub remedies: Vec<super::Remedy>,
     /// How much it matters. A resolution takes the severity of what resolved,
     /// because "the critical thing is over" is itself worth the attention the
     /// critical thing had.

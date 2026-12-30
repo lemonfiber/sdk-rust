@@ -145,6 +145,19 @@ pub struct SignerShape2 {
     pub subject: String,
 }
 
+/// Where people make their account, while nobody can be invited: the media server the
+/// household watches from holds none of the accounts lemonfiber makes.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SignsInItself {
+    /// The address a person opens, or nothing where this machine has none they could arrive
+    /// at.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub address: Option<String>,
+    /// Which media server it is, that people sign in there with an account made in it, and
+    /// what becomes of the accounts there already are.
+    pub said: String,
+}
+
 /// Everything the dashboard shows at one moment.
 ///
 /// Each source's panel is filled or marked unavailable on its own, so one dead
@@ -425,10 +438,15 @@ pub struct StackStanding {
     /// Each of a household member's own acts a service carrying a mark stalls, by the core
     /// capability it fills, until the mark is cleared.
     pub stalled: Vec<super::MemberAct>,
-    /// Each setting a command is refused without that is off on this machine.
+    /// Each setting that is off on this machine and without which a command is refused or
+    /// a household member's browser is not woken.
     pub switched_off: Vec<String>,
     /// Whether a way to be told is configured.
     pub told: bool,
+    /// Each action this machine is not set up for, and why: read where the standing is
+    /// asked for with it, and empty otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unready: Option<Vec<super::Unready>>,
     /// Whether a phone's push endpoint is waiting to be woken.
     pub waiting: bool,
 }
