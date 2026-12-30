@@ -564,13 +564,28 @@ pub struct HouseholdMember {
     /// the other would tell an operator their quota was never applied.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub asking: Option<super::MemberAsking>,
+    /// When and where they chose their password, where that is recorded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chosen: Option<super::PasswordChosen>,
     /// Whether somebody has set a password on the account. False is an invitation
     /// nobody has taken up, or an account lemonfiber did not offer, told apart by
     /// `standing`.
     pub claimed: bool,
+    /// When somebody signed in with their one-time code, where one was used.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub code_used: Option<super::Instant>,
+    /// When they were invited or reset, while that stands open.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub invited_at: Option<super::Instant>,
     /// When the media server last saw them. Absent where nobody has ever signed in.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_seen: Option<super::Instant>,
+    /// Until when their link is good, or was.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link_until: Option<super::Instant>,
+    /// The lock on their account, where it is locked or was left off.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub locked: Option<super::MemberLocked>,
     /// The member, by the name their account is held under.
     pub name: String,
     /// What they asked for, newest first.
@@ -589,6 +604,12 @@ pub struct HouseholdMember {
     /// Empty where there is nothing to tell them — a member the request service holds
     /// no account for has no standing to report and nothing waiting.
     pub to_hand_over: Vec<String>,
+    /// How they get in. Absent in a member's own reading.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub way_in: Option<super::WayIn>,
+    /// The same in words every surface can show.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub way_said: Option<String>,
 }
 
 /// What removing somebody costs, and what it did.

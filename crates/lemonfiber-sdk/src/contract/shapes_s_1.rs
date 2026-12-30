@@ -527,6 +527,12 @@ pub enum SeedState {
         /// The command that grants it.
         cure: String,
     },
+    /// Left off by the service that would follow it.
+    #[serde(rename = "left-off")]
+    LeftOff {
+        /// Why it stays off, as the service's adapter says it.
+        reason: String,
+    },
     /// Prerequisite unavailable; a later run will complete it.
     #[serde(rename = "skipped")]
     Skipped {
@@ -575,6 +581,7 @@ impl crate::open::Tags for SeedState {
         "observed",
         "unmatched",
         "not-granted",
+        "left-off",
         "skipped",
         "failed",
         "refused",

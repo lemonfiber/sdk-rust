@@ -838,6 +838,17 @@ pub struct ResetReport {
     pub unstopped: Option<Vec<super::Unstopped>>,
 }
 
+/// What a reset came to at one place somebody was signed in.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ResetSignedOut {
+    /// Whether they are signed out there.
+    pub how: super::SignedOutHow,
+    /// Where.
+    pub place: super::SignedOutOf,
+    /// The same in words every surface can show.
+    pub said: String,
+}
+
 /// What a limit comes to once it is weighed against a measured line.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "is")]

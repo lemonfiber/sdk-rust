@@ -230,6 +230,19 @@ pub struct MemberAsking {
     pub television: super::Counted,
 }
 
+/// A lock the media server put on somebody's account for wrong passwords.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MemberLocked {
+    /// When it was locked.
+    pub at: super::Instant,
+    /// The same in words every surface can show.
+    pub said: String,
+    /// How the lock stands.
+    pub standing: super::LockedHow,
+    /// Until when no password opens it.
+    pub until: super::Instant,
+}
+
 /// One thing a household member asked for, and where it stands in their words.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MemberRequest {
