@@ -815,6 +815,10 @@ pub struct StatusReport {
     /// Beside the services, as what waits is, because a service stopped again may have no
     /// container to be listed by.
     pub marked: Vec<super::PluginMark>,
+    /// Each capability a plugin is asked nothing of, since it answered outside that contract,
+    /// until a proof it passes clears it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nonconforming: Option<Vec<super::PluginNonconforming>>,
     /// Each run-and-exit service, with how its last run ended.
     ///
     /// Apart from the services, which are kept running: one of these has a container
