@@ -177,6 +177,16 @@ pub struct UnfoundSubtitle {
     pub why: String,
 }
 
+/// A service a watch does not guard that still mounts the data location that was lost, so
+/// what it writes there lands where the drive was.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Unguarded {
+    /// The command that stops it.
+    pub command: Vec<String>,
+    /// The service.
+    pub service: String,
+}
+
 /// A removal, before or after it happened.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Uninstall {
@@ -437,6 +447,30 @@ pub struct Unreached {
     pub service: String,
     /// Why, in words.
     pub why: String,
+}
+
+/// An action this machine is not set up for.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Unready {
+    /// Which it is.
+    pub action: super::Unserved,
+    /// Why, as the operator is told it.
+    pub said: String,
+}
+
+/// An action a surface offers only where the machine is set up for it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum Unserved {
+    /// Playing a title in a browser.
+    #[serde(rename = "play")]
+    Play,
+    /// Inviting somebody.
+    #[serde(rename = "invite")]
+    Invite,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
 }
 
 /// A step that follows an act and did not come through, while the act itself held.

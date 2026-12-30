@@ -669,4 +669,8 @@ pub struct HouseholdReport {
     /// Said in a field of its own so that a rehearsal is never told from the real run by
     /// its wording alone.
     pub rehearsed: bool,
+    /// Where people make their account, while the media server chosen signs them in itself
+    /// and nobody can be invited: on the operator's reading of the whole household alone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signs_in_itself: Option<super::SignsInItself>,
 }

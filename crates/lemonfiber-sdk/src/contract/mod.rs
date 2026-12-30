@@ -60,6 +60,7 @@ mod refusals_device;
 mod refusals_form;
 mod refusals_gone;
 mod refusals_host;
+mod refusals_invite;
 mod refusals_kept;
 mod refusals_key;
 mod refusals_life;
@@ -219,6 +220,7 @@ pub mod refusals {
     pub use super::refusals_form::*;
     pub use super::refusals_gone::*;
     pub use super::refusals_host::*;
+    pub use super::refusals_invite::*;
     pub use super::refusals_kept::*;
     pub use super::refusals_key::*;
     pub use super::refusals_life::*;
@@ -254,7 +256,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "4a0c687b11378474874b04f83ab9ecc6514a541b";
+pub const REVISION: &str = "bb0ceb7f8eeab73b672e532483ea2cc11dde233c";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[

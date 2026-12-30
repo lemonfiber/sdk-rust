@@ -656,6 +656,8 @@ pub struct LogsExported {
     pub path: String,
     /// Whether it only said where it would have written.
     pub rehearsed: bool,
+    /// What can still be in it, as every surface says it.
+    pub unreplaced: String,
 }
 
 /// What reading the logs came to.

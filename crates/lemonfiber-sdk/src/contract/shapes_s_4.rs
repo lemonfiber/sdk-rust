@@ -291,6 +291,10 @@ pub struct SubstitutionReport {
     /// Said in a field of its own so that a rehearsal is never told from the real run by
     /// its wording alone.
     pub rehearsed: bool,
+    /// What the choice means for inviting and for who signs in now, where the household
+    /// would watch from a media server that holds none of the accounts lemonfiber makes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signing_in: Option<String>,
     /// The change itself, and what it would leave with nothing filling it.
     pub substitution: super::Substitution,
     /// Each part the change was to stop or start and could not, and each service it
@@ -518,6 +522,8 @@ pub enum SubtitlesState {
 pub struct SupervisionReport {
     /// The forms that were being watched, and are now stopped.
     pub forms: Vec<String>,
+    /// Each service outside the forms that still mounts the lost data location, left running.
+    pub outside: Vec<super::Unguarded>,
     /// Why the watch ended: the data root vanished, or a different volume took
     /// its place — or, on a run that only said what a watch would do, that nothing
     /// was watched at all.
@@ -527,8 +533,12 @@ pub struct SupervisionReport {
     /// Said in a field of its own so that a rehearsal is never told from the real run by
     /// its wording alone.
     pub rehearsed: bool,
+    /// Each service that ran and that the watch stopped.
+    pub services: Vec<String>,
     /// Whether stopping the services succeeded.
     pub stopped: bool,
+    /// Each service the watch could not stop, with why.
+    pub unstopped: Vec<super::Unstopped>,
     /// The watch this run would have kept, where it only said what it would do.
     ///
     /// A guard has no ending of its own, so a rehearsal of it cannot be the command with

@@ -117,8 +117,8 @@ pub enum CapabilityState {
     /// This stack can do it, and this credential may.
     #[serde(rename = "available")]
     Available,
-    /// The stack has it, and a setting this machine has switched off has to be turned
-    /// back on first.
+    /// The stack has it, and this machine is not set up for it: a setting is switched off,
+    /// or something it needs is missing.
     #[serde(rename = "unconfigured")]
     Unconfigured,
     /// The stack has it, and this credential may not ask for it.
