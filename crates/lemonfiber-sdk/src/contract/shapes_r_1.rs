@@ -836,6 +836,10 @@ pub struct ResetReport {
     /// none where every such part was stopped.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unstopped: Option<Vec<super::Unstopped>>,
+    /// What is said of each monitor the outside watcher lost to the act, its history with it,
+    /// or would lose on a reading, or why it kept one back. Absent where it lost none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub watched: Option<String>,
 }
 
 /// What a reset came to at one place somebody was signed in.

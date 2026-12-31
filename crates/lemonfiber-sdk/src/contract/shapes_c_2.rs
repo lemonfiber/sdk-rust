@@ -282,6 +282,16 @@ impl crate::open::Tags for Covers {
     const KNOWN: &[&str] = &["service", "entry-point", "job"];
 }
 
+/// One service whose container is created again before a start.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CreatedAgain {
+    /// Whether it still runs: inside the network of one that stopped, so without a network
+    /// since then. What it was doing is interrupted.
+    pub running: bool,
+    /// The service.
+    pub service: String,
+}
+
 /// What granting one credential waiting for a grant came to, or would come to.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct CredentialGiven {

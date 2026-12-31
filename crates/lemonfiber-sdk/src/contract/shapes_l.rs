@@ -160,6 +160,12 @@ pub struct LifecycleReport {
     /// What those services amount to, as one word.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub condition: Option<super::Condition>,
+    /// Each stopped service whose container is created again before it starts, because a
+    /// network of the project it was on is gone or was made anew, or on a rehearsal would be:
+    /// what it keeps in its volumes stays. With each, every service inside its network, of
+    /// which one may still run. Empty for an action that starts nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub created_again: Option<Vec<super::CreatedAgain>>,
     /// Why the addresses of the engine's host were not asked or not kept for a fence, where
     /// a service is fenced and they were not; on a rehearsal, that a start asks the engine
     /// first. Absent for every other action.
@@ -206,6 +212,11 @@ pub struct LifecycleReport {
     /// this release's, an update of it on offer: named by every start and taken by none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub moves: Option<Vec<super::MoveOffered>>,
+    /// What a start that names fewer forms than the one before it stops lemonfiber looking
+    /// after, in words, with the start that keeps it. Absent where it leaves nothing out, and
+    /// for every other action.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub narrowed: Option<String>,
     /// Every network of the project the engine held none of, by the engine's name: created
     /// before a start, or named and left uncreated by a rehearsal. Empty for every other
     /// action.

@@ -14,3 +14,12 @@ pub const JOB_STAYS: crate::RefusalCode = crate::RefusalCode {
     description:
         "Raised when everything kept was to be removed while a job would not come off this machine.",
 };
+
+/// `KEPT-4`: Raised when everything kept was to be removed while nothing said whether a service runs.
+pub const USE_UNKNOWN: crate::RefusalCode = crate::RefusalCode {
+    code: "KEPT-4",
+    name: "USE_UNKNOWN",
+    status: 409,
+    description:
+        "Raised when everything kept was to be removed while nothing said whether a service runs.",
+};
