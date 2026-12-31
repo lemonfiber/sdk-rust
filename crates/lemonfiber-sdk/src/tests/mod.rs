@@ -1,4 +1,5 @@
 mod client;
+mod closed_sets;
 mod defaults_and_asking;
 mod door;
 mod examples;
