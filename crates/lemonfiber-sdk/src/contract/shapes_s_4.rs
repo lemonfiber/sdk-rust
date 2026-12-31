@@ -1,3 +1,53 @@
+/// What one step of a recipe came to.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum StepCame {
+    /// It was answered with what it should be, and took what it captures.
+    #[serde(rename = "answered")]
+    Answered,
+    /// Its guard did not hold, so it was not made.
+    #[serde(rename = "skipped")]
+    Skipped,
+    /// An earlier step did not come to what it should, so this one was not made.
+    #[serde(rename = "not-reached")]
+    NotReached,
+    /// Nothing answered it.
+    #[serde(rename = "unreachable")]
+    Unreachable,
+    /// It was not sent: its host stands for an address not out on the internet, or
+    /// could not be resolved.
+    #[serde(rename = "refused")]
+    Refused,
+    /// It was not sent: a value it carries may not go where it was going.
+    #[serde(rename = "withheld")]
+    Withheld,
+    /// It was not sent: the operator refused its host, or one a step it depends on calls,
+    /// so nothing was asked.
+    #[serde(rename = "declined")]
+    Declined,
+    /// It was answered with something other than what it expects.
+    #[serde(rename = "unexpected")]
+    Unexpected,
+    /// Its answer held nothing where a capture reads.
+    #[serde(rename = "uncaptured")]
+    Uncaptured,
+    /// Its answer was larger than any answer a recipe reads.
+    #[serde(rename = "oversized")]
+    Oversized,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
+/// A run of a service on its schedule that went on after a stop, which does not reach it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct StillGoing {
+    /// The service it is a run of.
+    pub service: String,
+    /// The command that ends it before it ends by itself.
+    pub stop: String,
+}
+
 /// A walkthrough that stopped: where, why, what the services were saying, and what to do.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Stopped {
@@ -76,6 +126,11 @@ impl crate::open::Tags for StorageFinding {
 /// Everything lemonfiber keeps on this machine, and what became of it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Stored {
+    /// What this listing names itself, where a removal was asked for and the container engine did
+    /// not say whether a service still runs: given back as `unseen`, exactly this goes all the
+    /// same.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agreement: Option<String>,
     /// That a removal makes no backup, and how to keep what it takes.
     pub backup: String,
     /// What is on this machine that is not lemonfiber's to keep or remove.
@@ -259,6 +314,8 @@ pub struct StuckReport {
 /// One service standing in for another, worked out before anything is written.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Substitution {
+    /// Each capability `now` fills from then on as well, in the same act.
+    pub along: Vec<super::Along>,
     /// Every service that asks for it, so the reach of the change is visible.
     pub asked_by: Vec<String>,
     /// The capability whose filler changes.
@@ -279,9 +336,13 @@ pub struct Substitution {
     pub setting: String,
     /// Each part the change brings back to its form, started again.
     pub starts: Vec<String>,
+    /// What people call the parts the change starts again, each once whatever it is made of.
+    pub starts_called: Vec<String>,
     /// Each part the change takes out of its form, stopped with its configuration and
     /// data kept where they are.
     pub stops: Vec<String>,
+    /// What people call the parts the change stops, each once whatever it is made of.
+    pub stops_called: Vec<String>,
     /// What fills it now, where anything does.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub was: Option<String>,
@@ -309,6 +370,11 @@ pub struct SubstitutionReport {
     /// answer, so the two are told apart here rather than by the caller remembering
     /// which flags it passed.
     pub applied: bool,
+    /// Each stopped part the change starts whose container is created again first, because a
+    /// network of the project it was on is gone or was made anew, or on a reading would be:
+    /// what it keeps in its volumes stays.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub created_again: Option<Vec<super::CreatedAgain>>,
     /// Every grant to a third-party plugin of the credential of a service the change passes
     /// over, ended by it or on a reading that it would end; each says the plugin may still
     /// hold the credential.
@@ -343,6 +409,10 @@ pub struct SubstitutionReport {
     /// over the project this choice would write, and held to nothing lemonfiber vets.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unvetted: Option<super::Unvetted>,
+    /// What is said of each monitor the outside watcher lost to the act, its history with it,
+    /// or would lose on a reading, or why it kept one back. Absent where it lost none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub watched: Option<String>,
 }
 
 /// A part a substitution was to stop or start and could not.

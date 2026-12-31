@@ -668,6 +668,18 @@ pub struct AlertReport {
     pub rehearsed: bool,
 }
 
+/// A capability the service chosen fills as well, in the same act.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Along {
+    /// What people call the service that fills it from then on.
+    pub called: String,
+    /// The capability that goes along with the one chosen for.
+    pub capability: String,
+    /// What fills it now, where one service does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub was: Option<String>,
+}
+
 /// One announce channel.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AnnounceChannel {
@@ -880,13 +892,4 @@ pub struct Askable {
     /// The year it came out, where that is known.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub year: Option<u16>,
-}
-
-/// One kind a member may ask for now, with the units it is asked for in.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct AskableKind {
-    /// The kind.
-    pub kind: super::TitleKind,
-    /// The units a title of it is asked for in, none for series and films.
-    pub units: Vec<super::TitleUnit>,
 }

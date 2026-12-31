@@ -604,9 +604,10 @@ pub struct StackUpdateReport {
     /// Each part it could not claim, stopped again unless `unstopped` names it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unclaimed: Option<Vec<super::Unclaimed>>,
-    /// Each step after the act that did not come through, with why and what to do about it. The
-    /// act held and is not undone for it. Absent where every such step came through, where the
-    /// act owed none, and on a rehearsal.
+    /// Each step after the act that did not come through, with why and what to do about it, a
+    /// container the stack no longer holds among them that the backup stopped and that does not
+    /// run again. The act held and is not undone for it. Absent where every such step came
+    /// through, where the act owed none, and on a rehearsal.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unsettled: Option<Vec<super::Unsettled>>,
     /// Every service it started that a claim or a proof did not hold for and that could
@@ -617,6 +618,10 @@ pub struct StackUpdateReport {
     /// over the project this run would start, and held to nothing lemonfiber vets.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unvetted: Option<super::Unvetted>,
+    /// What is said of each monitor the outside watcher lost to the act, its history with it,
+    /// or would lose on a reading, or why it kept one back. Absent where it lost none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub watched: Option<String>,
 }
 
 /// A stage in an item's journey, ordered from "nobody asked for it" to "playable". The
@@ -737,6 +742,22 @@ pub enum Stance {
     Unrecognised(String),
 }
 
+/// A capability a plugin's service provides and another service goes on filling until the
+/// operator chooses the plugin's.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct StandingBy {
+    /// The plugin's service, which does nothing for it until it is chosen.
+    pub candidate: super::WiringCandidate,
+    /// The capability.
+    pub capability: String,
+    /// The service that goes on filling it.
+    pub filler: super::WiringCandidate,
+    /// Whether the one that fills it runs now; absent where the engine could not say, and where
+    /// it runs only at the times it names.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub running: Option<bool>,
+}
+
 /// One Compose project on this machine that is not lemonfiber's.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct StandingReport {
@@ -844,54 +865,4 @@ pub struct StatusReport {
     /// Beside the services, as what was filtered is: one that is not there is listed
     /// here and nowhere else, because it is waiting rather than failing to start.
     pub waiting: Vec<super::Waiting>,
-}
-
-/// What one step of a recipe came to.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum StepCame {
-    /// It was answered with what it should be, and took what it captures.
-    #[serde(rename = "answered")]
-    Answered,
-    /// Its guard did not hold, so it was not made.
-    #[serde(rename = "skipped")]
-    Skipped,
-    /// An earlier step did not come to what it should, so this one was not made.
-    #[serde(rename = "not-reached")]
-    NotReached,
-    /// Nothing answered it.
-    #[serde(rename = "unreachable")]
-    Unreachable,
-    /// It was not sent: its host stands for an address not out on the internet, or
-    /// could not be resolved.
-    #[serde(rename = "refused")]
-    Refused,
-    /// It was not sent: a value it carries may not go where it was going.
-    #[serde(rename = "withheld")]
-    Withheld,
-    /// It was not sent: the operator refused its host, or one a step it depends on calls,
-    /// so nothing was asked.
-    #[serde(rename = "declined")]
-    Declined,
-    /// It was answered with something other than what it expects.
-    #[serde(rename = "unexpected")]
-    Unexpected,
-    /// Its answer held nothing where a capture reads.
-    #[serde(rename = "uncaptured")]
-    Uncaptured,
-    /// Its answer was larger than any answer a recipe reads.
-    #[serde(rename = "oversized")]
-    Oversized,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// A run of a service on its schedule that went on after a stop, which does not reach it.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct StillGoing {
-    /// The service it is a run of.
-    pub service: String,
-    /// The command that ends it before it ends by itself.
-    pub stop: String,
 }

@@ -480,11 +480,12 @@ pub enum SeedState {
     /// show one, so a secret among the adopted is never put on display by a question.
     #[serde(rename = "would-adopt")]
     WouldAdopt,
-    /// A download client lemonfiber created in a curator, taken back out of it because
-    /// nothing here answers where it points any more.
+    /// Something lemonfiber made in a service, taken back out of it because nothing here
+    /// answers for it any more: a download client in a curator, or a monitor in the outside
+    /// watcher, whose history went with it.
     #[serde(rename = "taken-back")]
     TakenBack,
-    /// A download client a real run would take back, and this one did not.
+    /// Something a real run would take back, and this one did not.
     #[serde(rename = "would-take-back")]
     WouldTakeBack,
     /// An area the operator declared unmanaged. Nothing was read from the service and
@@ -884,16 +885,4 @@ pub struct ServiceMetrics {
     pub port: u16,
     /// Each series it is expected to emit.
     pub series: Vec<String>,
-}
-
-/// A further path mounted from the service's own mount tree.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct ServiceMount {
-    /// The relative path inside the mount tree.
-    pub from: String,
-    /// Whether it is mounted read-only.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ro: Option<bool>,
-    /// The absolute path inside the container.
-    pub to: String,
 }

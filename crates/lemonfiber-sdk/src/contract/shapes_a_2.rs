@@ -1,3 +1,12 @@
+/// One kind a member may ask for now, with the units it is asked for in.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AskableKind {
+    /// The kind.
+    pub kind: super::TitleKind,
+    /// The units a title of it is asked for in, none for series and films.
+    pub units: Vec<super::TitleUnit>,
+}
+
 /// Which kinds a member may ask for now.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AskableKindsReport {

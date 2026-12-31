@@ -71,3 +71,11 @@ name: "MEDIA_SHARED",
 status: 409,
 description: "Raised where a curator is chosen while another curator files one of its media types and a media type it does not.",
 };
+
+/// `WIRE-10`: Raised where a media server is chosen that would leave media the one filling media.serve serves with nothing to serve them to the household.
+pub const MEDIA_UNSERVED: crate::RefusalCode = crate::RefusalCode {
+code: "WIRE-10",
+name: "MEDIA_UNSERVED",
+status: 409,
+description: "Raised where a media server is chosen that would leave media the one filling media.serve serves with nothing to serve them to the household.",
+};

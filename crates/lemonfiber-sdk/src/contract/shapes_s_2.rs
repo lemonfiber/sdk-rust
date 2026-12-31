@@ -1,3 +1,15 @@
+/// A further path mounted from the service's own mount tree.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ServiceMount {
+    /// The relative path inside the mount tree.
+    pub from: String,
+    /// Whether it is mounted read-only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ro: Option<bool>,
+    /// The absolute path inside the container.
+    pub to: String,
+}
+
 /// The network a service runs inside instead of its own, its filler's, a fence's or the
 /// egress guard's it fronts, or the sibling it carries out of the machine.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -548,6 +560,10 @@ pub struct SettingsReport {
     /// The services held back until the operator gives what they need to start, each
     /// with what it waits for, as status names them.
     pub waiting: Vec<super::Waiting>,
+    /// What is said of each monitor the outside watcher lost to the act, its history with it,
+    /// or would lose on a reading, or why it kept one back. Absent where it lost none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub watched: Option<String>,
 }
 
 /// What became of a rotation.

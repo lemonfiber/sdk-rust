@@ -465,16 +465,33 @@ pub struct Wiring {
     pub state: super::SeedState,
 }
 
+/// A service that can be chosen to fill a capability.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct WiringCandidate {
+    /// What people call it.
+    pub called: String,
+    /// The service, as a choice of it names it.
+    pub service: String,
+}
+
 /// An ask several services claim and nothing has chosen between, so it reaches
 /// nothing.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct WiringContest {
     /// The service that asked.
     pub by: String,
+    /// Every service that can be chosen to fill it.
+    pub candidates: Vec<super::WiringCandidate>,
     /// What it asked for.
     pub capability: String,
     /// Every claimant, named — a plugin's with the plugin beside it.
     pub claimants: Vec<String>,
+    /// Whether what fills it until then goes on as it was last told while nobody is chosen,
+    /// and takes no change: a guard of the media server's streams does.
+    pub goes_on: bool,
+    /// The one that fills it until then, where one does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub now: Option<super::WiringCandidate>,
 }
 
 /// What this stack wires to what.

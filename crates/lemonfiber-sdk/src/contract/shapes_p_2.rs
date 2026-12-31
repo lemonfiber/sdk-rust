@@ -436,6 +436,9 @@ pub struct PluginInstall {
     pub secured: Option<String>,
     /// Every adapter that writes the files of the service it fronts.
     pub sharing: Vec<super::PluginSharing>,
+    /// Every capability its services provide that another service goes on filling until the
+    /// operator chooses the plugin's.
+    pub standing_by: Vec<super::StandingBy>,
     /// Every service taking a privileged shape, with what it is given, each approved
     /// apart from the offer.
     pub taking: Vec<super::PluginTaking>,
@@ -657,6 +660,10 @@ pub struct PluginInstalls {
     /// every other run's report would otherwise be as large as the one run that updates.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub update: Option<super::PluginUpdate>,
+    /// What is said of each monitor the outside watcher lost to the act, its history with it,
+    /// or would lose on a reading, or why it kept one back. Absent where it lost none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub watched: Option<String>,
 }
 
 /// What a proof owed a service that did not hold left on it.
