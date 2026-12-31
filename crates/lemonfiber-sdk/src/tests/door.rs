@@ -21,7 +21,7 @@ async fn a_password_is_exchanged_once_for_a_session() -> Outcome {
             200,
             enveloped(
                 "admission",
-                &json!({ "token": "s3ss10n", "until": 1_700_000_000, "member": "ana" }),
+                &json!({ "token": "s3ss10n", "until": 1_700_000_000, "member": "ana", "name": "Ana" }),
             ),
         )),
         Ok(reply(401, Vec::new())),
@@ -36,6 +36,7 @@ async fn a_password_is_exchanged_once_for_a_session() -> Outcome {
         Door::with_transport(loopback()?, door_script.clone())?.waiting(Duration::from_secs(5));
     let session = door.admit(&sign_in()).await?;
     assert_eq!(session.member.as_deref(), Some("ana"));
+    assert_eq!(session.name.as_deref(), Some("Ana"));
     assert_eq!(session.until, 1_700_000_000);
     assert_eq!(format!("{:?}", session.credential), "Credential(hidden)");
     let refused = |error: Result<crate::Session, Error>| match error {

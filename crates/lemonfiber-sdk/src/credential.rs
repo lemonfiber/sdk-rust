@@ -43,6 +43,7 @@ impl fmt::Debug for Credential {
 /// A session opened at the door: the credential it is carried by, when it stops being one,
 /// and the household member it is for, none for the operator.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Session {
     /// What every request in the session carries.
     pub credential: Credential,
@@ -50,16 +51,25 @@ pub struct Session {
     pub until: u64,
     /// The household member it is for, none for the operator.
     pub member: Option<String>,
+    /// That member's display name as the media server holds it, none for the operator.
+    pub name: Option<String>,
 }
 
 impl TryFrom<Admitted> for Session {
     type Error = Error;
 
     fn try_from(admitted: Admitted) -> Result<Self, Error> {
+        let Admitted {
+            member,
+            name,
+            token,
+            until,
+        } = admitted;
         Ok(Self {
-            credential: Credential::new(admitted.token)?,
-            until: admitted.until,
-            member: admitted.member,
+            credential: Credential::new(token)?,
+            until,
+            member,
+            name,
         })
     }
 }
