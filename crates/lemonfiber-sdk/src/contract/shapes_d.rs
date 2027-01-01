@@ -618,6 +618,24 @@ impl crate::open::Tags for DoctorVerdict {
     const KNOWN: &[&str] = &["pass", "warn", "fail", "unverified", "skipped"];
 }
 
+/// A service a start brought up that did not stay up.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Down {
+    /// What the disk it keeps its files on says of it, where that is too full to start on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub because: Option<String>,
+    /// How it was seen not to stay up.
+    pub how: super::Fell,
+    /// What it is called in front of an operator.
+    pub name: String,
+    /// The last lines it wrote, each cut to a length and with each value the secret store holds
+    /// withheld; none to a key or a member, neither of which is handed them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub said: Option<Vec<String>>,
+    /// The service.
+    pub service: String,
+}
+
 /// One download client, and whether it is paused.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Downloader {

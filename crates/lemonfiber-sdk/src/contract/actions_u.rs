@@ -4,6 +4,10 @@ pub struct UndoAction {
     /// When the run to put back was made, as the history writes it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub at: Option<super::Instant>,
+    /// What was read before answering — the offer a repair's yes was read in, the
+    /// listing a restore's was, what a replacement would stop — as it named itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offer: Option<String>,
     /// Whether to rehearse: write nothing, and answer with what the action would do.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dry_run: Option<bool>,
@@ -12,7 +16,7 @@ pub struct UndoAction {
 impl crate::Action for UndoAction {
     const NAME: &str = "undo";
     const REHEARSAL: bool = true;
-    const CONSENT: &[&str] = &[];
+    const CONSENT: &[&str] = &["offer"];
 }
 
 /// `POST /api/actions/uninstall`.

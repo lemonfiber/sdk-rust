@@ -46,6 +46,24 @@ pub struct Failed {
     pub why: String,
 }
 
+/// How a service was seen not to stay up.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum Fell {
+    /// It fell again, or went on waiting to be started again.
+    #[serde(rename = "keeps-restarting")]
+    KeepsRestarting,
+    /// It failed and is not running.
+    #[serde(rename = "stopped")]
+    Stopped,
+    /// It had not yet stayed up when the wait for it ended.
+    #[serde(rename = "undecided")]
+    Undecided,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// What a fetch came to.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "state")]
@@ -252,6 +270,9 @@ pub struct Finding {
 pub struct Findings {
     /// What is still coming down, where a reduction would interrupt it.
     pub active: Vec<super::Active>,
+    /// Each download client a reduction would stop that did not say what it is downloading.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_unread: Option<Vec<super::Unread>>,
     /// The hand-edit found in the configuration file, where one was found.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub edited: Option<super::Edited>,

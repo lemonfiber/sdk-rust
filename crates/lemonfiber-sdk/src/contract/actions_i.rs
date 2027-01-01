@@ -38,6 +38,10 @@ pub struct InviteAction {
     /// whichever answer the shape happened to default to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unrated: Option<String>,
+    /// Whether a one-time code is given beside the personal link, for a device nobody can
+    /// type a password on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub with_code: Option<bool>,
     /// Whether a cost the action would incur was agreed to in advance.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub confirm: Option<bool>,

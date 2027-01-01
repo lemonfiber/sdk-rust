@@ -1,3 +1,37 @@
+/// One title a member's search found.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Askable {
+    /// Whether its curator put it together from what the search found rather than holding
+    /// it as itself, so what it is called and where it stands are only as complete as the
+    /// search; left out where not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approximate: Option<bool>,
+    /// Its artist or author, where it is music or books and one is known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<String>,
+    /// Where its cover is published, where it is music or books and has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cover: Option<String>,
+    /// The token vouching that this member's search offered it, for their ask to hand
+    /// back, where the core could sign one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub found: Option<String>,
+    /// The id it is asked for by.
+    pub id: String,
+    /// Whether it is a series, a film, music or books.
+    pub kind: super::TitleKind,
+    /// Where it stands in the house.
+    pub stands: super::Stands,
+    /// What it is called.
+    pub title: String,
+    /// What it is within music or books, and nothing for a series or a film.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit: Option<super::TitleUnit>,
+    /// The year it came out, where that is known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub year: Option<u16>,
+}
+
 /// One kind a member may ask for now, with the units it is asked for in.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct AskableKind {

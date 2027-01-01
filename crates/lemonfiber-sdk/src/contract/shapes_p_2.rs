@@ -723,6 +723,10 @@ pub struct PluginMarkedProof {
     pub of: String,
     /// The proof's id.
     pub proof: String,
+    /// The last lines the service it asks wrote, where asking it established nothing; the
+    /// operator's alone, and absent to every other credential.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub said: Option<Vec<String>>,
 }
 
 /// One answer a plugin's adapter gave outside a contract it speaks.
@@ -841,6 +845,9 @@ pub struct PluginPlaced {
     /// the networks is derived with the project, and a record written now holds none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub networks: Option<Vec<String>>,
+    /// What it offers of each of them, as its manifest says; empty where it says nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offers: Option<std::collections::BTreeMap<String, super::OfferedOperations>>,
     /// Every core capability this one service fills, which is what makes it a candidate
     /// when the stack asks for one.
     ///

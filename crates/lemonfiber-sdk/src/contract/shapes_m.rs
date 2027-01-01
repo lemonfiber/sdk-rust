@@ -235,7 +235,7 @@ pub struct MemberAsking {
 pub struct MemberLocked {
     /// When it was locked.
     pub at: super::Instant,
-    /// The same in words every surface can show.
+    /// The same in words every surface can show, holding no moment.
     pub said: String,
     /// How the lock stands.
     pub standing: super::LockedHow,
@@ -337,8 +337,9 @@ pub enum MemberStanding {
     #[serde(rename = "invited")]
     Invited,
     /// Offered, and the offer ran out before anybody claimed it. The stack takes it back
-    /// within a minute: an account nobody was seen in is removed and still listed as
-    /// this until the next invitation, and a reset is switched off and kept.
+    /// within a minute. An account lemonfiber made that nobody was in is removed, where the
+    /// media server tells that nobody chose a password, and still listed as this until the
+    /// next invitation. Any other is switched off and kept.
     #[serde(rename = "expired")]
     Expired,
     /// Offered, and the person refused it at its decline address. The account is kept,
@@ -577,6 +578,10 @@ pub struct MintedKey {
     /// serve the stack so another machine can reach it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub caution: Option<String>,
+    /// What it reads of the services' logs, in one sentence. Absent for a member's key, which
+    /// reads none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub logs: Option<String>,
     /// The name it was minted under.
     pub name: String,
     /// The certificate that address presents: SHA-256 over its DER encoding, in
@@ -597,6 +602,7 @@ impl std::fmt::Debug for MintedKey {
             .debug_struct("MintedKey")
             .field("address", &self.address)
             .field("caution", &self.caution)
+            .field("logs", &self.logs)
             .field("name", &self.name)
             .field("pin", &self.pin)
             .field("purpose", &self.purpose)

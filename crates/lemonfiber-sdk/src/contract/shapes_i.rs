@@ -27,6 +27,10 @@ pub struct ImportReport {
 pub struct InFlightReport {
     /// Each download still coming down, with how far it has got.
     pub downloads: Vec<super::Unfinished>,
+    /// Each client that did not say what it is downloading, where the engine does not say
+    /// that it is not running.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unread: Option<Vec<super::Unread>>,
 }
 
 /// An indexer credential the operator supplied, and whether it was proven.
@@ -234,16 +238,6 @@ pub struct Invitation {
     /// The one-time code, answered only to the act that asked for one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub code: Option<String>,
-    /// Where they can decline it instead, where the stack runs the decline service.
-    ///
-    /// A page on the household's own network that refuses this invitation and nothing
-    /// else, and switches the account made for it off. Its token is in this address
-    /// alone: offering the same person again mints a new one, and the old address stops
-    /// declining anything. Absent on a rehearsal, for somebody already in the household,
-    /// and where the stack runs no decline service.
-    /// The page behind `link` declines it too, and takes the place of this.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub decline: Option<String>,
     /// Whether what is typed on the link's page is encrypted on its way. Absent where there
     /// is no link.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -252,8 +246,9 @@ pub struct Invitation {
     ///
     /// Counted from when it was *offered*, which for an account whose password was
     /// taken off is the moment of the reset rather than when the account was made.
-    /// What happens at the end depends on the account: one nobody has been in is
-    /// removed, and one somebody has is switched off and kept.
+    /// What happens at the end depends on the account: one lemonfiber made that nobody has
+    /// been in is removed, where the media server tells that nobody chose a password, and any
+    /// other is switched off and kept.
     pub hours: i64,
     /// The link the companion app opens this invitation at, `lemonfiber://join` with the
     /// address, certificate fingerprint and identifier pairing names, the name to sign in
@@ -276,20 +271,29 @@ pub struct Invitation {
     pub linked: super::Linked,
     /// The name they sign in as.
     pub name: String,
+    /// The host outside the stack that holds the household's accounts, where one does: they
+    /// accept with the account they have there and choose no password here, so there is no link
+    /// and no code. Absent where the stack's own media server holds them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub own_account: Option<String>,
     /// Whether the account was made, or only described.
     ///
     /// A rehearsal can say the whole answer without writing any of it — the name is
     /// the one asked for, the address is the stack's, and what has run out has just
     /// been read — so the only thing separating it from the real run is this.
     pub rehearsed: bool,
+    /// Whether the media server was shared with them already, not accepted yet and not by
+    /// lemonfiber. That share is taken back too where they do not accept in time.
+    pub shared_before: bool,
     /// After a reset, where the person was signed out and where not. Empty otherwise.
     pub signed_out: Vec<super::ResetSignedOut>,
     /// What was found where this was going.
     pub standing: super::InvitationStanding,
-    /// Accounts somebody had been in, reset and not claimed again in time, switched off
-    /// on the way past rather than removed.
+    /// Accounts somebody had been in, or that were there before they were offered, not
+    /// claimed in time and switched off on the way past rather than removed.
     ///
-    /// Kept because removing one takes what they watched with it. Switched off because
+    /// Kept because removing one takes what they watched with it, and because one lemonfiber
+    /// did not make is not its to remove. Switched off because
     /// an account with no password that anybody may still claim is the thing a window
     /// exists to close. Offering it again, or reissuing it, switches it back on. On a
     /// rehearsal these are the ones that *would* be switched off.
@@ -320,7 +324,9 @@ impl std::fmt::Debug for Invitation {
             .field("link_until", &self.link_until)
             .field("linked", &self.linked)
             .field("name", &self.name)
+            .field("own_account", &self.own_account)
             .field("rehearsed", &self.rehearsed)
+            .field("shared_before", &self.shared_before)
             .field("signed_out", &self.signed_out)
             .field("standing", &self.standing)
             .field("suspended", &self.suspended)

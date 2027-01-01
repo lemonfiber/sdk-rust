@@ -8,6 +8,7 @@ pub const ALL: &[crate::Route] = &[
         path: "/api/actions/{action}",
         body: true,
         kinds: &[
+            "administrator-reset",
             "adoption",
             "announce",
             "approval",
@@ -313,6 +314,7 @@ pub const ALL: &[crate::Route] = &[
         path: "/api/jobs/{job}",
         body: false,
         kinds: &[
+            "administrator-reset",
             "adoption",
             "announce",
             "approval",
@@ -375,6 +377,7 @@ pub const ALL: &[crate::Route] = &[
         path: "/api/jobs/{job}",
         body: false,
         kinds: &[
+            "administrator-reset",
             "adoption",
             "announce",
             "approval",
@@ -437,6 +440,7 @@ pub const ALL: &[crate::Route] = &[
         path: "/api/jobs/{job}/forget",
         body: false,
         kinds: &[
+            "administrator-reset",
             "adoption",
             "announce",
             "approval",
