@@ -390,6 +390,10 @@ pub struct SubstitutionReport {
     /// Said in a field of its own so that a rehearsal is never told from the real run by
     /// its wording alone.
     pub rehearsed: bool,
+    /// Each other running service the change stops and starts again, or on a reading would: one
+    /// whose entry or network it moves, and one inside the network of such a service.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub restarts: Option<Vec<String>>,
     /// What the choice means for inviting and for who signs in now, where the household
     /// would watch from a media server that holds none of the accounts lemonfiber makes.
     #[serde(default, skip_serializing_if = "Option::is_none")]

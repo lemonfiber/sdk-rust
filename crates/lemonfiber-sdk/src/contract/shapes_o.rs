@@ -29,6 +29,16 @@ pub struct OccupantReport {
     pub service: String,
 }
 
+/// What a service offers of one contract.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct OfferedOperations {
+    /// Each operation it offers.
+    pub operations: Vec<String>,
+    /// Each of them that every recording of answers as refused, to why.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unshown: Option<std::collections::BTreeMap<String, String>>,
+}
+
 /// A request lemonfiber makes on an installed plugin's behalf, attributed to it.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct OnBehalf {
@@ -45,6 +55,11 @@ pub struct OnBehalf {
     /// The setting that refuses it: `plugin.<id>.reach.<host>`.
     pub switch: String,
 }
+
+/// A password shown once: to the operator, in the answer to the command that set it.
+///
+/// It has no `Debug` that prints it, and nothing here writes it anywhere.
+pub type OncePassword = String;
 
 /// One thing a way of downloading newly asks the operator for.
 ///

@@ -20,6 +20,10 @@ pub struct KeyClaim {
     /// The key link: `lemonfiber://key` with the address, the certificate fingerprint,
     /// the stack, when the claim lapses and the claim. Shown once, and drawn as a code.
     pub link: String,
+    /// What it reads of the services' logs, in one sentence. Absent for a member's key, which
+    /// reads none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub logs: Option<String>,
     /// The name it was minted under.
     pub name: String,
     /// What the minter said it is for.
@@ -33,6 +37,7 @@ impl std::fmt::Debug for KeyClaim {
         formatter
             .debug_struct("KeyClaim")
             .field("lapses", &self.lapses)
+            .field("logs", &self.logs)
             .field("name", &self.name)
             .field("purpose", &self.purpose)
             .field("scope", &self.scope)

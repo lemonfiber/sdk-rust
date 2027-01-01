@@ -1,3 +1,40 @@
+/// The answer to a configuration command.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ConfigReport {
+    /// Whether this command changed, or would change, a setting.
+    pub changed: bool,
+    /// What this change costs, where making it decides something with a
+    /// consequence — moving the library, turning port forwarding off, or naming a
+    /// front door. Stated for a change that is only staged as well as one that
+    /// landed, since the moment before it happens is the moment it is worth reading.
+    /// Absent for a read, and for a change to a setting nobody catalogued a cost for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub consequence: Option<String>,
+    /// Every consumer of the credential a landed change replaced, and how far the change
+    /// reached it. Empty where the change replaced no credential that is handed on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub consumers: Option<Vec<super::Propagation>>,
+    /// Every answer setup writes, in the catalogue's order, whether or not anything holds
+    /// it. Never a value: a value is read where it is held, withheld there as it is.
+    pub decisions: Vec<super::DecisionReport>,
+    /// Whether this was a rehearsal, so a change that `changed` reports was one
+    /// that *would* be made rather than one that was.
+    pub rehearsed: bool,
+    /// The difference between the configuration in force and the one proposed, and
+    /// where that proposal stands: applied, staged for a confirmation, turned away,
+    /// or nothing to do. Absent for a read, which proposes nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub review: Option<super::Review>,
+    /// The settings asked about — one for a lookup, all of them for a listing.
+    pub settings: Vec<super::SettingReport>,
+    /// Each area the operator declared unmanaged, in the order written, with what it
+    /// covers now. Empty where nothing is declared. An area and a reason are the
+    /// operator's own text, to be shown as plain text.
+    pub unmanaged: Vec<super::UnmanagedReport>,
+    /// How many declared areas `unmanaged` leaves out for being too many.
+    pub unmanaged_more: u64,
+}
+
 /// A port lemonfiber wants for a service that something else already answers on.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ConflictReport {

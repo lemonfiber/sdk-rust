@@ -7,6 +7,13 @@ pub(crate) const MARKER: &str = "a-secret-never-shown";
 /// Every type holding a value the contract marks secret.
 pub(crate) const ALL: &[crate::tests::secrets::Holding] = &[
     crate::tests::secrets::Holding {
+        name: "AdministratorReset",
+        shown: &["name", "rehearsed", "restored", "signed_out"],
+        secrets: &["password"],
+        json: ADMINISTRATOR_RESET,
+        read: crate::tests::secrets::read::<super::AdministratorReset>,
+    },
+    crate::tests::secrets::Holding {
         name: "Admitted",
         shown: &["member", "name", "until"],
         secrets: &["token"],
@@ -52,7 +59,9 @@ pub(crate) const ALL: &[crate::tests::secrets::Holding] = &[
             "link_until",
             "linked",
             "name",
+            "own_account",
             "rehearsed",
+            "shared_before",
             "signed_out",
             "standing",
             "suspended",
@@ -60,13 +69,13 @@ pub(crate) const ALL: &[crate::tests::secrets::Holding] = &[
             "with_code",
             "withdrawn",
         ],
-        secrets: &["code", "decline", "join", "link"],
+        secrets: &["code", "join", "link"],
         json: INVITATION,
         read: crate::tests::secrets::read::<super::Invitation>,
     },
     crate::tests::secrets::Holding {
         name: "KeyClaim",
-        shown: &["lapses", "name", "purpose", "scope"],
+        shown: &["lapses", "logs", "name", "purpose", "scope"],
         secrets: &["link"],
         json: KEY_CLAIM,
         read: crate::tests::secrets::read::<super::KeyClaim>,
@@ -96,7 +105,9 @@ pub(crate) const ALL: &[crate::tests::secrets::Holding] = &[
     },
     crate::tests::secrets::Holding {
         name: "MintedKey",
-        shown: &["address", "caution", "name", "pin", "purpose", "scope"],
+        shown: &[
+            "address", "caution", "logs", "name", "pin", "purpose", "scope",
+        ],
         secrets: &["secret"],
         json: MINTED_KEY,
         read: crate::tests::secrets::read::<super::MintedKey>,
@@ -227,6 +238,8 @@ pub(crate) const ALL: &[crate::tests::secrets::Holding] = &[
     },
 ];
 
+const ADMINISTRATOR_RESET: &str = "{\"name\":\"shown\",\"password\":\"a-secret-never-shown\",\"rehearsed\":false,\"restored\":false,\"signed_out\":[]}";
+
 const ADMITTED: &str =
     "{\"member\":null,\"name\":null,\"token\":\"a-secret-never-shown\",\"until\":0}";
 
@@ -239,15 +252,15 @@ const GRANT_REPORT: &str = "{\"granted\":false,\"lasts_until\":\"shown\",\"membe
 
 const INDEXER: &str = "{\"key\":\"a-secret-never-shown\",\"url\":\"shown\",\"validated\":null}";
 
-const INVITATION: &str = "{\"address\":\"shown\",\"applied\":null,\"caution\":null,\"code\":\"a-secret-never-shown\",\"decline\":\"a-secret-never-shown\",\"encrypted\":null,\"hours\":0,\"join\":\"a-secret-never-shown\",\"link\":\"a-secret-never-shown\",\"link_until\":null,\"linked\":\"made\",\"name\":\"shown\",\"rehearsed\":false,\"signed_out\":[],\"standing\":\"made\",\"suspended\":[],\"unjoinable\":null,\"with_code\":false,\"withdrawn\":[]}";
+const INVITATION: &str = "{\"address\":\"shown\",\"applied\":null,\"caution\":null,\"code\":\"a-secret-never-shown\",\"encrypted\":null,\"hours\":0,\"join\":\"a-secret-never-shown\",\"link\":\"a-secret-never-shown\",\"link_until\":null,\"linked\":\"made\",\"name\":\"shown\",\"own_account\":null,\"rehearsed\":false,\"shared_before\":false,\"signed_out\":[],\"standing\":\"made\",\"suspended\":[],\"unjoinable\":null,\"with_code\":false,\"withdrawn\":[]}";
 
-const KEY_CLAIM: &str = "{\"lapses\":0,\"link\":\"a-secret-never-shown\",\"name\":\"shown\",\"purpose\":\"home-assistant\",\"scope\":\"shown\"}";
+const KEY_CLAIM: &str = "{\"lapses\":0,\"link\":\"a-secret-never-shown\",\"logs\":null,\"name\":\"shown\",\"purpose\":\"home-assistant\",\"scope\":\"shown\"}";
 
 const KEYS_BODY: &str = "{\"assertion\":null,\"challenge\":null,\"claim\":null,\"device\":null,\"name\":\"shown\",\"password\":\"a-secret-never-shown\",\"purpose\":\"shown\",\"scope\":\"shown\",\"signature\":null}";
 
 const KEYS_CLAIM_BODY: &str = "{\"claim\":\"a-secret-never-shown\"}";
 
-const MINTED_KEY: &str = "{\"address\":null,\"caution\":null,\"name\":\"shown\",\"pin\":null,\"purpose\":\"home-assistant\",\"scope\":\"shown\",\"secret\":\"a-secret-never-shown\"}";
+const MINTED_KEY: &str = "{\"address\":null,\"caution\":null,\"logs\":null,\"name\":\"shown\",\"pin\":null,\"purpose\":\"home-assistant\",\"scope\":\"shown\",\"secret\":\"a-secret-never-shown\"}";
 
 const PLAY_REPORT: &str = "{\"id\":\"shown\",\"lapses\":null,\"member\":\"shown\",\"rehearsed\":false,\"stream_from\":\"a-secret-never-shown\",\"unlocated\":null}";
 

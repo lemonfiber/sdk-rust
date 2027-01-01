@@ -1,3 +1,27 @@
+/// Where a problem stands with respect to being fixed.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum ProblemState {
+    /// A remedy is available here.
+    #[serde(rename = "actionable")]
+    Actionable,
+    /// The operator must act, somewhere else.
+    #[serde(rename = "guided")]
+    Guided,
+    /// lemonfiber can fix this itself.
+    #[serde(rename = "remediable")]
+    Remediable,
+    /// No known remedy; escalation is offered instead.
+    #[serde(rename = "unknown")]
+    Unknown,
+    /// Acknowledged, and not re-shown until it recurs.
+    #[serde(rename = "suppressed")]
+    Suppressed,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// What one step of a run that stopped part-way came to.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ProblemStep {

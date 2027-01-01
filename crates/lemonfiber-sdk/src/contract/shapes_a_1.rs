@@ -455,6 +455,36 @@ pub struct Address {
     pub url: String,
 }
 
+/// What resetting another administrator of the media server came to. Answered on the command
+/// line alone.
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct AdministratorReset {
+    /// Whose account.
+    pub name: String,
+    /// Their new password, to pass on: it is not shown again. Absent on a rehearsal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub password: Option<super::OncePassword>,
+    /// Whether this is what would come of it, nothing having been changed.
+    pub rehearsed: bool,
+    /// Whether this gave the account the administrator's right back, which an earlier reset
+    /// that was cut off had left owing.
+    pub restored: bool,
+    /// Where they were signed out and where not.
+    pub signed_out: Vec<super::ResetSignedOut>,
+}
+
+impl std::fmt::Debug for AdministratorReset {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AdministratorReset")
+            .field("name", &self.name)
+            .field("rehearsed", &self.rehearsed)
+            .field("restored", &self.restored)
+            .field("signed_out", &self.signed_out)
+            .finish_non_exhaustive()
+    }
+}
+
 /// A session opened, and the moment it stops being one.
 ///
 /// The ending is carried rather than left for a client to work out, because a client
@@ -858,38 +888,4 @@ pub struct ApprovalReport {
     pub approved: bool,
     /// Whether this was a rehearsal: what would have happened, with none of it done.
     pub rehearsed: bool,
-}
-
-/// One title a member's search found.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Askable {
-    /// Whether its curator put it together from what the search found rather than holding
-    /// it as itself, so what it is called and where it stands are only as complete as the
-    /// search; left out where not.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub approximate: Option<bool>,
-    /// Its artist or author, where it is music or books and one is known.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub by: Option<String>,
-    /// Where its cover is published, where it is music or books and has one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub cover: Option<String>,
-    /// The token vouching that this member's search offered it, for their ask to hand
-    /// back, where the core could sign one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub found: Option<String>,
-    /// The id it is asked for by.
-    pub id: String,
-    /// Whether it is a series, a film, music or books.
-    pub kind: super::TitleKind,
-    /// Where it stands in the house.
-    pub stands: super::Stands,
-    /// What it is called.
-    pub title: String,
-    /// What it is within music or books, and nothing for a series or a film.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub unit: Option<super::TitleUnit>,
-    /// The year it came out, where that is known.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub year: Option<u16>,
 }

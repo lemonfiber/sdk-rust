@@ -536,10 +536,18 @@ pub struct StackUpdateReport {
     /// What the download clients are still working on, named so an operator can
     /// tell whether the thing they have been waiting for is among them.
     pub in_flight: Vec<String>,
+    /// Each download client that did not say what it is downloading, which counts as one still
+    /// downloading.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub in_flight_unread: Option<Vec<super::Unread>>,
     /// Each download the run interrupted, as it was asked to, named as `in_flight` names
     /// one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub interrupted: Option<Vec<String>>,
+    /// Each download client the run stopped, as it was asked to, that had not said what it was
+    /// downloading.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interrupted_unread: Option<Vec<super::Unread>>,
     /// Each running service the update stops and starts again, counted in [`Self::offer`]: every
     /// one while its backup is made, the updated ones among them, and where it makes none each a
     /// move in place takes the place of.
@@ -829,6 +837,10 @@ pub struct StatusReport {
     pub filtered: Vec<super::Filtered>,
     /// The forms asked about; empty means the whole stack was.
     pub forms: Vec<String>,
+    /// Each disk that is low, fullest first: the films', and the one the services keep their
+    /// configuration and databases on. One disk holding both is in it once.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub low: Option<Vec<super::Volume>>,
     /// Each mark a proof owed a service that did not hold left on it, those left running
     /// first: whether the service was stopped again or left running and why, with each
     /// such proof and what it came to.

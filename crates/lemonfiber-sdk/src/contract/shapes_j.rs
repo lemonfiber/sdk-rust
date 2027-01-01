@@ -25,6 +25,10 @@ pub struct Judged {
     pub contract: String,
     /// Where its recording is, beneath the plugin's source.
     pub recording: String,
+    /// Why no recording shows its operation answered, where the plugin says that it offers it
+    /// all the same.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unshown: Option<String>,
     /// What it came to.
     pub verdict: super::Verdict,
 }
