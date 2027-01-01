@@ -2,12 +2,12 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::artefact::Artefact;
 use crate::emit::{formatted, paged};
 use crate::schema::shaped;
-use crate::{run, Refused, CONTRACT, GENERATED, STAMP};
+use crate::{CONTRACT, GENERATED, Refused, STAMP, run};
 
 mod routes;
 mod secrets;
@@ -891,7 +891,9 @@ fn a_revision_names_one_artefact_for_good() -> Outcome {
     fs::write(root.path().join(STAMP), "v1.20.3\n")?;
     assert!(run(&words(&["generate"]), root.path())?.contains("v1.20.3"));
     fs::remove_file(root.path().join(STAMP))?;
-    assert!(refused_with(root.path(), &["generate"]).contains("contract/VERSION could not be read"));
+    assert!(
+        refused_with(root.path(), &["generate"]).contains("contract/VERSION could not be read")
+    );
     Ok(())
 }
 
@@ -935,5 +937,6 @@ fn a_name_is_written_in_the_case_rust_writes_it() {
 }
 
 mod examples;
+mod lunarlight;
 mod reading;
 mod vendoring;

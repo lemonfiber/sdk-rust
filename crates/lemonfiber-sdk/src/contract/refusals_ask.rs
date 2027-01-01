@@ -80,26 +80,26 @@ pub const WRONG_METHOD: crate::RefusalCode = crate::RefusalCode {
 
 /// `ASK-11`: Raised where the body of a request that carries a key or the password is not what its route reads: a mint, a collection, a device key's or a push endpoint's registration, or an import of authenticator metadata.
 pub const NOT_A_KEY_REQUEST: crate::RefusalCode = crate::RefusalCode {
-code: "ASK-11",
-name: "NOT_A_KEY_REQUEST",
-status: 400,
-description: "Raised where the body of a request that carries a key or the password is not what its route reads: a mint, a collection, a device key's or a push endpoint's registration, or an import of authenticator metadata.",
+    code: "ASK-11",
+    name: "NOT_A_KEY_REQUEST",
+    status: 400,
+    description: "Raised where the body of a request that carries a key or the password is not what its route reads: a mint, a collection, a device key's or a push endpoint's registration, or an import of authenticator metadata.",
 };
 
 /// `ASK-12`: Raised where an action's `Idempotency-Key` is not one to 255 visible characters, or is given more than once.
 pub const NOT_AN_IDEMPOTENCY_KEY: crate::RefusalCode = crate::RefusalCode {
-code: "ASK-12",
-name: "NOT_AN_IDEMPOTENCY_KEY",
-status: 400,
-description: "Raised where an action's `Idempotency-Key` is not one to 255 visible characters, or is given more than once.",
+    code: "ASK-12",
+    name: "NOT_AN_IDEMPOTENCY_KEY",
+    status: 400,
+    description: "Raised where an action's `Idempotency-Key` is not one to 255 visible characters, or is given more than once.",
 };
 
 /// `ASK-13`: Raised where an `Idempotency-Key` already sent with one action and its arguments is sent with another.
 pub const IDEMPOTENCY_KEY_REUSED: crate::RefusalCode = crate::RefusalCode {
-code: "ASK-13",
-name: "IDEMPOTENCY_KEY_REUSED",
-status: 400,
-description: "Raised where an `Idempotency-Key` already sent with one action and its arguments is sent with another.",
+    code: "ASK-13",
+    name: "IDEMPOTENCY_KEY_REUSED",
+    status: 400,
+    description: "Raised where an `Idempotency-Key` already sent with one action and its arguments is sent with another.",
 };
 
 /// `ASK-14`: Raised where the body of a revocation is not `dry_run` alone.

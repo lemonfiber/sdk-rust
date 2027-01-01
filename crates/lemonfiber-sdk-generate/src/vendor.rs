@@ -4,7 +4,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::artefact::is_revision;
-use crate::{files, Refused, CONTRACT, STAMP};
+use crate::{CONTRACT, Refused, STAMP, files};
 
 pub fn take(root: &Path, from: &Path, revision: &str) -> Result<String, Refused> {
     if !is_revision(revision) {
@@ -35,8 +35,13 @@ pub fn take(root: &Path, from: &Path, revision: &str) -> Result<String, Refused>
         .collect();
     if !missing.is_empty() {
         return Err(Refused::listing(
-            &format!("what was extracted at {revision} is missing files its index names, and nothing was written"),
-            &missing.iter().map(|file| (*file).to_owned()).collect::<Vec<_>>(),
+            &format!(
+                "what was extracted at {revision} is missing files its index names, and nothing was written"
+            ),
+            &missing
+                .iter()
+                .map(|file| (*file).to_owned())
+                .collect::<Vec<_>>(),
         ));
     }
     let into = root.join(CONTRACT);

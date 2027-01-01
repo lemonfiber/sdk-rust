@@ -11,8 +11,7 @@ pub const NOT_A_PLACE: crate::RefusalCode = crate::RefusalCode {
     code: "WISH-2",
     name: "NOT_A_PLACE",
     status: 400,
-    description:
-        "Said where the place a search was asked to go on from is not one a page answered.",
+    description: "Said where the place a search was asked to go on from is not one a page answered.",
 };
 
 /// `WISH-3`: Said where no title this member may ask for goes by the id and kind named.
@@ -44,8 +43,7 @@ pub const NOTHING_LEFT: crate::RefusalCode = crate::RefusalCode {
     code: "WISH-6",
     name: "NOTHING_LEFT",
     status: 409,
-    description:
-        "Said where the member has asked for all their allowance lets them, until it frees up.",
+    description: "Said where the member has asked for all their allowance lets them, until it frees up.",
 };
 
 /// `WISH-7`: Said where the house has no room for new things, which is the house's and nobody's limit.
@@ -53,8 +51,7 @@ pub const NO_ROOM: crate::RefusalCode = crate::RefusalCode {
     code: "WISH-7",
     name: "NO_ROOM",
     status: 503,
-    description:
-        "Said where the house has no room for new things, which is the house's and nobody's limit.",
+    description: "Said where the house has no room for new things, which is the house's and nobody's limit.",
 };
 
 /// `WISH-8`: Said where what answers the household's asks did not answer, so nothing was asked.
@@ -62,8 +59,7 @@ pub const NOT_WORKING: crate::RefusalCode = crate::RefusalCode {
     code: "WISH-8",
     name: "NOT_WORKING",
     status: 503,
-    description:
-        "Said where what answers the household's asks did not answer, so nothing was asked.",
+    description: "Said where what answers the household's asks did not answer, so nothing was asked.",
 };
 
 /// `WISH-9`: Said where the house has nothing to search or ask with at all.
@@ -79,8 +75,7 @@ pub const NOT_ITS_SEASON: crate::RefusalCode = crate::RefusalCode {
     code: "WISH-10",
     name: "NOT_ITS_SEASON",
     status: 400,
-    description:
-        "Said where a season named is not one the title has, or seasons were named for a film.",
+    description: "Said where a season named is not one the title has, or seasons were named for a film.",
 };
 
 /// `WISH-11`: Said where nobody is named for something only a member can do.
@@ -109,8 +104,8 @@ pub const NO_PICTURE: crate::RefusalCode = crate::RefusalCode {
 
 /// `WISH-15`: Said where a title the member's own search just found could not be looked up again for their ask, so it was neither asked for nor called unknown.
 pub const NOT_CHECKED: crate::RefusalCode = crate::RefusalCode {
-code: "WISH-15",
-name: "NOT_CHECKED",
-status: 503,
-description: "Said where a title the member's own search just found could not be looked up again for their ask, so it was neither asked for nor called unknown.",
+    code: "WISH-15",
+    name: "NOT_CHECKED",
+    status: 503,
+    description: "Said where a title the member's own search just found could not be looked up again for their ask, so it was neither asked for nor called unknown.",
 };

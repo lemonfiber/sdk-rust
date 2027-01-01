@@ -1,8 +1,8 @@
 use std::fmt;
 use std::time::Duration;
 
-use crate::contract::Problem;
 use crate::RefusalCode;
+use crate::contract::Problem;
 
 /// Something stood between the caller and an answer from lemonfiber. Every sentence is
 /// one a person can be shown.
@@ -20,7 +20,9 @@ pub enum Error {
     Unreachable(String),
     /// The stack presented a certificate other than the one it is pinned to, and nothing was
     /// sent.
-    #[error("The stack's certificate is not the one pinned for it, or no trust store vouches for it, so nothing was sent.")]
+    #[error(
+        "The stack's certificate is not the one pinned for it, or no trust store vouches for it, so nothing was sent."
+    )]
     CertificateRefused,
     /// No answer arrived within the wait the call was given.
     #[error("lemonfiber did not answer within {} seconds.", .0.as_secs_f64())]
@@ -29,7 +31,9 @@ pub enum Error {
     #[error("That answer did not come from lemonfiber: {0}.")]
     Unreadable(String),
     /// The stack answered in a version of the interface this client does not speak.
-    #[error("This client speaks version {spoken} of lemonfiber's interface and the stack answered in version {served}. Nothing from that answer was used; update whichever of the two is older.")]
+    #[error(
+        "This client speaks version {spoken} of lemonfiber's interface and the stack answered in version {served}. Nothing from that answer was used; update whichever of the two is older."
+    )]
     VersionMismatch {
         /// The version this client speaks.
         spoken: u32,
@@ -37,7 +41,9 @@ pub enum Error {
         served: u64,
     },
     /// The stack answered with a kind of document this client was not generated with.
-    #[error("The stack answered with a {0:?} document, which this client does not know. The stack is newer than this client; update the client.")]
+    #[error(
+        "The stack answered with a {0:?} document, which this client does not know. The stack is newer than this client; update the client."
+    )]
     UnknownKind(String),
     /// An answer was a kind of document other than the ones the request answers with.
     #[error("The stack answered with a {received:?} document where {} was expected.", expected.join(" or "))]
@@ -62,10 +68,14 @@ pub enum Error {
         waited: Duration,
     },
     /// The live stream broke and could not be reopened.
-    #[error("The live stream broke and {0} attempts to reopen it failed. Everything shown is the last thing confirmed, not what is true now.")]
+    #[error(
+        "The live stream broke and {0} attempts to reopen it failed. Everything shown is the last thing confirmed, not what is true now."
+    )]
     StreamLost(u32),
     /// A key link's claim had lapsed before it could be sent, and nothing was sent.
-    #[error("That key link's claim has lapsed, so nothing was sent. Ask for the key to be minted as a claim again.")]
+    #[error(
+        "That key link's claim has lapsed, so nothing was sent. Ask for the key to be minted as a claim again."
+    )]
     ClaimLapsed,
 }
 

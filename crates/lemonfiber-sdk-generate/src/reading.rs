@@ -3,7 +3,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::{files, Refused, CONTRACT};
+use crate::{CONTRACT, Refused, files};
 
 const PAGE: &str = "20-architecture/contracts/web-api.md";
 

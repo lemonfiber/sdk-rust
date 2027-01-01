@@ -1,11 +1,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
-use super::examples::contract;
 use super::Outcome;
-use crate::envelope::{raw, Raw};
+use super::examples::contract;
+use crate::envelope::{Raw, raw};
 
 /// A word no closed set of the contract lists.
 const NEWER: &str = "a-word-from-a-newer-stack";

@@ -24,10 +24,10 @@ pub const NO_SUCH_BACKEND: crate::RefusalCode = crate::RefusalCode {
 
 /// `NOTIFY-4`: Raised when a back-end on a host that is not the household's own is added without saying so.
 pub const HOSTED_UNACKNOWLEDGED: crate::RefusalCode = crate::RefusalCode {
-code: "NOTIFY-4",
-name: "HOSTED_UNACKNOWLEDGED",
-status: 400,
-description: "Raised when a back-end on a host that is not the household's own is added without saying so.",
+    code: "NOTIFY-4",
+    name: "HOSTED_UNACKNOWLEDGED",
+    status: 400,
+    description: "Raised when a back-end on a host that is not the household's own is added without saying so.",
 };
 
 /// `NOTIFY-5`: Raised when a back-end's address is not one it can be reached at.

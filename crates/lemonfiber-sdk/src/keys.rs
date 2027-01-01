@@ -291,8 +291,13 @@ impl KeyLink {
             .collect();
         pairs.sort();
         let names: Vec<&str> = pairs.iter().map(|(name, _)| name.as_str()).collect();
-        let [(_, address), (_, claim), (_, expires), (_, fingerprint), (_, stack)] =
-            pairs.as_slice()
+        let [
+            (_, address),
+            (_, claim),
+            (_, expires),
+            (_, fingerprint),
+            (_, stack),
+        ] = pairs.as_slice()
         else {
             return Err(refused());
         };

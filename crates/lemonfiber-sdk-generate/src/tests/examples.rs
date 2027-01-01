@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::{at, edited, refused_with, set, words, Outcome};
+use super::{Outcome, at, edited, refused_with, set, words};
 use crate::run;
 
 #[test]

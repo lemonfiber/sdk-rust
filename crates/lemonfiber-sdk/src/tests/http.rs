@@ -1,17 +1,17 @@
 use std::io::{Read, Write};
 use std::net::SocketAddr;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use futures_util::StreamExt;
-use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use rustls::SupportedProtocolVersion;
+use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::TcpListener;
 use tokio_rustls::TlsAcceptor;
 
-use super::{enveloped, Outcome};
+use super::{Outcome, enveloped};
 use crate::transport::{Failure, Method, Request, Transport};
 use crate::{Address, CertificatePin, Door, Http, KeyLink, Resolve};
 

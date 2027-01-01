@@ -2,11 +2,13 @@ use std::fs;
 
 use serde_json::Value;
 
-use super::{edited, refused_with, remove, repository, words, Outcome};
-use crate::{run, CONTRACT};
+use super::{Outcome, edited, refused_with, remove, repository, words};
+use crate::{CONTRACT, run};
 
 fn page(reads: &str) -> String {
-    format!("# Contract\n\n## Reading\n\nEach command:\n\n```\n{reads}\n```\n\n### A part of it\n\n```text\nGET /api/version\n```\n\n## Live state\n\n```\nGET /api/events\n```\n")
+    format!(
+        "# Contract\n\n## Reading\n\nEach command:\n\n```\n{reads}\n```\n\n### A part of it\n\n```text\nGET /api/version\n```\n\n## Live state\n\n```\nGET /api/events\n```\n"
+    )
 }
 
 fn spec_with(text: &str) -> Result<tempfile::TempDir, Box<dyn std::error::Error>> {
@@ -49,17 +51,21 @@ fn the_reads_this_client_reaches_are_held_to_the_contract_page_both_ways() -> Ou
     );
     assert!(said.contains("holds no read for them: /api/new-read"));
     let none = spec_with(&page("nothing fenced here"))?;
-    assert!(refused_with(
-        &repository(),
-        &["reads", "--spec", &none.path().to_string_lossy()]
-    )
-    .contains("fewer than the 25"));
+    assert!(
+        refused_with(
+            &repository(),
+            &["reads", "--spec", &none.path().to_string_lossy()]
+        )
+        .contains("fewer than the 25")
+    );
     let headless = spec_with("# Contract\n")?;
-    assert!(refused_with(
-        &repository(),
-        &["reads", "--spec", &headless.path().to_string_lossy()]
-    )
-    .contains("has no `## Reading` heading"));
+    assert!(
+        refused_with(
+            &repository(),
+            &["reads", "--spec", &headless.path().to_string_lossy()]
+        )
+        .contains("has no `## Reading` heading")
+    );
     let unindexed = edited(remove("index.json", "", "reads"))?;
     assert!(
         refused_with(unindexed.path(), &["reads", "--spec", &spec_path])

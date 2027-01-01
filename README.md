@@ -27,7 +27,7 @@ anywhere else whose certificate pin you hold.
 
 ## Requirements
 
-- Rust 1.95 or newer, and a Tokio runtime.
+- Rust 1.98 or newer, and a Tokio runtime.
 - lemonfiber, serving its web API with `lemonfiber ui`.
 
 ## Install

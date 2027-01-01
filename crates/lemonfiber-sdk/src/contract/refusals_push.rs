@@ -16,10 +16,10 @@ pub const PUSH_NAME_TAKEN: crate::RefusalCode = crate::RefusalCode {
 
 /// `PUSH-3`: Raised when a push endpoint's address is not an `https` address at a host name of plain letters, digits and hyphens.
 pub const PUSH_NOT_HTTPS: crate::RefusalCode = crate::RefusalCode {
-code: "PUSH-3",
-name: "PUSH_NOT_HTTPS",
-status: 400,
-description: "Raised when a push endpoint's address is not an `https` address at a host name of plain letters, digits and hyphens.",
+    code: "PUSH-3",
+    name: "PUSH_NOT_HTTPS",
+    status: 400,
+    description: "Raised when a push endpoint's address is not an `https` address at a host name of plain letters, digits and hyphens.",
 };
 
 /// `PUSH-4`: Raised when the keys a push endpoint gave cannot be encrypted to.

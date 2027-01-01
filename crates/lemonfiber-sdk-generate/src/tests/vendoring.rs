@@ -2,8 +2,8 @@ use std::fs;
 
 use serde_json::json;
 
-use super::{edited, laid_out, refused_with, tree, words, Outcome, REVISION};
-use crate::{run, CONTRACT, STAMP};
+use super::{Outcome, REVISION, edited, laid_out, refused_with, tree, words};
+use crate::{CONTRACT, STAMP, run};
 
 #[test]
 fn a_contract_is_taken_whole_from_what_was_extracted_with_its_revision() -> Outcome {
@@ -26,11 +26,13 @@ fn a_contract_is_taken_whole_from_what_was_extracted_with_its_revision() -> Outc
         fresh.path(),
     )?;
     assert!(fresh.path().join(CONTRACT).join("index.json").exists());
-    assert!(refused_with(
-        into.path(),
-        &["take", &extracted.to_string_lossy(), "abc123"]
-    )
-    .contains("abbreviated"));
+    assert!(
+        refused_with(
+            into.path(),
+            &["take", &extracted.to_string_lossy(), "abc123"]
+        )
+        .contains("abbreviated")
+    );
     fs::remove_file(extracted.join("reads.json"))?;
     let said = refused_with(
         into.path(),

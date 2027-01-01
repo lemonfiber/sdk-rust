@@ -159,14 +159,14 @@ pub const MARKS: &[&str] = &["://", "localhost", "www.", "/s", "per second"];
 
 /// Each name lemonfiber declares, with what it names.
 pub const DECLARED: &[crate::DeclaredName] = &[
-crate::DeclaredName {
-name: "form",
-names: "names a combination of profiles a stack declares, and an argument to the verbs that act on one",
-},
-crate::DeclaredName {
-name: "stack",
-names: "names the machine in every command, every path and every page of the documentation",
-},
+    crate::DeclaredName {
+        name: "form",
+        names: "names a combination of profiles a stack declares, and an argument to the verbs that act on one",
+    },
+    crate::DeclaredName {
+        name: "stack",
+        names: "names the machine in every command, every path and every page of the documentation",
+    },
 ];
 
 /// Each sentence a member may not be shown, with what in it is named.

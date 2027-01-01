@@ -3,7 +3,7 @@ use std::fs;
 use serde_json::json;
 
 use crate::tests::{laid_out, refuses, remove, set, tree, words};
-use crate::{run, GENERATED};
+use crate::{GENERATED, run};
 
 type Outcome = Result<(), Box<dyn std::error::Error>>;
 

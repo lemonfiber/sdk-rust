@@ -1,6 +1,6 @@
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::{sample, Shapes, MARKER};
+use super::{MARKER, Shapes, sample};
 use crate::schema::{Body, Field, Holds, Shape, Ty, Variant};
 
 fn field(json: &str, ty: Ty, secret: bool) -> Field {
