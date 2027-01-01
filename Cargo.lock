@@ -77,6 +77,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "base16ct"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fd307490d624467aa6f74b0eabb77633d1f758a7b25f12bceb0b22e08d9726f6"
+
+[[package]]
 name = "base64"
 version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -531,6 +537,41 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 
 [[package]]
+name = "jiff"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a0555a5f2ac759c253a55f129e234c771e6fc23d9c904f4ac86b58a6628f1318"
+dependencies = [
+ "jiff-core",
+ "jiff-static",
+ "log",
+ "portable-atomic",
+ "portable-atomic-util",
+ "serde_core",
+]
+
+[[package]]
+name = "jiff-core"
+version = "1.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5696afae4d60b0c721d361e00360451209d2319fcf23867ad0563e6931f04726"
+dependencies = [
+ "log",
+]
+
+[[package]]
+name = "jiff-static"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d9a9558b2642928ea592329a003faa905f360fd458e4abf7d5e9b801c67d300b"
+dependencies = [
+ "jiff-core",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.9",
+]
+
+[[package]]
 name = "jni"
 version = "0.22.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -612,6 +653,7 @@ version = "0.1.0"
 dependencies = [
  "aws-lc-rs",
  "futures-util",
+ "lunarlight-sse",
  "rcgen",
  "reqwest",
  "rustls",
@@ -655,6 +697,111 @@ name = "log"
 version = "0.4.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0ceec5bc11778974d1bcb055b18002eba7f4b3518b6a0081b3af5f21666da9ad"
+
+[[package]]
+name = "lunarlight-clock"
+version = "0.0.0"
+source = "git+https://github.com/nightworksio/lunarlight?rev=3a4e75ec4591042bea97911ae6e676106ceedb0a#3a4e75ec4591042bea97911ae6e676106ceedb0a"
+dependencies = [
+ "jiff",
+ "lunarlight-port",
+]
+
+[[package]]
+name = "lunarlight-encoding"
+version = "0.0.0"
+source = "git+https://github.com/nightworksio/lunarlight?rev=3a4e75ec4591042bea97911ae6e676106ceedb0a#3a4e75ec4591042bea97911ae6e676106ceedb0a"
+dependencies = [
+ "base16ct",
+ "base64",
+]
+
+[[package]]
+name = "lunarlight-http"
+version = "0.0.0"
+source = "git+https://github.com/nightworksio/lunarlight?rev=3a4e75ec4591042bea97911ae6e676106ceedb0a#3a4e75ec4591042bea97911ae6e676106ceedb0a"
+dependencies = [
+ "jiff",
+ "lunarlight-clock",
+ "lunarlight-encoding",
+ "lunarlight-idna",
+ "lunarlight-ip",
+ "lunarlight-named",
+ "lunarlight-port",
+ "lunarlight-said",
+ "lunarlight-secret",
+ "lunarlight-units",
+]
+
+[[package]]
+name = "lunarlight-idna"
+version = "0.0.0"
+source = "git+https://github.com/nightworksio/lunarlight?rev=3a4e75ec4591042bea97911ae6e676106ceedb0a#3a4e75ec4591042bea97911ae6e676106ceedb0a"
+dependencies = [
+ "lunarlight-said",
+ "lunarlight-unicode",
+]
+
+[[package]]
+name = "lunarlight-ip"
+version = "0.0.0"
+source = "git+https://github.com/nightworksio/lunarlight?rev=3a4e75ec4591042bea97911ae6e676106ceedb0a#3a4e75ec4591042bea97911ae6e676106ceedb0a"
+dependencies = [
+ "lunarlight-said",
+]
+
+[[package]]
+name = "lunarlight-named"
+version = "0.0.0"
+source = "git+https://github.com/nightworksio/lunarlight?rev=3a4e75ec4591042bea97911ae6e676106ceedb0a#3a4e75ec4591042bea97911ae6e676106ceedb0a"
+
+[[package]]
+name = "lunarlight-port"
+version = "0.0.0"
+source = "git+https://github.com/nightworksio/lunarlight?rev=3a4e75ec4591042bea97911ae6e676106ceedb0a#3a4e75ec4591042bea97911ae6e676106ceedb0a"
+
+[[package]]
+name = "lunarlight-said"
+version = "0.0.0"
+source = "git+https://github.com/nightworksio/lunarlight?rev=3a4e75ec4591042bea97911ae6e676106ceedb0a#3a4e75ec4591042bea97911ae6e676106ceedb0a"
+
+[[package]]
+name = "lunarlight-secret"
+version = "0.0.0"
+source = "git+https://github.com/nightworksio/lunarlight?rev=3a4e75ec4591042bea97911ae6e676106ceedb0a#3a4e75ec4591042bea97911ae6e676106ceedb0a"
+dependencies = [
+ "jiff",
+ "lunarlight-idna",
+ "lunarlight-ip",
+ "lunarlight-port",
+ "lunarlight-said",
+ "lunarlight-unicode",
+ "serde",
+ "zeroize",
+]
+
+[[package]]
+name = "lunarlight-sse"
+version = "0.0.0"
+source = "git+https://github.com/nightworksio/lunarlight?rev=3a4e75ec4591042bea97911ae6e676106ceedb0a#3a4e75ec4591042bea97911ae6e676106ceedb0a"
+dependencies = [
+ "lunarlight-http",
+ "lunarlight-said",
+]
+
+[[package]]
+name = "lunarlight-unicode"
+version = "0.0.0"
+source = "git+https://github.com/nightworksio/lunarlight?rev=3a4e75ec4591042bea97911ae6e676106ceedb0a#3a4e75ec4591042bea97911ae6e676106ceedb0a"
+
+[[package]]
+name = "lunarlight-units"
+version = "0.0.0"
+source = "git+https://github.com/nightworksio/lunarlight?rev=3a4e75ec4591042bea97911ae6e676106ceedb0a#3a4e75ec4591042bea97911ae6e676106ceedb0a"
+dependencies = [
+ "lunarlight-named",
+ "lunarlight-said",
+]
 
 [[package]]
 name = "memchr"
@@ -761,6 +908,21 @@ name = "pkg-config"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
+
+[[package]]
+name = "portable-atomic"
+version = "1.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85"
+
+[[package]]
+name = "portable-atomic-util"
+version = "0.2.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "10ab3eb7f3becc3a1cbc4f2c6f20267996cfc1a6467a873763411b136a122715"
+dependencies = [
+ "portable-atomic",
+]
 
 [[package]]
 name = "potential_utf"

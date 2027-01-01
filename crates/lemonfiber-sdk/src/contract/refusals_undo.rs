@@ -19,6 +19,5 @@ pub const DELETION_MOVED: crate::RefusalCode = crate::RefusalCode {
     code: "UNDO-7",
     name: "DELETION_MOVED",
     status: 400,
-    description:
-        "Raised when the yes to the files an undo deletes was given for what has since changed.",
+    description: "Raised when the yes to the files an undo deletes was given for what has since changed.",
 };

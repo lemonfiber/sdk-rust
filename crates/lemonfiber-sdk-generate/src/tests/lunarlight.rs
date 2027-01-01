@@ -84,9 +84,10 @@ fn lunarlight_is_taken_at_one_full_commit_and_by_nothing_else() {
 }
 
 #[test]
-fn this_workspace_takes_lunarlight_at_one_full_commit_or_not_at_all() -> Outcome {
+fn this_workspace_takes_lunarlight_at_the_one_full_commit_its_manifest_names() -> Outcome {
     let lock = fs::read_to_string(repository().join("Cargo.lock"))?;
-    assert!(lock.contains("name = \"lemonfiber-sdk\""));
-    assert_eq!(pinned(&lock).err(), None);
+    let commit = pinned(&lock)?.ok_or("the lockfile takes nothing from Lunarlight")?;
+    let manifest = fs::read_to_string(repository().join("Cargo.toml"))?;
+    assert!(manifest.contains(&format!("rev = \"{commit}\"")));
     Ok(())
 }

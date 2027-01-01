@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use lunarlight_sse::Limits;
 use serde_json::json;
 
 use super::{Opening, Outcome, Scripted, client, enveloped, problem, stream_of};
@@ -134,6 +135,20 @@ async fn an_opening_refused_outright_or_held_to_another_certificate_is_not_tried
         client.events(quick()).next().await,
         Err(Error::CertificateRefused)
     );
+    Ok(())
+}
+
+#[tokio::test(start_paused = true)]
+async fn an_event_larger_than_the_stream_may_carry_is_unreadable_and_says_how_large() -> Outcome {
+    let most = Limits::new().most_event();
+    let larger = format!("data: {}\n\n", "x".repeat(most + 1));
+    let (client, _) = client(Scripted::opening(vec![Ok(stream_of(
+        200,
+        &[&larger],
+        true,
+    ))]))?;
+    let read = client.events(Following::default()).next().await;
+    assert!(matches!(read, Err(Error::Unreadable(said)) if said.contains(&most.to_string())));
     Ok(())
 }
 
