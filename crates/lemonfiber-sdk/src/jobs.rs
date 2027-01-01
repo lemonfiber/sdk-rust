@@ -1,5 +1,5 @@
 use crate::contract::refusals::NO_SUCH_JOB;
-use crate::contract::{routes, Ended, Payload, Started, KINDS};
+use crate::contract::{Ended, KINDS, Payload, Started, routes};
 use crate::envelope::raw;
 use crate::line::succeeded;
 use crate::refusal::{problem_in, refusal_of};

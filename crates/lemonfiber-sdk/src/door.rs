@@ -2,7 +2,7 @@ use std::time::{Duration, SystemTime};
 
 use crate::contract::{Admitted, KeysClaimBody, MintedKey, SessionBody};
 use crate::error::RefusedBecause;
-use crate::line::{refused_pinned, Asked, Line, DEFAULT_WAIT};
+use crate::line::{Asked, DEFAULT_WAIT, Line, refused_pinned};
 use crate::transport::{Method, Transport};
 use crate::{Address, Envelope, Error, Http, KeyLink, Session};
 

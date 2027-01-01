@@ -3,7 +3,7 @@ use std::time::Duration;
 use serde::Serialize;
 use tokio::time::Instant;
 
-use crate::envelope::{raw, Raw};
+use crate::envelope::{Raw, raw};
 use crate::error::RefusedBecause;
 use crate::refusal::refusal_of;
 use crate::transport::{Carry, Failure, Method, Request, Response};

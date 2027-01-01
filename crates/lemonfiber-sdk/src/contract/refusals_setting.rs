@@ -19,8 +19,7 @@ pub const TAKEN_ELSEWHERE: crate::RefusalCode = crate::RefusalCode {
     code: "SETTING-3",
     name: "TAKEN_ELSEWHERE",
     status: 400,
-    description:
-        "Raised where the name given belongs to the other of the two commands that write settings.",
+    description: "Raised where the name given belongs to the other of the two commands that write settings.",
 };
 
 /// `SETTING-4`: Raised where a value cannot be written as the setting asked for.
@@ -36,8 +35,7 @@ pub const SETTINGS_MOVED: crate::RefusalCode = crate::RefusalCode {
     code: "SETTING-5",
     name: "SETTINGS_MOVED",
     status: 400,
-    description:
-        "Raised when a change answers an offer read against settings that have since moved.",
+    description: "Raised when a change answers an offer read against settings that have since moved.",
 };
 
 /// `SETTING-6`: Raised where the setting already holds what the change asks for.
@@ -58,10 +56,10 @@ pub const OUTSIDE_ITS_CHOICES: crate::RefusalCode = crate::RefusalCode {
 
 /// `SETTING-9`: Raised where `PLEX_LINK_MODE` would enter or leave `owner` for a request service already set up.
 pub const OWNER_SET_UP: crate::RefusalCode = crate::RefusalCode {
-code: "SETTING-9",
-name: "OWNER_SET_UP",
-status: 409,
-description: "Raised where `PLEX_LINK_MODE` would enter or leave `owner` for a request service already set up.",
+    code: "SETTING-9",
+    name: "OWNER_SET_UP",
+    status: 409,
+    description: "Raised where `PLEX_LINK_MODE` would enter or leave `owner` for a request service already set up.",
 };
 
 /// `SETTING-11`: Raised where no installed service's environment names a secret by the name given.
@@ -69,16 +67,15 @@ pub const NO_SUCH_SECRET: crate::RefusalCode = crate::RefusalCode {
     code: "SETTING-11",
     name: "NO_SUCH_SECRET",
     status: 404,
-    description:
-        "Raised where no installed service's environment names a secret by the name given.",
+    description: "Raised where no installed service's environment names a secret by the name given.",
 };
 
 /// `SETTING-12`: Raised where the secret named is not one the operator enters: lemonfiber mints it, a recipe keeps it, or it is a credential granted from another service.
 pub const NOT_ENTERED: crate::RefusalCode = crate::RefusalCode {
-code: "SETTING-12",
-name: "NOT_ENTERED",
-status: 400,
-description: "Raised where the secret named is not one the operator enters: lemonfiber mints it, a recipe keeps it, or it is a credential granted from another service.",
+    code: "SETTING-12",
+    name: "NOT_ENTERED",
+    status: 400,
+    description: "Raised where the secret named is not one the operator enters: lemonfiber mints it, a recipe keeps it, or it is a credential granted from another service.",
 };
 
 /// `SETTING-13`: Raised where the secret named already holds a value.

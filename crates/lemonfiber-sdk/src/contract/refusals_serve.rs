@@ -27,6 +27,5 @@ pub const NOT_SERVING: crate::RefusalCode = crate::RefusalCode {
     code: "SERVE-9",
     name: "NOT_SERVING",
     status: 500,
-    description:
-        "Raised when how the web surface is served is asked of a run that is not serving it.",
+    description: "Raised when how the web surface is served is asked of a run that is not serving it.",
 };

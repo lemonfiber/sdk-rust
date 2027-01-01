@@ -3,11 +3,11 @@ use std::fmt::Write as _;
 use std::io::Write as _;
 use std::process::{Command, Output, Stdio};
 
-use crate::artefact::{Artefact, Read, METHODS};
+use crate::Refused;
+use crate::artefact::{Artefact, METHODS, Read};
 use crate::concealed::{holding, shown};
 use crate::names::{answer_type, field, literal, pascal, read_type, screaming};
-use crate::schema::{Body, Field, Holds, Shape, Shaped, Ty, Variant, UNRECOGNISED};
-use crate::Refused;
+use crate::schema::{Body, Field, Holds, Shape, Shaped, Ty, UNRECOGNISED, Variant};
 
 const JSON: &str = "serde_json::Value";
 
@@ -113,7 +113,9 @@ fn pages_of(text: &str) -> Vec<Vec<&str>> {
 
 pub fn formatted(text: &str) -> Result<String, Refused> {
     match rustfmt(text) {
-        Some(done) if done.status.success() => Ok(String::from_utf8_lossy(&done.stdout).into_owned()),
+        Some(done) if done.status.success() => {
+            Ok(String::from_utf8_lossy(&done.stdout).into_owned())
+        }
         _ => Err(Refused::new(
             "rustfmt could not format the generated module: it is not installed, or what was generated is not Rust",
         )),
@@ -122,7 +124,7 @@ pub fn formatted(text: &str) -> Result<String, Refused> {
 
 fn rustfmt(text: &str) -> Option<Output> {
     let mut running = Command::new("rustfmt")
-        .args(["--edition", "2021", "--emit", "stdout", "--quiet"])
+        .args(["--edition", "2024", "--emit", "stdout", "--quiet"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -334,7 +336,9 @@ fn tagged_enum(
 }
 
 fn unrecognised(attribute: &str, held: &str) -> String {
-    format!("/// A value this client was not generated with, as it arrived.\n{attribute}{UNRECOGNISED}({held}),\n")
+    format!(
+        "/// A value this client was not generated with, as it arrived.\n{attribute}{UNRECOGNISED}({held}),\n"
+    )
 }
 
 fn enum_of(
@@ -490,17 +494,15 @@ fn read_struct(read: &Read, name: &str, segments: &[&str]) -> String {
 }
 
 fn read_answer(read: &Read, shaped: &Shaped, answered: &mut BTreeSet<String>) -> (String, String) {
-    if let [kind] = read.kinds.as_slice() {
-        if let Some(Ty::Named(data)) = shaped.kinds.get(kind) {
-            let text = if answered.insert(data.clone()) {
-                format!(
-                    "impl crate::Answer for super::{data} {{\nconst TAGGED: bool = false;\n}}\n\n"
-                )
-            } else {
-                String::new()
-            };
-            return (format!("super::{data}"), text);
-        }
+    if let [kind] = read.kinds.as_slice()
+        && let Some(Ty::Named(data)) = shaped.kinds.get(kind)
+    {
+        let text = if answered.insert(data.clone()) {
+            format!("impl crate::Answer for super::{data} {{\nconst TAGGED: bool = false;\n}}\n\n")
+        } else {
+            String::new()
+        };
+        return (format!("super::{data}"), text);
     }
     let answer = answer_type(&read.path);
     let mut text = format!(

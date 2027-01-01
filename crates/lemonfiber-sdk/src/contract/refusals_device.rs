@@ -19,8 +19,7 @@ pub const PUBLIC_HALF_TAKEN: crate::RefusalCode = crate::RefusalCode {
     code: "DEVICE-3",
     name: "PUBLIC_HALF_TAKEN",
     status: 409,
-    description:
-        "Raised when a device key is registered with a public half another device key holds.",
+    description: "Raised when a device key is registered with a public half another device key holds.",
 };
 
 /// `DEVICE-4`: Raised when the public half given is not a P-256 key.
@@ -49,10 +48,10 @@ pub const ATTESTATION_UNVERIFIED: crate::RefusalCode = crate::RefusalCode {
 
 /// `DEVICE-7`: Raised when an attestation places the key in software, or says it was not made in the hardware that keeps it.
 pub const IN_SOFTWARE: crate::RefusalCode = crate::RefusalCode {
-code: "DEVICE-7",
-name: "IN_SOFTWARE",
-status: 400,
-description: "Raised when an attestation places the key in software, or says it was not made in the hardware that keeps it.",
+    code: "DEVICE-7",
+    name: "IN_SOFTWARE",
+    status: 400,
+    description: "Raised when an attestation places the key in software, or says it was not made in the hardware that keeps it.",
 };
 
 /// `DEVICE-8`: Raised when an attestation names an app this stack does not trust.
@@ -97,26 +96,26 @@ pub const NO_CHALLENGE: crate::RefusalCode = crate::RefusalCode {
 
 /// `DEVICE-13`: Raised when an attestation's chain carries a certificate Google lists as revoked or suspended.
 pub const ATTESTATION_REVOKED: crate::RefusalCode = crate::RefusalCode {
-code: "DEVICE-13",
-name: "ATTESTATION_REVOKED",
-status: 403,
-description: "Raised when an attestation's chain carries a certificate Google lists as revoked or suspended.",
+    code: "DEVICE-13",
+    name: "ATTESTATION_REVOKED",
+    status: 403,
+    description: "Raised when an attestation's chain carries a certificate Google lists as revoked or suspended.",
 };
 
 /// `DEVICE-14`: Raised when a browser's registration carries no attestation, or one the authenticator made of itself.
 pub const NO_BROWSER_ATTESTATION: crate::RefusalCode = crate::RefusalCode {
-code: "DEVICE-14",
-name: "NO_BROWSER_ATTESTATION",
-status: 400,
-description: "Raised when a browser's registration carries no attestation, or one the authenticator made of itself.",
+    code: "DEVICE-14",
+    name: "NO_BROWSER_ATTESTATION",
+    status: 400,
+    description: "Raised when a browser's registration carries no attestation, or one the authenticator made of itself.",
 };
 
 /// `DEVICE-15`: Raised when a browser's attestation does not verify, or chains to no root the imported metadata lists for its model.
 pub const BROWSER_ATTESTATION_UNVERIFIED: crate::RefusalCode = crate::RefusalCode {
-code: "DEVICE-15",
-name: "BROWSER_ATTESTATION_UNVERIFIED",
-status: 400,
-description: "Raised when a browser's attestation does not verify, or chains to no root the imported metadata lists for its model.",
+    code: "DEVICE-15",
+    name: "BROWSER_ATTESTATION_UNVERIFIED",
+    status: 400,
+    description: "Raised when a browser's attestation does not verify, or chains to no root the imported metadata lists for its model.",
 };
 
 /// `DEVICE-16`: Raised when a browser registers a key and no authenticator metadata is imported.
@@ -196,8 +195,7 @@ pub const NOT_METADATA: crate::RefusalCode = crate::RefusalCode {
     code: "DEVICE-25",
     name: "NOT_METADATA",
     status: 400,
-    description:
-        "Raised when a file imported as authenticator metadata is not a signed metadata file.",
+    description: "Raised when a file imported as authenticator metadata is not a signed metadata file.",
 };
 
 /// `DEVICE-26`: Raised when authenticator metadata's signature or chain does not verify.

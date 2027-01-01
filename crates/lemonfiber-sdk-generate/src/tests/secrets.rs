@@ -2,9 +2,9 @@ use std::fs;
 
 use serde_json::json;
 
-use super::{edited, refuses, set, words, Outcome};
+use super::{Outcome, edited, refuses, set, words};
 use crate::schema::SECRET;
-use crate::{run, GENERATED};
+use crate::{GENERATED, run};
 
 #[test]
 fn a_shape_holding_a_secret_is_debugged_without_it() -> Outcome {
@@ -97,8 +97,10 @@ fn every_type_holding_a_secret_is_listed_with_a_value_whose_every_secret_is_the_
     let generated = root.path().join(GENERATED);
     let concealed = fs::read_to_string(generated.join("concealed.rs"))?;
 
-    assert!(fs::read_to_string(generated.join("mod.rs"))?
-        .contains("#[cfg(test)]\npub(crate) mod concealed;"));
+    assert!(
+        fs::read_to_string(generated.join("mod.rs"))?
+            .contains("#[cfg(test)]\npub(crate) mod concealed;")
+    );
     assert!(concealed.contains("pub(crate) const MARKER: &str = \"a-secret-never-shown\";"));
     assert_eq!(
         concealed

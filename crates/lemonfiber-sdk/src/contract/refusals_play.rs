@@ -75,8 +75,7 @@ pub const NO_LIVE_TV: crate::RefusalCode = crate::RefusalCode {
     code: "PLAY-10",
     name: "NO_LIVE_TV",
     status: 404,
-    description:
-        "Said where the member's own account may not watch live TV, or the server has none.",
+    description: "Said where the member's own account may not watch live TV, or the server has none.",
 };
 
 /// `PLAY-11`: Said where the live stream named is not one the core opened for this member.
@@ -97,10 +96,10 @@ pub const NOT_THEIR_PASS: crate::RefusalCode = crate::RefusalCode {
 
 /// `PLAY-20`: Said where a member names a subtitle's language by something that is not an ISO 639-1 code.
 pub const NOT_A_LANGUAGE: crate::RefusalCode = crate::RefusalCode {
-code: "PLAY-20",
-name: "NOT_A_LANGUAGE",
-status: 400,
-description: "Said where a member names a subtitle's language by something that is not an ISO 639-1 code.",
+    code: "PLAY-20",
+    name: "NOT_A_LANGUAGE",
+    status: 400,
+    description: "Said where a member names a subtitle's language by something that is not an ISO 639-1 code.",
 };
 
 /// `PLAY-21`: Said where a member's flag of a subtitle cannot be acted on.
