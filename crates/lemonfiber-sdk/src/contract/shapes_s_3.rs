@@ -380,7 +380,7 @@ pub struct StackException {
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct StackMoveTaken {
     /// The version it was installed at, where it is updated to this build's copy rather than
-    /// moved in place.
+    /// moved in place, with what it runs where that copy carries the same number.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<String>,
     /// The plugin the bundle installs.

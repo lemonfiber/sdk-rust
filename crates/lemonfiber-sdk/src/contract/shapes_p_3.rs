@@ -357,7 +357,8 @@ pub struct PluginRestored {
     /// land is a disk, and a container that would not start is the engine — and an
     /// operator fixes them in different places.
     pub running: bool,
-    /// The version put back, which is the one the record still names.
+    /// The version put back, which is the one the record still names, with what it runs
+    /// where the version that did not hold carries the same number.
     pub version: String,
 }
 
@@ -623,7 +624,8 @@ pub struct PluginUnfilled {
 /// of.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PluginUpdate {
-    /// The version the record named before this run.
+    /// The version the record named before this run, with what it runs where `to` carries
+    /// the same number.
     pub from: String,
     /// The new version's own account: what it writes, what it has to prove, what it
     /// proved and what the stack's checks made of it — the same one an install gives,
@@ -652,7 +654,8 @@ pub struct PluginUpdate {
     /// that could not be written. A proof or a check that did not hold is in `install`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stopped: Option<String>,
-    /// The version this run installs, or would.
+    /// The version this run installs, or would, with what it runs where `from` carries the
+    /// same number.
     pub to: String,
     /// What putting the installed version's changes back came to, or would come to.
     ///
