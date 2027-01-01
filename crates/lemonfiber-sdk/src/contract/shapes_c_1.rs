@@ -322,6 +322,9 @@ pub struct ChangeReport {
     pub reversal: super::ChangeReversal,
     /// What it was made to.
     pub target: String,
+    /// What undoing it does, where it is an update of a plugin whose earlier version is kept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub update: Option<super::UndoneUpdate>,
 }
 
 /// How far a change can be put back.

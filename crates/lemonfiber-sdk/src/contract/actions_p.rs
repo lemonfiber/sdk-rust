@@ -75,7 +75,8 @@ pub struct PluginInstallAction {
     pub offer: Option<String>,
     /// Where a plugin comes from: its name in the catalogue, its directory on this
     /// machine or the `plugin.toml` inside it, or a git repository, at a branch, tag or
-    /// commit named after its last `@`.
+    /// commit named after its last `@`. An update given none takes the plugin's own id in
+    /// the catalogue.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
     /// Who the operator names as signing a plugin's images: each a P-256 public key as
@@ -229,7 +230,8 @@ pub struct PluginUpdateAction {
     pub plugin: Option<String>,
     /// Where a plugin comes from: its name in the catalogue, its directory on this
     /// machine or the `plugin.toml` inside it, or a git repository, at a branch, tag or
-    /// commit named after its last `@`.
+    /// commit named after its last `@`. An update given none takes the plugin's own id in
+    /// the catalogue.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
     /// Who the operator names as signing a plugin's images: each a P-256 public key as

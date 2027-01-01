@@ -643,6 +643,10 @@ pub struct PluginUpdate {
     /// to. Absent on a rehearsal and on an update that held.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub restored: Option<super::PluginRestored>,
+    /// Each service whose data the new version may migrate, with whether the update can be
+    /// undone, until when and what that sets aside, or what leads back instead.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub steps: Option<Vec<super::UpdateChange>>,
     /// What stopped the new version before its proofs could be asked, where something
     /// did: a write that would not land, a container that would not start, or a record
     /// that could not be written. A proof or a check that did not hold is in `install`.

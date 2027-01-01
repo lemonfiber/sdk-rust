@@ -66,6 +66,18 @@ pub struct RestoreReport {
     pub relocated: Option<super::Relocation>,
     /// What was restored.
     pub scope: super::Scope,
+    /// What each plugin update that was cut off before a restore of everything kept, moved out
+    /// of the way.
+    pub set_aside: Vec<super::RestoreSetAside>,
+}
+
+/// What an update that was cut off kept, moved out of the way by a restore of everything.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct RestoreSetAside {
+    /// The directory it is in now, which nothing reads and nothing takes away.
+    pub at: String,
+    /// The plugin whose update it was.
+    pub plugin: String,
 }
 
 /// Where the line stands.
