@@ -226,13 +226,13 @@ pub struct UndoneService {
 /// becomes of the data of each service.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct UndoneUpdate {
-    /// The version it goes back from.
+    /// The version it goes back from, with what it runs where `to` carries the same number.
     pub from: String,
     /// The plugin.
     pub plugin: String,
     /// Every service of the version it goes back to, in the order that version declares them.
     pub services: Vec<super::UndoneService>,
-    /// The version it goes back to.
+    /// The version it goes back to, with what it runs where `from` carries the same number.
     pub to: String,
 }
 
