@@ -62,6 +62,66 @@ pub struct Undo {
     pub target: String,
 }
 
+/// What became of the files a curator was asked to delete.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "outcome")]
+#[non_exhaustive]
+pub enum UndoDeleted {
+    /// None stands where they were.
+    #[serde(rename = "gone")]
+    Gone,
+    /// Some still stand where they were.
+    #[serde(rename = "kept")]
+    Kept {
+        /// How large they are together, in bytes.
+        bytes: u64,
+        /// How many.
+        files: u64,
+    },
+    /// Whether they are gone could not be read.
+    #[serde(rename = "unread")]
+    Unread {
+        /// Why not.
+        why: String,
+    },
+    /// A value this client was not generated with, as it arrived.
+    #[serde(
+        untagged,
+        deserialize_with = "crate::open::unrecognised::<UndoDeleted, _>"
+    )]
+    Unrecognised(serde_json::Value),
+}
+
+impl crate::open::Tags for UndoDeleted {
+    const TAG: Option<&str> = Some("outcome");
+    const KNOWN: &[&str] = &["gone", "kept", "unread"];
+}
+
+/// One title whose files putting a run back deletes.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct UndoDeleting {
+    /// What became of them, once the curator was asked; left out before that.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub became: Option<super::UndoDeleted>,
+    /// How large they were together, in bytes, or null where that is not known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bytes: Option<u64>,
+    /// How many files stood for it before, or null where that is not known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub files: Option<u64>,
+    /// The curator's reference for it.
+    pub reference: String,
+    /// The curator asked to delete them.
+    pub target: String,
+    /// What it is called.
+    pub title: String,
+    /// Why there is no number of files; left out where there is one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub uncounted: Option<String>,
+    /// What the title is.
+    pub unit: super::Unit,
+}
+
 /// One change a reversal did not put back, and why it did not.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct UndoLeft {
@@ -87,6 +147,10 @@ pub struct UndoNoted {
 /// it is not empty: what went back, and what did not with the reason it did not.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct UndoReversal {
+    /// Every title whose files a curator would be asked to delete, or was, with how many stood
+    /// before and what became of them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deletes: Option<Vec<super::UndoDeleting>>,
     /// Every grant to a third-party plugin putting these changes back ended, or would end;
     /// each says the plugin may still hold the credential.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -118,6 +182,10 @@ pub struct UndoReversal {
     /// for their files at an address that no longer names them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub noted: Option<Vec<super::UndoNoted>>,
+    /// The name of what this rehearsal said would be deleted, to be carried back with the
+    /// yes; left out where nothing would be, and where the run is no rehearsal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offer: Option<String>,
     /// Whether this run only said what it would put back.
     ///
     /// A flag rather than a second shape, because the two lists mean the same thing
@@ -268,6 +336,10 @@ pub struct UninstallManifest {
     pub bytes: u64,
     /// What is still coming down, which stopping would interrupt.
     pub coming: Vec<super::Coming>,
+    /// Each download client that did not say what it is downloading, which stopping may
+    /// interrupt.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub coming_unread: Option<Vec<super::Unread>>,
     /// How much of this was read, and what could not be.
     pub confidence: super::UninstallConfidence,
     /// What is beneath the data location that the stack did not put there.
@@ -447,6 +519,35 @@ pub struct Unreached {
     pub service: String,
     /// Why, in words.
     pub why: String,
+}
+
+/// A download client a stop would stop that did not say what it is downloading.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Unread {
+    /// Why it did not say.
+    pub because: super::UnreadBecause,
+    /// The kind of client it is.
+    pub protocol: super::DashboardProtocol,
+    /// The client, by the service it runs as.
+    pub service: String,
+}
+
+/// Why a download client did not say what it is downloading.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum UnreadBecause {
+    /// It was asked and did not answer.
+    #[serde(rename = "silent")]
+    Silent,
+    /// It answered, and what it answered does not say what it is downloading.
+    #[serde(rename = "refused")]
+    Refused,
+    /// Nothing here can ask it.
+    #[serde(rename = "unasked")]
+    Unasked,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
 }
 
 /// An action this machine is not set up for.

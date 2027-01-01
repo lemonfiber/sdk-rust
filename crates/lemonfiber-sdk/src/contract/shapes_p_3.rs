@@ -42,6 +42,10 @@ pub struct PluginProving {
     pub of: Option<String>,
     /// The proof's id, which its verdict is reported against.
     pub proof: String,
+    /// The last lines the service it asks wrote, where asking it established nothing; the
+    /// operator's alone, and absent to every other credential.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub said: Option<Vec<String>>,
     /// Why it is worth asserting.
     pub why: String,
 }
@@ -866,30 +870,6 @@ pub enum ProblemSeverity {
     /// Consequences outside the machine, or data at risk.
     #[serde(rename = "critical")]
     Critical,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
-}
-
-/// Where a problem stands with respect to being fixed.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum ProblemState {
-    /// A remedy is available here.
-    #[serde(rename = "actionable")]
-    Actionable,
-    /// The operator must act, somewhere else.
-    #[serde(rename = "guided")]
-    Guided,
-    /// lemonfiber can fix this itself.
-    #[serde(rename = "remediable")]
-    Remediable,
-    /// No known remedy; escalation is offered instead.
-    #[serde(rename = "unknown")]
-    Unknown,
-    /// Acknowledged, and not re-shown until it recurs.
-    #[serde(rename = "suppressed")]
-    Suppressed,
     /// A value this client was not generated with, as it arrived.
     #[serde(untagged)]
     Unrecognised(String),

@@ -133,3 +133,35 @@ pub const WAKE_UNASKED: crate::RefusalCode = crate::RefusalCode {
     status: 403,
     description: "Raised when a wake is confirmed by the wake cookie without the surface's own header.",
 };
+
+/// `ADMIT-21`: Raised when a claim carries the secret of an invitation somebody used before.
+pub const CLAIMED_ALREADY: crate::RefusalCode = crate::RefusalCode {
+    code: "ADMIT-21",
+    name: "CLAIMED_ALREADY",
+    status: 401,
+    description: "Raised when a claim carries the secret of an invitation somebody used before.",
+};
+
+/// `ADMIT-22`: Raised when somebody signs in with a one-time code.
+pub const CHOOSE_FIRST: crate::RefusalCode = crate::RefusalCode {
+    code: "ADMIT-22",
+    name: "CHOOSE_FIRST",
+    status: 403,
+    description: "Raised when somebody signs in with a one-time code.",
+};
+
+/// `ADMIT-23`: Raised when the service that sets an invited person's password did not answer.
+pub const CLAIM_UNANSWERED: crate::RefusalCode = crate::RefusalCode {
+    code: "ADMIT-23",
+    name: "CLAIM_UNANSWERED",
+    status: 503,
+    description: "Raised when the service that sets an invited person's password did not answer.",
+};
+
+/// `ADMIT-24`: Raised when somebody signs in to an account whose reset was not finished.
+pub const RESET_UNFINISHED: crate::RefusalCode = crate::RefusalCode {
+    code: "ADMIT-24",
+    name: "RESET_UNFINISHED",
+    status: 403,
+    description: "Raised when somebody signs in to an account whose reset was not finished.",
+};

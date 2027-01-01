@@ -166,6 +166,10 @@ pub struct LifecycleReport {
     /// which one may still run. Empty for an action that starts nothing.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub created_again: Option<Vec<super::CreatedAgain>>,
+    /// Each service this start brought up that did not stay up. Where one is named, the start
+    /// did not succeed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub down: Option<Vec<super::Down>>,
     /// Why the addresses of the engine's host were not asked or not kept for a fence, where
     /// a service is fenced and they were not; on a rehearsal, that a start asks the engine
     /// first. Absent for every other action.

@@ -109,3 +109,11 @@ pub const RUN_STILL_GOING: crate::RefusalCode = crate::RefusalCode {
     status: 409,
     description: "Raised when a service that runs on a schedule was still running once an operation that stops the stack for its files had waited for it.",
 };
+
+/// `LIFE-23`: Raised when an act told to wait for the downloads ended its wait on a client that did not say what it is downloading.
+pub const CLIENT_SILENT: crate::RefusalCode = crate::RefusalCode {
+code: "LIFE-23",
+name: "CLIENT_SILENT",
+status: 409,
+description: "Raised when an act told to wait for the downloads ended its wait on a client that did not say what it is downloading.",
+};

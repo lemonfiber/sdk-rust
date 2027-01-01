@@ -4,6 +4,17 @@ pub struct ReissueAction {
     /// Who an action addressed to somebody in the household is for, as they sign in.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    /// Whether a one-time code is given beside the personal link, for a device nobody can
+    /// type a password on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub with_code: Option<bool>,
+    /// Whether a device of theirs is lost, so the request service is asked to sign everybody
+    /// out too. Unconfirmed, what that comes to is said and nothing is done.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lost: Option<bool>,
+    /// Whether a cost the action would incur was agreed to in advance.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub confirm: Option<bool>,
     /// Whether to rehearse: write nothing, and answer with what the action would do.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dry_run: Option<bool>,
@@ -12,7 +23,7 @@ pub struct ReissueAction {
 impl crate::Action for ReissueAction {
     const NAME: &str = "reissue";
     const REHEARSAL: bool = true;
-    const CONSENT: &[&str] = &[];
+    const CONSENT: &[&str] = &["confirm"];
 }
 
 /// `POST /api/actions/remove`.

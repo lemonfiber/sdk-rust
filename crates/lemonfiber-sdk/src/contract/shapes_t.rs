@@ -12,6 +12,24 @@ pub struct Taken {
     pub stack: String,
 }
 
+/// What taking somebody out of the household does to their account where it is held.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[non_exhaustive]
+pub enum TakenOut {
+    /// The account is deleted.
+    #[serde(rename = "deleted")]
+    Deleted,
+    /// Only its access ends, and the account stays its person's.
+    #[serde(rename = "kept")]
+    Kept,
+    /// It cannot be told.
+    #[serde(rename = "not-known")]
+    NotKnown,
+    /// A value this client was not generated with, as it arrived.
+    #[serde(untagged)]
+    Unrecognised(String),
+}
+
 /// How long one way of acting on the stack takes something away for.
 ///
 /// Two cases rather than a length and a flag, because *no bound* is not a long

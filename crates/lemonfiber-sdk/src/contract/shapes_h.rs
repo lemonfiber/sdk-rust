@@ -555,6 +555,10 @@ pub struct HostingReport {
 /// seen, and everything they have asked for.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct HouseholdMember {
+    /// Whether they accepted what was shared with that account. Absent where the stack's own
+    /// media server holds it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accepted: Option<bool>,
     /// What they may watch.
     pub access: super::MemberAccess,
     /// What they may ask for, and what their period has left of it.
@@ -588,11 +592,18 @@ pub struct HouseholdMember {
     pub locked: Option<super::MemberLocked>,
     /// The member, by the name their account is held under.
     pub name: String,
+    /// The host outside the stack that holds their account, where one does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub own_account: Option<String>,
     /// What they asked for, newest first.
     pub requests: Vec<super::MemberRequest>,
     /// Where the account stands: an invitation still out or run out, a member who can
     /// sign in, or one switched off.
     pub standing: super::MemberStanding,
+    /// What taking them out of the household does to their account where it is held. Absent in
+    /// a member's own reading.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub taken_out: Option<super::TakenOut>,
     /// What this member would be told, in the words they would read it in.
     ///
     /// Everything a household member is owed at the moment of asking and cannot be
@@ -604,10 +615,14 @@ pub struct HouseholdMember {
     /// Empty where there is nothing to tell them — a member the request service holds
     /// no account for has no standing to report and nothing waiting.
     pub to_hand_over: Vec<String>,
-    /// How they get in. Absent in a member's own reading.
+    /// When the doctor last tried the account, where what is said rests on that try.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tried_at: Option<super::Instant>,
+    /// How they get in. Absent in a member's own reading, and with all that goes with it where
+    /// their account is held outside the stack.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub way_in: Option<super::WayIn>,
-    /// The same in words every surface can show.
+    /// The same in words every surface can show, holding no moment: each is in its own field.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub way_said: Option<String>,
 }
@@ -633,6 +648,11 @@ pub struct HouseholdRemoval {
     pub name: String,
     /// The name of this reading, which the removal takes as its yes.
     pub offer: String,
+    /// The host outside the stack that holds their account, where one does. What removing them
+    /// does to it is said among the findings.
+    #[serde(rename = "own-account")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub own_account: Option<String>,
     /// Whether this was a rehearsal: what would have happened, with none of it done.
     ///
     /// Said in a field of its own so that a rehearsal is never told from the real run by
@@ -646,6 +666,9 @@ pub struct HouseholdRemoval {
     pub requests: u64,
     /// How far it got.
     pub revoked: super::Revoked,
+    /// What removing them does to their account where it is held.
+    #[serde(rename = "taken-out")]
+    pub taken_out: super::TakenOut,
     /// What removing them does to their watch history, in the stack's words.
     #[serde(rename = "watch-history")]
     pub watch_history: String,

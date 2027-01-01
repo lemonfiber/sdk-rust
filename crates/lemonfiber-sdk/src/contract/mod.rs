@@ -256,10 +256,11 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "ac17cb62cc0b3deb3ef9998e2a390fe4dfcbcce6";
+pub const REVISION: &str = "73899739fff44947f266451d3f600e37e79c2831";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[
+    "administrator-reset",
     "admission",
     "adoption",
     "alert",
@@ -403,6 +404,9 @@ pub const KINDS: &[&str] = &[
 #[serde(tag = "kind", content = "data")]
 #[non_exhaustive]
 pub enum Payload {
+    /// The `administrator-reset` kind.
+    #[serde(rename = "administrator-reset")]
+    AdministratorReset(Box<AdministratorReset>),
     /// The `admission` kind.
     #[serde(rename = "admission")]
     Admission(Box<Admitted>),
