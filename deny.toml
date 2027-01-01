@@ -87,5 +87,6 @@ private = { ignore = true }
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
+allow-git = ["https://github.com/nightworksio/lunarlight"]
 # A git dependency is taken at a commit, never at a branch or a tag, which move (ARCH-R964).
 required-git-spec = "rev"
