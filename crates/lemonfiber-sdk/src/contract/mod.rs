@@ -149,8 +149,10 @@ mod shapes_s_4;
 pub use shapes_s_4::*;
 mod shapes_t;
 pub use shapes_t::*;
-mod shapes_u;
-pub use shapes_u::*;
+mod shapes_u_1;
+pub use shapes_u_1::*;
+mod shapes_u_2;
+pub use shapes_u_2::*;
 mod shapes_v;
 pub use shapes_v::*;
 mod shapes_w;
@@ -256,7 +258,7 @@ pub mod refusals {
 pub const API_VERSION: u32 = 1;
 
 /// The lemonfiber revision this contract was taken from.
-pub const REVISION: &str = "73899739fff44947f266451d3f600e37e79c2831";
+pub const REVISION: &str = "10c7d9444332447d8e87d82273a132ab783798bf";
 
 /// Every kind the contract describes.
 pub const KINDS: &[&str] = &[

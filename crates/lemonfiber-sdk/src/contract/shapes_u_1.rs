@@ -195,6 +195,45 @@ pub struct UndoReversal {
     /// What was put back, in the order it was — or, on a run that only said what it
     /// would do, what would go back.
     pub reversed: Vec<super::Undo>,
+    /// Each step that follows putting these changes back and did not come through.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unsettled: Option<Vec<super::Unsettled>>,
+    /// What putting an update of a plugin back does with its versions and its data, where
+    /// that is what was put back.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub update: Option<super::UndoneUpdate>,
+    /// What is said of each monitor the outside watcher lost to it, its history with it, or
+    /// would lose on a rehearsal, or why it kept one back. Absent where it lost none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub watched: Option<String>,
+}
+
+/// What undoing an update of a plugin does with what one of its services keeps.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct UndoneService {
+    /// Whether the household's accounts go back with its data: each password, limit and
+    /// account changed since the update.
+    pub accounts: bool,
+    /// The moment its data goes back to, just before the update. What it stored since is set
+    /// aside, and comes back where the undo is undone. Null where its data stays as it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub goes_back_to: Option<super::Instant>,
+    /// The service.
+    pub service: String,
+}
+
+/// An update of a plugin that can be undone, or was: the versions it goes between, and what
+/// becomes of the data of each service.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct UndoneUpdate {
+    /// The version it goes back from.
+    pub from: String,
+    /// The plugin.
+    pub plugin: String,
+    /// Every service of the version it goes back to, in the order that version declares them.
+    pub services: Vec<super::UndoneService>,
+    /// The version it goes back to.
+    pub to: String,
 }
 
 /// A capability something asks for and nothing fills, and what asked for it.
@@ -841,42 +880,4 @@ pub struct UpgradeReport {
     /// Said in a field of its own so that a rehearsal is never told from the real run by
     /// its wording alone.
     pub rehearsed: bool,
-}
-
-/// What one wake came to.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct UpkeepReport {
-    /// What the line carried and how it is shared, where it could be read.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub line: Option<super::Sharing>,
-    /// Whether this was a rehearsal: what would have happened, with none of it done.
-    ///
-    /// Said in a field of its own so that a rehearsal is never told from the real run by
-    /// its wording alone.
-    pub rehearsed: bool,
-    /// Why the line could not be read, where it could not.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub unread: Option<String>,
-    /// Where this copy of lemonfiber stands against the newest one known.
-    pub update: super::UpdateReport,
-}
-
-/// Where the user the services run as comes from.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-#[non_exhaustive]
-pub enum UserFrom {
-    /// The operator set both `PUID` and `PGID`.
-    #[serde(rename = "set")]
-    Set,
-    /// The operator set one of `PUID` and `PGID`, and the other is the stack
-    /// directory's owner's.
-    #[serde(rename = "part-set")]
-    PartSet,
-    /// The operator set neither, so both are the stack directory's owner's, or 1000
-    /// where that owner is root or cannot be read.
-    #[serde(rename = "stack-owner")]
-    StackOwner,
-    /// A value this client was not generated with, as it arrived.
-    #[serde(untagged)]
-    Unrecognised(String),
 }

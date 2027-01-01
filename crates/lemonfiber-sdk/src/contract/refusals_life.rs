@@ -38,14 +38,6 @@ pub const OFFLINE_INSTALL_MOVED: crate::RefusalCode = crate::RefusalCode {
     description: "Raised where an `up` or a `switch` names an offer that is not the install a fresh look at the stack offers.",
 };
 
-/// `LIFE-13`: Raised where a start would install a part this build carries and nobody said yes.
-pub const OFFLINE_INSTALL_UNANSWERED: crate::RefusalCode = crate::RefusalCode {
-    code: "LIFE-13",
-    name: "OFFLINE_INSTALL_UNANSWERED",
-    status: 409,
-    description: "Raised where a start would install a part this build carries and nobody said yes.",
-};
-
 /// `LIFE-14`: Raised where an install a start was agreed to did not hold.
 pub const OFFLINE_INSTALL_UNHELD: crate::RefusalCode = crate::RefusalCode {
     code: "LIFE-14",
